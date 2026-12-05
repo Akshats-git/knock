@@ -1,0 +1,290 @@
+[
+  {
+    "personId": "pranay-prateek",
+    "status": "source-confirmed",
+    "method": "published on https://signoz.io/about-us",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-05"
+  },
+  {
+    "personId": "ankit-nayan",
+    "status": "source-confirmed",
+    "method": "published on https://signoz.io/privacy",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-05"
+  },
+  {
+    "personId": "vamsi-kurama",
+    "status": "pattern-guess",
+    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-05"
+  },
+  {
+    "personId": "vihar-kurama",
+    "status": "pattern-guess",
+    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-05"
+  },
+  {
+    "personId": "soham-ganatra",
+    "status": "pattern-guess",
+    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-05"
+  },
+  {
+    "personId": "karan-vaidya",
+    "status": "pattern-guess",
+    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-05"
+  },
+  {
+    "personId": "abhishek-nayak",
+    "status": "pattern-guess",
+    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-05"
+  },
+  {
+    "personId": "arpit-mohan",
+    "status": "pattern-guess",
+    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-05"
+  },
+  {
+    "personId": "nikhil-nandagopal",
+    "status": "pattern-guess",
+    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-05"
+  },
+  {
+    "personId": "liyas-thomas",
+    "status": "pattern-guess",
+    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-05"
+  },
+  {
+    "personId": "maitreya-wagh",
+    "status": "pattern-guess",
+    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-05"
+  },
+  {
+    "personId": "prateek-sachan",
+    "status": "pattern-guess",
+    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-05"
+  },
+  {
+    "personId": "pratyush-kumar",
+    "status": "pattern-guess",
+    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-05"
+  },
+  {
+    "personId": "vivek-raghavan",
+    "status": "pattern-guess",
+    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-05"
+  },
+  {
+    "personId": "sudarshan-kamath",
+    "status": "pattern-guess",
+    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-05"
+  },
+  {
+    "personId": "akshat-mandloi",
+    "status": "pattern-guess",
+    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-05"
+  },
+  {
+    "personId": "prukalpa-sankar",
+    "status": "pattern-guess",
+    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-05"
+  },
+  {
+    "personId": "varun-banka",
+    "status": "pattern-guess",
+    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-05"
+  },
+  {
+    "personId": "akash-anand",
+    "status": "pattern-guess",
+    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-05"
+  },
+  {
+    "personId": "neel-balar",
+    "status": "pattern-guess",
+    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-05"
+  },
+  {
+    "personId": "prajwal-prakash",
+    "status": "pattern-guess",
+    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-05"
+  },
+  {
+    "personId": "arko-c",
+    "status": "pattern-guess",
+    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-05"
+  },
+  {
+    "personId": "enrique-ferrao",
+    "status": "pattern-guess",
+    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-05"
+  },
+  {
+    "personId": "rishabh-goel",
+    "status": "pattern-guess",
+    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-05"
+  },
+  {
+    "personId": "ayush-agarwal",
+    "status": "pattern-guess",
+    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-05"
+  },
+  {
+    "personId": "soumyadeep-mukherjee",
+    "status": "pattern-guess",
+    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-05"
+  },
+  {
+    "personId": "lalith-gudipati",
+    "status": "pattern-guess",
+    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-05"
+  },
+  {
+    "personId": "arun-vinayak",
+    "status": "pattern-guess",
+    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-05"
+  },
+  {
+    "personId": "sanjay-byalal",
+    "status": "pattern-guess",
+    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-05"
+  },
+  {
+    "personId": "sharad-sanghi",
+    "status": "pattern-guess",
+    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "pattern": "first@",
+    "mxProvider": "microsoft-365",
+    "checkedAt": "2026-12-05"
+  },
+  {
+    "personId": "anindya-das",
+    "status": "pattern-guess",
+    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "pattern": "first@",
+    "mxProvider": "microsoft-365",
+    "checkedAt": "2026-12-05"
+  },
+  {
+    "personId": "ganesh-gopalan",
+    "status": "pattern-guess",
+    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "pattern": "first@",
+    "mxProvider": "microsoft-365",
+    "checkedAt": "2026-12-05"
+  },
+  {
+    "personId": "ananth-nagaraj",
+    "status": "pattern-guess",
+    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "pattern": "first@",
+    "mxProvider": "microsoft-365",
+    "checkedAt": "2026-12-05"
+  },
+  {
+    "personId": "ashutosh-singh",
+    "status": "pattern-guess",
+    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-05"
+  },
+  {
+    "personId": "anuj-rathi",
+    "status": "pattern-guess",
+    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-05"
+  },
+  {
+    "personId": "prashant-parashar",
+    "status": "pattern-guess",
+    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-05"
+  }
+]

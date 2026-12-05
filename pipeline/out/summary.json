@@ -1,0 +1,17 @@
+{
+  "founders": 36,
+  "domains": 18,
+  "smtpChecks": false,
+  "byStatus": {
+    "source-confirmed": 2,
+    "pattern-guess": 34
+  },
+  "providers": {
+    "google-workspace": 16,
+    "microsoft-365": 2
+  },
+  "domainsWithPublishedAddress": 13,
+  "domainsWithLearnedPattern": 1,
+  "avgSecondsPerDomain": 7.7,
+  "runDate": "2026-12-05"
+}
