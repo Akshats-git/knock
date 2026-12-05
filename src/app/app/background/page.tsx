@@ -224,8 +224,8 @@ function Background() {
                   <div className="mb-1.5 text-[13px] text-faded">Things you have built</div>
                   <div className="space-y-2">
                     {p.projects.map((pr, i) => (
-                      <div key={i} className="flex gap-2">
-                        <input className={clsx(inputCls, "w-32 shrink-0")} value={pr.name} aria-label="Project name"
+                      <div key={i} className="grid grid-cols-[7rem_minmax(0,1fr)_auto] gap-2">
+                        <input className={inputCls} value={pr.name} aria-label="Project name"
                           onChange={(e) => set({ projects: p.projects.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)) })} />
                         <input className={inputCls} value={pr.summary} aria-label="What it does"
                           onChange={(e) => set({ projects: p.projects.map((x, j) => (j === i ? { ...x, summary: e.target.value } : x)) })} />
