@@ -27,6 +27,8 @@ export interface Draft {
   model?: string;
   kind: "first" | "followup1" | "followup2";
   generatedBody: string; // last body the writer produced, to detect user edits
+  testSentAt?: string;
+  testSentLabel?: string;
   updatedAt: string;
 }
 export interface PipelineItem {

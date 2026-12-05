@@ -7,7 +7,7 @@ import { ArrowLeft, Check, Copy, ExternalLink, Loader2, PenLine, RefreshCw, X } 
 import { clsx } from "clsx";
 import { toast } from "sonner";
 import { Button, Chip, Kbd } from "@/components/ui";
-import { SendTest } from "@/components/send";
+import { Postmark, SendTest } from "@/components/send";
 import { EMAIL_BADGE, companyById, contacts, facts, personById } from "@/lib/data";
 import { commonGround } from "@/lib/score";
 import { ASK_LABEL, buildPack, checkBody, coach, gmailComposeUrl, type PackFact } from "@/lib/draft";
@@ -238,6 +238,7 @@ function DraftPage() {
 
           <div className="relative overflow-hidden rounded-[3px] bg-sheet shadow-[0_0_0_1px_var(--rule),0_18px_40px_-28px_rgba(28,43,75,0.45)]">
             <div className="airmail-edge h-1.5 opacity-80" aria-hidden />
+            {draft?.testSentAt && !busy && <Postmark label={draft.testSentLabel ?? "Sent to you"} date={draft.testSentAt} replay={draft.testSentAt} />}
             <div className="border-b border-rule-soft px-5 py-3 text-[13px] sm:px-8">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <span className="w-14 text-faded">To</span>
@@ -292,7 +293,7 @@ function DraftPage() {
           </div>
 
           {draft && (
-            <div className="mt-4 flex flex-wrap items-center gap-2">
+            <div className="mt-4 flex flex-wrap items-start gap-2">
               <SendTest personId={personId} subject={draft.subject} body={draft.body} kind={kind} disabled={busy} />
               <Button onClick={() => setEditing((v) => !v)}>
                 <PenLine size={15} /> {editing ? "Done editing" : "Edit"}
