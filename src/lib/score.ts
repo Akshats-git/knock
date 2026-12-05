@@ -1,0 +1,136 @@
+import type { Company, ContactStatus, Fact, Person, UserProfile } from "./types";
+import { canonCity, canonCollege, canonCompany, canonTag, companyFamily, stateOf } from "./normalize";
+
+export type SignalKind = "college" | "employer" | "community" | "hometown" | "city";
+
+export interface Signal {
+  kind: SignalKind;
+  label: string; // chip text, e.g. "IIT Madras"
+  detail: string; // one sentence explanation
+  points: number;
+  factIds: string[]; // founder facts that prove it (empty only for "city", which uses company data)
+}
+
+export const SIGNAL_POINTS: Record<SignalKind, number> = { college: 40, employer: 35, community: 30, hometown: 20, city: 10 };
+const EXTRA_SIGNAL_BONUS = 5;
+
+/** Score 1: common ground, 0-100. Highest signal wins, +5 per extra signal. Only sourced facts count. */
+export function commonGround(user: UserProfile, person: Person, company: Company, facts: Fact[]) {
+  const mine = facts.filter((f) => f.entity === `person:${person.id}`);
+  const signals: Signal[] = [];
+  const first = person.name.split(" ")[0];
+
+  const userColleges = new Set(user.colleges.map(canonCollege));
+  for (const f of mine.filter((x) => x.type === "college")) {
+    const c = canonCollege(f.value);
+    if (userColleges.has(c) && !signals.some((s) => s.kind === "college" && s.label === c))
+      signals.push({ kind: "college", label: c, detail: `You and ${first} both studied at ${c}.`, points: SIGNAL_POINTS.college, factIds: [f.id] });
+  }
+
+  const userEmployers = new Set(user.pastCompanies.flatMap(companyFamily));
+  for (const f of mine.filter((x) => x.type === "past_employer")) {
+    const fam = companyFamily(f.value);
+    const hit = fam.find((c) => userEmployers.has(c));
+    if (hit && !signals.some((s) => s.kind === "employer" && s.label === `Ex-${hit}`))
+      signals.push({ kind: "employer", label: `Ex-${hit}`, detail: `You have both worked at ${hit}.`, points: SIGNAL_POINTS.employer, factIds: [f.id] });
+  }
+
+  const userComms = user.communities.map((c) => canonTag(c));
+  for (const f of mine.filter((x) => x.type === "community")) {
+    const t = canonTag(f.value);
+    const hit = userComms.find((u) => u === t || t.includes(u) || u.includes(t));
+    if (hit && !signals.some((s) => s.kind === "community"))
+      signals.push({ kind: "community", label: f.value, detail: `You share a community: ${f.value}.`, points: SIGNAL_POINTS.community, factIds: [f.id] });
+  }
+
+  const userState = user.hometown ? stateOf(user.hometown) : null;
+  for (const f of mine.filter((x) => x.type === "hometown")) {
+    const sameCity = user.hometown && canonCity(user.hometown) === canonCity(f.value);
+    const theirState = stateOf(f.value);
+    if (sameCity || (userState && theirState && userState === theirState)) {
+      const label = sameCity ? canonCity(f.value) : theirState!;
+      signals.push({ kind: "hometown", label: `From ${label}`, detail: `You and ${first} are both from ${label}.`, points: SIGNAL_POINTS.hometown, factIds: [f.id] });
+      break;
+    }
+  }
+
+  if (user.currentCity && company.city.split("/").some((c) => canonCity(c.trim()) === canonCity(user.currentCity)))
+    signals.push({ kind: "city", label: canonCity(user.currentCity), detail: `${company.name} is in your city.`, points: SIGNAL_POINTS.city, factIds: [] });
+
+  signals.sort((a, b) => b.points - a.points);
+  const score = signals.length ? Math.min(100, signals[0].points + EXTRA_SIGNAL_BONUS * (signals.length - 1)) : 0;
+  return { score, signals };
+}
+
+export interface FitPart { label: string; got: number; max: number; why: string }
+
+const TODAY = new Date("2026-12-05");
+export function monthsSince(yyyyMm: string, now = TODAY): number {
+  const [y, m] = yyyyMm.split("-").map(Number);
+  return (now.getFullYear() - y) * 12 + (now.getMonth() + 1 - (m || 6));
+}
+
+/** Score 2: company fit, 0-100. */
+export function companyFit(user: UserProfile, company: Company) {
+  const parts: FitPart[] = [];
+  const interests = new Set(user.interests.map(canonTag));
+  const domainHits = company.sectorTags.filter((t) => interests.has(canonTag(t)));
+  parts.push({ label: "Domain", got: Math.round(40 * Math.min(1, domainHits.length / 2)), max: 40,
+    why: domainHits.length ? `Works on ${domainHits.join(", ")}, which you want to build.` : "None of its domains are on your list." });
+
+  const skills = new Set(user.skills.map(canonTag));
+  const stackHits = company.stackTags.filter((t) => skills.has(canonTag(t)));
+  parts.push({ label: "Stack", got: Math.round(25 * Math.min(1, stackHits.length / 3)), max: 25,
+    why: stackHits.length ? `You already use ${stackHits.join(", ")}.` : "Its stack does not overlap your skills yet." });
+
+  const stageOk = user.preferences.stages.length === 0 || user.preferences.stages.includes(company.stage);
+  parts.push({ label: "Stage", got: stageOk ? 15 : 0, max: 15, why: stageOk ? `${company.stage} matches your preference.` : `${company.stage} is outside your preferred stages.` });
+
+  const cityOk = user.preferences.cities.some((c) => company.city.toLowerCase().includes(canonCity(c).toLowerCase()));
+  const locOk = cityOk || (company.remote && user.preferences.remoteOk);
+  parts.push({ label: "Location", got: locOk ? 10 : 0, max: 10, why: cityOk ? `In ${company.city}.` : locOk ? "Remote-friendly." : `In ${company.city}, not on your list.` });
+
+  const fresh = company.lastFunding && monthsSince(company.lastFunding.date) <= 6;
+  const signal = company.hiring || fresh;
+  parts.push({ label: "Why now", got: signal ? 10 : 0, max: 10,
+    why: fresh ? `Raised ${company.lastFunding!.round} ${monthsSince(company.lastFunding!.date)} months ago.` : company.hiring ? "Hiring now." : "No recent hiring or funding signal." });
+
+  return { score: parts.reduce((s, p) => s + p.got, 0), parts };
+}
+
+export const REACH: Record<ContactStatus["status"], number> = {
+  "source-confirmed": 1,
+  "smtp-verified": 1,
+  "catch-all": 0.5,
+  "pattern-guess": 0.4,
+  "not-found": 0.2,
+};
+
+export interface Ranked {
+  person: Person;
+  company: Company;
+  contact: ContactStatus | null;
+  common: ReturnType<typeof commonGround>;
+  fit: ReturnType<typeof companyFit>;
+  reach: number;
+  total: number;
+}
+
+/** Final rank = 0.5 x common ground + 0.4 x fit + 0.1 x reachability. */
+export function rankFounders(user: UserProfile, people: Person[], companies: Company[], facts: Fact[], contacts: ContactStatus[], dismissed: Set<string> = new Set()): Ranked[] {
+  const byId = new Map(companies.map((c) => [c.id, c]));
+  return people
+    .filter((p) => !dismissed.has(p.id) && !dismissed.has(`company:${p.companyId}`))
+    .map((person) => {
+      const company = byId.get(person.companyId)!;
+      const contact = contacts.find((c) => c.personId === person.id) ?? null;
+      const common = commonGround(user, person, company, facts);
+      const fit = companyFit(user, company);
+      const reach = REACH[contact?.status ?? "not-found"];
+      const total = Math.round(0.5 * common.score + 0.4 * fit.score + 10 * reach);
+      return { person, company, contact, common, fit, reach, total };
+    })
+    .sort((a, b) => b.total - a.total || b.common.score - a.common.score || a.person.name.localeCompare(b.person.name));
+}
+
+export { canonCompany };
