@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Database, KanbanSquare, Moon, Sun, UserRound, Users } from "lucide-react";
 import { clsx } from "clsx";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useStore } from "@/lib/store";
 
 const NAV = [
@@ -51,7 +51,6 @@ function ThemeToggle() {
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const path = usePathname();
   const { state } = useStore();
   const sentCount = Object.values(state.pipeline).filter((p) => ["sent", "replied", "call", "closed"].includes(p.stage)).length;
 
@@ -60,26 +59,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Desktop rail */}
       <aside className="sticky top-0 hidden h-dvh flex-col border-r border-rule bg-paper px-3 py-5 md:flex">
         <Wordmark className="px-2" />
-        <nav className="mt-8 flex flex-col gap-0.5" aria-label="Main">
-          {NAV.map(({ href, label, icon: Icon }) => {
-            const active = path.startsWith(href);
-            return (
-              <Link
-                key={href}
-                href={href}
-                aria-current={active ? "page" : undefined}
-                className={clsx(
-                  "flex items-center gap-2.5 rounded-md px-2 py-1.5 text-[14px] transition-colors duration-150",
-                  active ? "bg-sheet font-medium text-ink shadow-[0_0_0_1px_var(--rule)]" : "text-faded hover:bg-rule-soft hover:text-ink",
-                )}
-              >
-                <Icon size={16} strokeWidth={1.75} />
-                {label}
-                {label === "Pipeline" && sentCount > 0 && <span className="tabular ml-auto text-xs text-faded">{sentCount}</span>}
-              </Link>
-            );
-          })}
-        </nav>
+        <Suspense fallback={<div className="mt-8 h-36" />}>
+          <RailNav sentCount={sentCount} />
+        </Suspense>
         <div className="mt-auto space-y-3 px-2">
           {state.profile.name && (
             <p className="truncate text-xs text-faded">
@@ -104,7 +86,42 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <main className="min-w-0 pb-20 md:pb-0">{children}</main>
 
-      {/* Mobile tabs */}
+      <Suspense>
+        <MobileTabs />
+      </Suspense>
+    </div>
+  );
+}
+
+function RailNav({ sentCount }: { sentCount: number }) {
+  const path = usePathname();
+  return (
+    <nav className="mt-8 flex flex-col gap-0.5" aria-label="Main">
+      {NAV.map(({ href, label, icon: Icon }) => {
+        const active = path.startsWith(href);
+        return (
+          <Link
+            key={href}
+            href={href}
+            aria-current={active ? "page" : undefined}
+            className={clsx(
+              "flex items-center gap-2.5 rounded-md px-2 py-1.5 text-[14px] transition-colors duration-150",
+              active ? "bg-sheet font-medium text-ink shadow-[0_0_0_1px_var(--rule)]" : "text-faded hover:bg-rule-soft hover:text-ink",
+            )}
+          >
+            <Icon size={16} strokeWidth={1.75} />
+            {label}
+            {label === "Pipeline" && sentCount > 0 && <span className="tabular ml-auto text-xs text-faded">{sentCount}</span>}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+function MobileTabs() {
+  const path = usePathname();
+  return (
       <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-rule bg-sheet md:hidden" aria-label="Main">
         {NAV.map(({ href, label, icon: Icon }) => {
           const active = path.startsWith(href);
@@ -116,7 +133,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           );
         })}
       </nav>
-    </div>
   );
 }
 

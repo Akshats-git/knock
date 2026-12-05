@@ -27,3 +27,14 @@ export function tagLabel(tag: string): string {
   const special: Record<string, string> = { "ai-agents": "AI agents", llms: "LLMs", "voice-ai": "Voice AI", "generative-ai": "Generative AI", "ai-video": "AI video", "b2b-saas": "B2B SaaS", "fintech-infra": "Fintech infra", ev: "EV", api: "APIs", devtools: "Devtools" };
   return special[tag] ?? tag.replace(/-/g, " ").replace(/^./, (m) => m.toUpperCase());
 }
+
+const SKILL_DISPLAY: Record<string, string> = {
+  python: "Python", typescript: "TypeScript", javascript: "JavaScript", react: "React", nextjs: "Next.js", vue: "Vue", nodejs: "Node.js",
+  go: "Go", rust: "Rust", java: "Java", kotlin: "Kotlin", swift: "Swift", c: "C", "c++": "C++", django: "Django", fastapi: "FastAPI",
+  postgres: "Postgres", mongodb: "MongoDB", clickhouse: "ClickHouse", redis: "Redis", graphql: "GraphQL", kubernetes: "Kubernetes",
+  docker: "Docker", aws: "AWS", gcp: "GCP", pytorch: "PyTorch", llms: "LLMs", cuda: "CUDA", speech: "speech models",
+  diffusion: "diffusion models", opentelemetry: "OpenTelemetry", websockets: "WebSockets", embedded: "embedded systems", iot: "IoT", ffmpeg: "FFmpeg", gpus: "GPUs",
+};
+export function skillLabel(tag: string): string {
+  return SKILL_DISPLAY[tag] ?? tag;
+}

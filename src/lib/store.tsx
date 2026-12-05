@@ -26,6 +26,7 @@ export interface Draft {
   source: "llm" | "template";
   model?: string;
   kind: "first" | "followup1" | "followup2";
+  generatedBody: string; // last body the writer produced, to detect user edits
   updatedAt: string;
 }
 export interface PipelineItem {
