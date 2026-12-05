@@ -11,7 +11,7 @@ const NAV = [
   { href: "/app/background", label: "You", icon: UserRound },
   { href: "/app/founders", label: "Founders", icon: Users },
   { href: "/app/pipeline", label: "Pipeline", icon: KanbanSquare },
-  { href: "/data", label: "Data", icon: Database },
+  { href: "/app/data", label: "Data", icon: Database },
 ];
 
 export function Wordmark({ className }: { className?: string }) {
