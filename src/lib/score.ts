@@ -1,5 +1,6 @@
 import type { Company, ContactStatus, Fact, Person, UserProfile } from "./types";
 import { canonCity, canonCollege, canonCompany, canonTag, companyFamily, stateOf } from "./normalize";
+import { skillLabel, tagLabel } from "./taxonomy";
 
 export type SignalKind = "college" | "employer" | "community" | "hometown" | "city";
 
@@ -76,12 +77,12 @@ export function companyFit(user: UserProfile, company: Company) {
   const interests = new Set(user.interests.map(canonTag));
   const domainHits = company.sectorTags.filter((t) => interests.has(canonTag(t)));
   parts.push({ label: "Domain", got: Math.round(40 * Math.min(1, domainHits.length / 2)), max: 40,
-    why: domainHits.length ? `Works on ${domainHits.join(", ")}, which you want to build.` : "None of its domains are on your list." });
+    why: domainHits.length ? `Works on ${domainHits.map(tagLabel).join(", ")}, which you want to build.` : "None of its domains are on your list." });
 
   const skills = new Set(user.skills.map(canonTag));
   const stackHits = company.stackTags.filter((t) => skills.has(canonTag(t)));
   parts.push({ label: "Stack", got: Math.round(25 * Math.min(1, stackHits.length / 3)), max: 25,
-    why: stackHits.length ? `You already use ${stackHits.join(", ")}.` : "Its stack does not overlap your skills yet." });
+    why: stackHits.length ? `You already use ${stackHits.map(skillLabel).join(", ")}.` : "Its stack does not overlap your skills yet." });
 
   const stageOk = user.preferences.stages.length === 0 || user.preferences.stages.includes(company.stage);
   parts.push({ label: "Stage", got: stageOk ? 15 : 0, max: 15, why: stageOk ? `${company.stage} matches your preference.` : `${company.stage} is outside your preferred stages.` });

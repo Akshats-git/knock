@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Knock
 
-## Getting Started
+Write to founders who might write back.
 
-First, run the development server:
+Knock helps an engineering student in India find founders of startups they would actually join, ranks those founders by what the student shares with them, and drafts a short email where every claim links to its source.
+
+**Flow:** add your background (CV or sample student) → see founders ranked by common ground and company fit → review a grounded draft on the letter sheet → send a test to yourself → track replies on the pipeline board.
+
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+pnpm dev            # http://localhost:3000
+pnpm test           # matching engine tests
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+It runs end to end with **no environment variables**. Drafts come from a deterministic template, and "Send test to me" shows an exact preview. Add keys to turn on the rest (see `.env.example`):
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Variable | Turns on |
+| --- | --- |
+| `GROQ_API_KEY` | LLM drafting (llama-3.3-70b-versatile, falling back to openai/gpt-oss-120b) and LLM CV extraction (llama-3.1-8b-instant) |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Real test sends, for example Gmail SMTP with an app password, or Brevo |
+| `SESSION_SECRET` | Signs the verified-address cookie. Required in production |
+| `APP_URL` | Base URL used in verification links |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Deploy to Vercel
 
-## Learn More
+Import the repo in Vercel, add the variables above, and deploy. No database is needed: seed data ships in the repo, and user state lives in the browser.
 
-To learn more about Next.js, take a look at the following resources:
+## How it works
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Data** (`src/data/seed.ts`): 18 hand-picked companies, 36 founders and 104 facts. Each fact has a source URL, an excerpt and a checked date. The YC directory was a reading list only, and descriptions are written in our own words. No LinkedIn, Wellfound or GitHub data. Unknown values stay null.
+- **Matching** (`src/lib/score.ts`, `src/lib/normalize.ts`): alias tables merge spellings such as "IITM" and "Indian Institute of Technology Madras", or "Flipkart Internet Pvt Ltd" and "Flipkart". Rank = 0.5 × common ground + 0.4 × company fit + 0.1 × reachability.
+  - Common ground: same college 40, past employer 35, community 30, hometown or home state 20, city 10; the highest signal counts in full and each extra signal adds 5.
+  - **Only sourced facts can create a connection.**
+- **Grounded drafts** (`src/lib/draft.ts`, `src/app/api/draft`): the writer gets only a facts pack. Every sentence is checked on the server and in the editor:
+  - Each sentence is cited automatically by the facts it mentions, plus the LLM's own claims.
+  - Uncited sentences get a red wavy underline.
+  - Any number not in a cited fact is flagged; if the LLM invents one, the server falls back to the template.
+  - A live coach scores length, the hook, a single question, subject length, clichés and spam words.
+- **Safe sending** (`src/app/api/send`, `src/lib/session.ts`):
+  - The user proves their address once through a signed link, which sets an http-only signed cookie.
+  - `/api/send` always sends to that address and ignores any recipient in the request.
+  - Sends are capped at 20 a day.
+  - "Open in Gmail" prefills compose from the user's own mailbox, with their own address as the recipient in test mode.
+- **Email finding** (`pipeline/`): an offline Python waterfall: MX lookup, then addresses published on the company's own pages (robots.txt respected), then format learning and candidate generation, then a catch-all probe and an SMTP RCPT check when port 25 or a Reacher backend is available.
+  - Addresses are written to a gitignored file; the app ships only status and method.
+  - Measured results are on the in-app Data page.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Repo map
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+src/app/            landing, /app/{background,founders,draft/[id],pipeline,data}, API routes
+src/lib/            types, normalisation, scoring, drafting checks, store, session, mailer
+src/data/           seed facts, sample students, email statuses and sample summary
+pipeline/           email-finding waterfall (Python)
+scripts/            seed export, screenshot walkthrough
+docs/PLAN.md        build plan and phases
+```
