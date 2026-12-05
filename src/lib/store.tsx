@@ -1,0 +1,130 @@
+"use client";
+
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import type { UserProfile } from "./types";
+import { EMPTY_PROFILE } from "@/data/sample-profiles";
+
+export type AskMode = "internship" | "chat" | "contribution";
+export type Stage = "shortlisted" | "drafted" | "sent" | "replied" | "call" | "closed";
+export const STAGES: { id: Stage; label: string }[] = [
+  { id: "shortlisted", label: "Shortlisted" },
+  { id: "drafted", label: "Drafted" },
+  { id: "sent", label: "Sent" },
+  { id: "replied", label: "Replied" },
+  { id: "call", label: "Call booked" },
+  { id: "closed", label: "Closed" },
+];
+
+export interface Claim { sentence: string; factIds: string[] }
+export interface Draft {
+  subject: string;
+  body: string;
+  claims: Claim[];
+  askMode: AskMode;
+  hook: string | null; // signal label chosen as the lead
+  factIds: string[]; // facts included in the pack
+  source: "llm" | "template";
+  model?: string;
+  kind: "first" | "followup1" | "followup2";
+  updatedAt: string;
+}
+export interface PipelineItem {
+  stage: Stage;
+  notes: string;
+  events: { at: string; what: string }[];
+  sentAt?: string;
+  followups?: { day4?: string; day9?: string };
+}
+
+export interface KnockState {
+  profile: UserProfile;
+  profileSource: "none" | "sample" | "cv" | "manual";
+  confirmed: boolean;
+  drafts: Record<string, Draft>; // key: personId or personId:followup1
+  pipeline: Record<string, PipelineItem>;
+  dismissed: string[];
+  cvName: string | null;
+}
+
+const INITIAL: KnockState = { profile: EMPTY_PROFILE, profileSource: "none", confirmed: false, drafts: {}, pipeline: {}, dismissed: [], cvName: null };
+const KEY = "knock:v1";
+
+interface Ctx {
+  state: KnockState;
+  ready: boolean;
+  update: (fn: (s: KnockState) => KnockState) => void;
+  setStage: (personId: string, stage: Stage, what?: string) => void;
+  reset: () => void;
+}
+const StoreCtx = createContext<Ctx | null>(null);
+
+export function StoreProvider({ children }: { children: React.ReactNode }) {
+  const [state, setState] = useState<KnockState>(INITIAL);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(KEY);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate from storage once on mount
+      if (raw) setState({ ...INITIAL, ...JSON.parse(raw) });
+    } catch {}
+    setReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (ready) localStorage.setItem(KEY, JSON.stringify(state));
+  }, [state, ready]);
+
+  const update = useCallback((fn: (s: KnockState) => KnockState) => setState(fn), []);
+  const setStage = useCallback((personId: string, stage: Stage, what?: string) => {
+    setState((s) => {
+      const prev = s.pipeline[personId] ?? { stage: "shortlisted", notes: "", events: [] };
+      const at = new Date().toISOString();
+      const next: PipelineItem = { ...prev, stage, events: [...prev.events, { at, what: what ?? `Moved to ${STAGES.find((x) => x.id === stage)?.label}` }] };
+      if (stage === "sent" && !prev.sentAt) {
+        next.sentAt = at;
+        const d = (n: number) => new Date(Date.now() + n * 86400000).toISOString();
+        next.followups = { day4: d(4), day9: d(9) };
+      }
+      return { ...s, pipeline: { ...s.pipeline, [personId]: next } };
+    });
+  }, []);
+  const reset = useCallback(() => setState(INITIAL), []);
+
+  const value = useMemo(() => ({ state, ready, update, setStage, reset }), [state, ready, update, setStage, reset]);
+  return <StoreCtx.Provider value={value}>{children}</StoreCtx.Provider>;
+}
+
+export function useStore() {
+  const c = useContext(StoreCtx);
+  if (!c) throw new Error("useStore outside StoreProvider");
+  return c;
+}
+
+// CV bytes live in IndexedDB so the test send can attach them.
+const DB = "knock";
+function idb(): Promise<IDBDatabase> {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open(DB, 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("files");
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+export async function saveCv(file: Blob) {
+  const db = await idb();
+  await new Promise<void>((res, rej) => {
+    const tx = db.transaction("files", "readwrite");
+    tx.objectStore("files").put(file, "cv");
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
+  });
+}
+export async function loadCv(): Promise<Blob | null> {
+  const db = await idb();
+  return new Promise((res) => {
+    const r = db.transaction("files").objectStore("files").get("cv");
+    r.onsuccess = () => res((r.result as Blob) ?? null);
+    r.onerror = () => res(null);
+  });
+}

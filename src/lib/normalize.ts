@@ -118,3 +118,27 @@ export function canonTag(raw: string): string {
 function titleCase(s: string) {
   return s.replace(/\b([a-z])/g, (m) => m.toUpperCase()).replace(/\bIit\b/g, "IIT").replace(/\bNit\b/g, "NIT");
 }
+
+function scan(text: string, table: Record<string, string[]>, corporate: boolean): string[] {
+  const hay = ` ${clean(text, corporate)} `;
+  const out = new Set<string>();
+  for (const [canon, aliases] of Object.entries(table))
+    for (const a of [canon, ...aliases]) {
+      const needle = clean(a, corporate);
+      // short aliases (e.g. "ntu", "bits") must stand alone as words
+      if (needle.length >= 3 && hay.includes(` ${needle} `)) out.add(canon);
+    }
+  return [...out];
+}
+
+/** Deterministic fallback used when no LLM is configured. */
+export function findKnownColleges(text: string) {
+  return scan(text, COLLEGE_ALIASES, false);
+}
+export function findKnownCompanies(text: string) {
+  return scan(text, COMPANY_ALIASES, true);
+}
+export function findCityMentions(text: string): string[] {
+  const hay = ` ${clean(text)} `;
+  return Object.keys(CITY_STATE).filter((c) => hay.includes(` ${c} `)).map(canonCity);
+}
