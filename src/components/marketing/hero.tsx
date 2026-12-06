@@ -45,7 +45,7 @@ export function Hero({ letter }: { letter: SampleLetter }) {
             </ClientOnly>
           </h1>
           <p className="mt-7 max-w-[31rem] text-[17px] leading-[1.6] text-white/85">
-            Knock ranks founders of Indian startups by what you actually share with them, then drafts a short email where every claim links to its source.
+            Knock ranks founders of Indian startups by what you actually share with them, then drafts a short email with citations and flags for claims that need review.
           </p>
           <div className="mt-9">
             <Magnet padding={60} magnetStrength={4}>

@@ -121,7 +121,7 @@ function DraftPage() {
   const checked = useMemo(() => {
     if (!draft || !person) return [];
     const names = [profileName, person.name, person.name.split(" ")[0], profileName.split(" ")[0]];
-    return checkBody(draft.body, pack, draft.claims, names);
+    return checkBody(draft.body, pack, names, new Set(draft.factIds));
   }, [draft, pack, person, profileName]);
   const hookSignal = signals.find((s) => s.label === hook);
   const coachRes = draft ? coach(draft.subject, draft.body, checked, kind === "first" && hookSignal ? [hookSignal.label.replace(/^(Ex-|From )/, "")] : [], kind) : null;
@@ -171,7 +171,7 @@ function DraftPage() {
 
   const contact = contacts.find((c) => c.personId === personId);
   const badge = EMAIL_BADGE[contact?.status ?? "not-found"];
-  const uncited = checked.filter((s) => s.needsCitation && s.factIds.length === 0).length;
+  const uncited = checked.filter((s) => s.badNumbers.length || (s.needsCitation && !s.factIds.length)).length;
 
   return (
     <div className="mx-auto max-w-[1280px] pb-16">
@@ -280,7 +280,7 @@ function DraftPage() {
                   {draft.source === "llm" ? `Written by ${draft.model} on this machine` : "Written from a template with your facts"}
                   {draft.source === "llm" && draft.replaced?.length ? `, ${draft.replaced.length} sentence${draft.replaced.length > 1 ? "s" : ""} from the template` : ""}
                 </span>
-                <span className="ml-auto">{uncited ? <span className="font-medium text-postmark">{uncited} uncited sentence{uncited > 1 ? "s" : ""}</span> : <span className="text-verified">Every claim has a source</span>}</span>
+                <span className="ml-auto">{uncited ? <span className="font-medium text-postmark">{uncited} sentence{uncited > 1 ? "s" : ""} to review</span> : <span className="text-verified">Source checks passed</span>}</span>
               </div>
             )}
           </div>

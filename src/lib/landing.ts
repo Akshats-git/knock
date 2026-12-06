@@ -16,7 +16,7 @@ export function sampleLetter(): SampleLetter {
   const hook = commonGround(user, person, company, facts).signals[0] ?? null;
   const pack = buildPack(user, person, company, facts);
   const { subject, body } = templateDraft({ user, person, company, hook, ask: "internship", pack, kind: "first" });
-  const checked = checkBody(body, pack, [], [user.name, person.name, "Pranay", "Riya"]);
+  const checked = checkBody(body, pack, [user.name, person.name, "Pranay", "Riya"]);
   const markers = new Map<string, number>();
   for (const s of checked) for (const id of s.factIds) if (!markers.has(id)) markers.set(id, markers.size + 1);
   const marksFor = (t: string) => {

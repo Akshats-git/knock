@@ -3,9 +3,10 @@
  * checks that run on every draft (LLM, template or hand-edited).
  */
 import type { Company, Fact, Person, UserProfile } from "./types";
+import { stateOf } from "./normalize";
 import type { Signal } from "./score";
 import type { AskMode } from "./store";
-import { SKILL_TAGS, skillLabel, tagLabel } from "./taxonomy";
+import { DOMAIN_TAGS, SKILL_TAGS, skillLabel, tagLabel } from "./taxonomy";
 
 /** Numbers that come from the ask itself, not from a claim. */
 const ASK_NUMBERS = new Set(["15"]);
@@ -17,6 +18,8 @@ export interface PackFact {
   text: string; // full statement given to the writer
   keys: string[]; // terms that, if present in a sentence, cite this fact
   sourceUrl?: string;
+  kind?: Fact["type"];
+  owner?: string;
 }
 
 export const ASK_LABEL: Record<AskMode, string> = { internship: "Internship", chat: "15-minute chat", contribution: "Contribution offer" };
@@ -35,9 +38,9 @@ export function buildPack(user: UserProfile, person: Person, company: Company, f
   if (user.skills.length) pack.push({ id: "u:skills", who: "you", label: "Your skills", text: `Your skills: ${user.skills.map(skillLabel).join(", ")}.`, keys: user.skills.map(skillLabel) });
 
   for (const f of facts.filter((x) => x.entity === `person:${person.id}` && x.type !== "role"))
-    pack.push({ id: f.id, who: "founder", label: f.value, text: `${person.name}: ${f.value}.`, keys: factKeys(f), sourceUrl: f.sourceUrl });
+    pack.push({ id: f.id, who: "founder", label: f.value, text: `${person.name}: ${f.value}.`, kind: f.type, owner: person.name, keys: factKeys(f), sourceUrl: f.sourceUrl });
   for (const f of facts.filter((x) => x.entity === `company:${company.id}`))
-    pack.push({ id: f.id, who: "company", label: f.value, text: `${company.name}: ${f.value}.`, keys: factKeys(f), sourceUrl: f.sourceUrl });
+    pack.push({ id: f.id, who: "company", kind: f.type, owner: company.name, label: f.value, text: `${company.name}: ${f.value}.`, keys: factKeys(f), sourceUrl: f.sourceUrl });
   return pack;
 }
 
@@ -91,7 +94,7 @@ export function templateDraft(opts: { user: UserProfile; person: Person; company
   if (kind !== "first") {
     const body =
       kind === "followup1"
-        ? `Hi ${first},\n\nFollowing up on my note from last week in case it got buried. ${project ? `I am still working on ${project.name}, and I would be glad to show you a short demo.` : "I would still value a few minutes of your time."} ${askLine(ask, company, sector)}\n\nThanks,\n${me}`
+        ? `Hi ${first},\n\nFollowing up on my note from last week in case it got buried. ${project ? `I built ${project.name}. I would be glad to show you a short demo.` : "I would still value a few minutes of your time."} ${askLine(ask, company, sector)}\n\nThanks,\n${me}`
         : `Hi ${first},\n\nOne last note from me, and then I will stop filling your inbox. ${lastAsk(ask, company)} Either way, thank you for reading.\n\nBest,\n${me}`;
     return { subject: `Re: ${templateSubject(hook, user, company)}`, body };
   }
@@ -160,7 +163,7 @@ export function slotProblem(name: SlotName, text: string, ctx: { pack: PackFact[
     const added = skills.find((k) => new RegExp(`\\b${k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(t) && !projects.includes(k.toLowerCase()));
     if (added) return `says the project used ${added}, which its fact does not state`;
   }
-  for (const s of checkBody(t, ctx.pack, [], ctx.names)) {
+  for (const s of checkBody(t, ctx.pack, ctx.names)) {
     if (s.badNumbers.length) return `invented number ${s.badNumbers[0]}`;
     if (s.needsCitation && s.factIds.length === 0) return "no source";
   }
@@ -188,8 +191,8 @@ export function templateSlots(opts: { user: UserProfile; company: Company; hook:
   let hookLine: string;
   if (hook?.kind === "college") hookLine = `Like you, I studied at ${hook.label}; I'm ${aRole(user.headline, hook.label)}.`;
   else if (hook?.kind === "employer") hookLine = `Like you, I have worked at ${hook.label.replace(/^Ex-/, "")}; I'm ${aRole(user.headline)}.`;
-  else if (hook?.kind === "community") hookLine = `We share a community: like you, I am part of ${hook.label}.`;
-  else if (hook?.kind === "hometown") hookLine = `I'm ${aRole(user.headline)}, and like you, I'm ${hook.label.replace(/^From/, "from")}.`;
+  else if (hook?.kind === "community") hookLine = `Like you, I am part of ${hook.label}.`;
+  else if (hook?.kind === "hometown") hookLine = `I'm ${aRole(user.headline)}. Like you, I'm ${hook.label.replace(/^From/, "from")}.`;
   else hookLine = `I'm ${aRole(user.headline)}.`;
 
   let companyLine: string;
@@ -199,7 +202,7 @@ export function templateSlots(opts: { user: UserProfile; company: Company; hook:
     if (v.startsWith("Hiring")) companyLine = `I saw that ${company.name} is ${lc(v)}.`;
     else if (v.startsWith("Open-sourced")) companyLine = `I liked learning that ${company.name} was ${lc(v)}.`;
     else companyLine = `I read that ${company.name} ${lc(v)}.`;
-  } else companyLine = `I have been reading about ${company.name}'s work in ${sector}.`;
+  } else companyLine = `I would like to learn more about your work.`;
 
   const project = user.projects.find((p) => p.name && p.summary);
   const built = project ? `Recently I built ${project.name}, ${project.summary.replace(/\.$/, "")}.` : "";
@@ -208,13 +211,13 @@ export function templateSlots(opts: { user: UserProfile; company: Company; hook:
   return { hook: hookLine, company: companyLine, built, extra, ask: askLine(ask, company, sector) };
 }
 
-function lastAsk(ask: AskMode, company: Company) {
+function lastAsk(ask: AskMode, company: Pick<Company, "name">) {
   if (ask === "internship") return `If an internship is not possible right now, would it help if I built something small for ${company.name} and sent it over?`;
   if (ask === "chat") return `If now is a busy time, would it help if I sent a short written question about ${company.name} instead?`;
   return `My offer still stands: would a small prototype for ${company.name} be useful to you?`;
 }
 
-function askLine(ask: AskMode, company: Company, sector: string) {
+function askLine(ask: AskMode, company: Pick<Company, "name">, sector: string) {
   if (ask === "internship") return `Would you be open to a 15-minute call about an engineering internship at ${company.name}?`;
   if (ask === "chat") return `Could I have 15 minutes of your time to hear how you think about ${sector}?`;
   return `I would like to build a small prototype for ${company.name} and send it over; would that be useful?`;
@@ -242,10 +245,6 @@ export interface CheckedSentence {
   badNumbers: string[];
 }
 
-const GREETING = /^(hi|hello|dear|hey)\b[^.!?]*,?$/i;
-const SIGNOFF = /^(thanks|thank you|best|regards|cheers|warmly|sincerely)\b/i;
-const CLAIM_VERBS = /\b(studied|study|worked|work at|interned|built|raised|launched|founded|grew|scaled|won|hiring|open-sourced|led|shipped|published|wrote)\b/i;
-
 /** Split a body into sentences, keeping greeting and sign-off lines as their own units. */
 export function splitSentences(body: string): string[] {
   return body
@@ -263,7 +262,6 @@ export function isOffer(text: string) {
   );
 }
 
-const YOUR_CLAIM = /\byour\s+(?!team\b|time\b|inbox\b|note\b|email\b|reply\b|day\b|thoughts\b|consideration\b|work\b|company\b|product\b)[a-z][\w-]*/i;
 
 /** Whole-word, case-insensitive: a skill like "Go" must not match "Google" or "ago". */
 export function hasKey(text: string, key: string) {
@@ -272,27 +270,93 @@ export function hasKey(text: string, key: string) {
   return new RegExp(`(?<![a-z0-9])${k}(?![a-z0-9])`, "i").test(text);
 }
 
-export function checkBody(body: string, pack: PackFact[], llmClaims: { sentence: string; factIds: string[] }[], names: string[], selected?: Set<string>): CheckedSentence[] {
-  const usable = selected ? pack.filter((p) => selected.has(p.id)) : pack;
-  const known = new Set(usable.map((p) => p.id));
-  return splitSentences(body).map((text) => {
-    const ids = new Set<string>();
-    for (const p of usable) if (p.keys.some((k) => hasKey(text, k))) ids.add(p.id);
-    // "your voice tooling" uses the student's own words to describe the founder's company: the student's facts can't back that.
-    const yours = text.match(/\byour\s+((?:[\w-]+\s*){1,5})/i)?.[1];
-    if (yours) for (const p of usable) if (p.id.startsWith("u:") && p.keys.some((k) => hasKey(yours, k))) ids.delete(p.id);
-    const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]/g, "").trim();
-    for (const c of llmClaims) if (norm(c.sentence) === norm(text)) c.factIds.filter((id) => known.has(id)).forEach((id) => ids.add(id));
+const GREETING = /^(hi|hello|dear|hey)\b[^.!?]*,?$/i;
+const SIGNOFF = /^(thanks|thank you|best|regards|cheers|warmly|sincerely)[,.!]?$/i;
+const wording = (text: string) => text.toLowerCase().replace(/[’‘]/g, "'").replace(/[.!?,]+$/, "").replace(/\s+/g, " ").trim();
 
-    const isFrame = GREETING.test(text) || SIGNOFF.test(text) || names.some((n) => norm(text) === norm(n));
-    const capitalised = (text.match(/(?<!^)(?<![.!?]\s)\b[A-Z][a-zA-Z0-9]+/g) ?? []).filter((w) => !["I", "I'm", "I've", "I'd", "Would", "Could"].includes(w) && !names.some((n) => n.split(" ").includes(w)));
-    const nums = numbersIn(text);
-    const aboutThem = YOUR_CLAIM.test(text); // "your voice tooling", "your users": a statement about the founder's company
-    const needsCitation = !isFrame && !text.endsWith("?") && (aboutThem || (!isOffer(text) && (nums.length > 0 || capitalised.length > 0 || CLAIM_VERBS.test(text))));
+function backgroundRelation(text: string) {
+  const rules = [
+    ["college", /^(?:i|you) (?:studied at|study at|went to|graduated from) (.+)$/],
+    ["past_employer", /^(?:i|you) (?:have |had )?(?:worked|interned) at (.+)$/],
+    ["community", /^(?:i am|i'm|you are|you're) (?:part of|a member of) (.+)$/],
+    ["hometown", /^(?:i am|i'm|you are|you're) from (.+)$/],
+  ] as const;
+  for (const [kind, re] of rules) {
+    const value = text.match(re)?.[1];
+    if (value) return { kind, value };
+  }
+  return null;
+}
 
-    const cited = usable.filter((p) => ids.has(p.id)).map((p) => p.text).join(" ");
-    const badNumbers = nums.filter((n) => !ASK_NUMBERS.has(n) && !cited.includes(n.replace(/\s/g, "")) && !cited.includes(n));
-    return { text, factIds: [...ids], needsCitation, badNumbers };
+/** Return evidence only when it supports the speaker, relationship and complete clause. */
+function supportedClause(raw: string, pack: PackFact[]): string[] {
+  const text = wording(raw);
+  const shared = text.startsWith("like you, ");
+  const clause = text.replace(/^like you, /, "");
+  const rel = backgroundRelation(clause);
+  if (rel) {
+    const studentKind = rel.kind === "past_employer" ? "employer" : rel.kind;
+    const matches = pack.filter(f => {
+      const student = f.id.startsWith(`u:${studentKind}:`) || f.id === `u:${studentKind}`;
+      if (!student && !(f.who === "founder" && f.kind === rel.kind)) return false;
+      const value = student ? f.keys[0] : f.label;
+      return wording(value) === rel.value || (rel.kind === "hometown" && wording(stateOf(value) ?? "") === rel.value);
+    });
+    const mine = matches.filter(f => f.who === "you");
+    const theirs = matches.filter(f => f.who === "founder");
+    if (shared) return mine.length && theirs.length ? [...mine, ...theirs].map(f => f.id) : [];
+    return (/^you/.test(clause) ? theirs : mine).map(f => f.id);
+  }
+  if (shared) return [];
+  for (const fact of pack) {
+    if (fact.id === "u:headline" && fact.keys.some(k => text === wording(`I'm ${aRole(k)}`) || text === wording(`I am ${aRole(k)}`))) return [fact.id];
+    if (fact.id.startsWith("u:project:")) {
+      const detail = fact.text.slice(`You built ${fact.label}: `.length);
+      const built = text.replace(/^(?:recently )?i (?:built|made|developed) /, "");
+      if (built !== text && [fact.label, `${fact.label}, ${detail}`].some(s => wording(s) === built)) return [fact.id];
+    }
+    if (fact.id === "u:skills") {
+      const list = text.match(/^(?:most of my work is in|my work is mostly in|i work (?:mostly )?(?:in|with)|i use) (.+)$/)?.[1];
+      if (list) {
+        const skills = list.replace(/, where i go deep$/, "").replace(/,? and /g, ", ").split(/,\s*/);
+        if (skills.every(skill => fact.keys.some(k => wording(k) === skill))) return [fact.id];
+      }
+    }
+    if (fact.who === "company" || fact.who === "founder") {
+      const prefix = fact.who === "company" ? fact.owner : "you";
+      const claim = text.replace(/^i (?:read that|saw that|noticed(?: that)?|liked learning that) /, "");
+      if ([`${prefix} ${fact.label}`, `${prefix} is ${fact.label}`, `${prefix} was ${fact.label}`].some(s => wording(s) === claim)) return [fact.id];
+    }
+  }
+  return [];
+}
+
+function needsEvidence(text: string, names: string[], companyNames: string[]) {
+  const line = wording(text);
+  if (names.some(n => line === wording(n) || ["hi", "hello", "dear", "hey"].some(g => line === g + " " + wording(n)))) return false;
+  if (/^(thanks|thank you|best|regards|cheers|warmly|sincerely)$/.test(line) || (isOffer(text) && !/\byour (?!team\b|time\b)/i.test(text))) return false;
+  if (/^(following up on my note from last week(?: in case it got buried)?|one last note from me, and then i will stop filling your inbox|either way, thank you for reading|i would (?:still value a few minutes of your time|be glad to show you a short demo|like to learn more about your work))$/.test(line)) return false;
+  if (line === "would that be useful" || line === "could we talk" || line === "would you be open to a short call") return false;
+  for (const name of companyNames) {
+    const company = { name };
+    for (const ask of ["internship", "contribution", "chat"] as const) {
+      if (line === wording(lastAsk(ask, company)) || line === wording(askLine(ask, company, "software"))) return false;
+    }
+  }
+  return !DOMAIN_TAGS.some(tag => line === wording(askLine("chat", { name: "" }, tagLabel(tag))));
+
+}
+
+export function checkBody(body: string, pack: PackFact[], names: string[], selected?: Set<string>): CheckedSentence[] {
+  const usable = selected ? pack.filter(p => selected.has(p.id)) : pack;
+  const companies = [...new Set(pack.flatMap(f => f.who === "company" && f.owner ? [f.owner] : []))];
+  return splitSentences(body).map(text => {
+    const clauses = needsEvidence(text, names, companies) ? text.split(/;\s*/) : [];
+    const evidence = clauses.filter(c => needsEvidence(c, names, companies)).map(c => supportedClause(c, usable));
+    const factIds = evidence.some(ids => !ids.length) ? [] : [...new Set(evidence.flat())];
+    const numbers = new Set(usable.filter(p => factIds.includes(p.id)).flatMap(p => numbersIn(p.text)));
+    const badNumbers = numbersIn(text).filter(n => !(text.endsWith("?") && ASK_NUMBERS.has(n)) && !numbers.has(n));
+    return { text, factIds, needsCitation: evidence.length > 0, badNumbers };
   });
 }
 
@@ -324,7 +388,7 @@ export function coach(subject: string, body: string, sentences: CheckedSentence[
   const badNums = sentences.flatMap((s) => s.badNumbers);
 
   const checks: CoachCheck[] = [
-    { id: "sourced", label: "Every claim has a source", pass: uncited === 0, fix: `${uncited} sentence${uncited === 1 ? "" : "s"} underlined in red. Tie them to a fact or cut them.`, weight: 20 },
+    { id: "sourced", label: "Factual sentences match the selected evidence", pass: uncited === 0, fix: `${uncited} sentence${uncited === 1 ? "" : "s"} underlined in red. Tie them to a fact or cut them.`, weight: 20 },
     { id: "numbers", label: "No invented numbers", pass: badNums.length === 0, fix: `Remove or source: ${badNums.join(", ")}.`, weight: 10 },
     { id: "length", label: `${minW} to ${maxW} words`, pass: words >= minW && words <= maxW, fix: words < minW ? `At ${words} words it may read thin. ${followup ? "Add one line that refers back to your first email." : "Add one line on what you built."}` : `At ${words} words it is long. ${followup ? "A follow-up should be a short nudge." : "Cut to your hook, proof and ask."}`, weight: 15 },
     { id: "hook", label: "Leads with shared ground", pass: hookTerms.length === 0 || hookTerms.some((t) => opening.includes(t.toLowerCase())), fix: "Mention what you share in the first two sentences.", weight: 15 },

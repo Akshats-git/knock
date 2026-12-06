@@ -134,7 +134,7 @@ export async function POST(req: Request) {
     const refersBack = /\b(note|email|message|wrote|following up|follow-up|follow up|last)\b/i.test(para);
     const paraOut = para && !refersBack ? `Following up on my note from last week. ${para}` : para;
     const words = para.split(/\s+/).filter(Boolean).length;
-    const checked = checkBody(para, pack, [], names);
+    const checked = checkBody(para, pack, names);
     const bad = checked.find((s) => s.badNumbers.length || (s.needsCitation && !s.factIds.length));
     const problem = !llm
       ? null
@@ -153,7 +153,7 @@ export async function POST(req: Request) {
     } else if (llm && problem) replaced.push({ slot: "paragraph", reason: problem });
   }
 
-  const checked = checkBody(body, pack, [], names);
+  const checked = checkBody(body, pack, names);
   return Response.json({
     subject,
     body,

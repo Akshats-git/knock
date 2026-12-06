@@ -23,7 +23,7 @@ for (const [who, pid, hook, ask] of cases) {
   const p = personById.get(pid)!;
   const c = companyById.get(p.companyId)!;
   const pack = buildPack(profile, p, c, facts);
-  const checked = checkBody(j.body, pack, j.claims, [profile.name, p.name, p.name.split(" ")[0], profile.name.split(" ")[0]]);
+  const checked = checkBody(j.body, pack, [profile.name, p.name, p.name.split(" ")[0], profile.name.split(" ")[0]]);
   const co = coach(j.subject, j.body, checked, hook ? [hook.replace(/^(Ex-|From )/, "")] : []);
   if (j.source === "llm") llmCount++;
   console.log(`\n==== ${who} -> ${p.name} (${c.name}) | ${j.source}${j.model ? ` ${j.model}` : ""} | ${ms} ms | coach ${co.score} | ${co.words} words`);

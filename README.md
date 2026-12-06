@@ -2,7 +2,7 @@
 
 Write to founders who might write back.
 
-Knock helps an engineering student in India find founders of startups they would actually join, ranks those founders by what the student shares with them, and drafts a short email where every claim links to its source.
+Knock helps an engineering student in India find founders of startups they would actually join, ranks those founders by what the student shares with them, and drafts a short email with citations and flags for claims that need review.
 
 **Flow:** landing page → create an account (or try the demo) → add your background (CV or sample student) → see founders ranked by common ground and company fit → review a grounded draft on the letter sheet → send a test to yourself → track replies on the pipeline board.
 

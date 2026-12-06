@@ -53,7 +53,7 @@ for (const [name, viewport] of [["desktop", { width: 1440, height: 900 }], ["mob
   if (extra.includes("draft")) {
     await page.getByRole("link", { name: "Draft email" }).click();
     await page.waitForURL("**/app/draft/**");
-    await page.getByText(/Every claim has a source|uncited sentence/).first().waitFor({ timeout: 180000 });
+    await page.getByText(/Source checks passed|sentences? to review/).first().waitFor({ timeout: 180000 });
     await page.waitForTimeout(600);
     await shot("draft");
     await page.getByRole("button", { name: "Mark as sent" }).click().catch(() => {});

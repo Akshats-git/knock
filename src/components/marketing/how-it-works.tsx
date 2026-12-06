@@ -10,7 +10,7 @@ export function HowItWorks({ ranking }: { ranking: ReturnType<typeof sampleRanki
   const steps = [
     { title: "Add your background", body: "Upload your CV and answer four short questions. Nothing is used until you confirm it.", mock: <ReadMock /> },
     { title: "See who you share ground with", body: "Founders are ranked by what you have in common, then by how well their company fits you.", mock: <RankMock rows={ranking} /> },
-    { title: "Review a draft where every line is sourced", body: "Every claim cites a sourced fact. A sentence with no source gets underlined.", mock: <DraftMock /> },
+    { title: "Review the evidence behind your draft", body: "Inspect the facts behind a sentence. Underlined claims need your review.", mock: <DraftMock /> },
     { title: "Send it, then keep track", body: "Send a test to yourself, then follow each founder from drafted to replied.", mock: <TrackMock /> },
   ];
   return (

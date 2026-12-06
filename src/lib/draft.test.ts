@@ -9,7 +9,7 @@ const pranay = people.find((p) => p.id === "pranay-prateek")!;
 const signoz = companies.find((c) => c.id === "signoz")!;
 const pack = buildPack(riya, pranay, signoz, facts);
 const names = [riya.name, pranay.name, "Pranay", "Riya"];
-const uncited = (body: string) => checkBody(body, pack, [], names).filter((s) => s.needsCitation && s.factIds.length === 0).map((s) => s.text);
+const uncited = (body: string) => checkBody(body, pack, names).filter((s) => s.needsCitation && s.factIds.length === 0).map((s) => s.text);
 
 describe("claim checks", () => {
   it("cites the student's own one-liner, with or without the college", () => {
@@ -17,6 +17,16 @@ describe("claim checks", () => {
   });
   it("does not treat 'from' as a claim on its own", () => {
     expect(uncited("Following up on my note from last week in case it got buried.")).toEqual([]);
+  });
+  it("requires evidence for the person and the complete assertion", () => {
+    for (const claim of [
+      "I founded Microsoft.", "I worked at Microsoft.", "I was the dean of IIT Madras.",
+      "I studied at IIT Madras and won a Nobel Prize.", "I studied at IIT Madras; I founded Microsoft.",
+      "Like you, I worked at BrowserStack.", "Since I founded Microsoft, could we talk?",
+    ]) expect(uncited(claim), claim).toEqual([claim]);
+    expect(checkBody("You worked at Microsoft.", pack, names)[0].factIds).toEqual(["f2"]);
+    expect(checkBody("Like you, I studied at IIT Madras.", pack, names)[0].factIds.sort()).toEqual(["f1", "u:college:0"]);
+    expect(checkBody("I studied at IIT Madras.", pack, names, new Set(["f1"]))[0].factIds).toEqual([]);
   });
   it("still flags an unsourced claim", () => {
     expect(uncited("I won the Smart India Hackathon.")).toHaveLength(1);
@@ -41,7 +51,7 @@ describe("templates", () => {
     for (const ask of ["internship", "chat", "contribution"] as const)
       for (const kind of ["followup1", "followup2"] as const) {
         const d = templateDraft({ user: riya, person: pranay, company: signoz, hook, ask, pack, kind });
-        const c = coach(d.subject, d.body, checkBody(d.body, pack, [], names), [], kind);
+        const c = coach(d.subject, d.body, checkBody(d.body, pack, names), [], kind);
         expect(c.checks.filter((x) => !x.pass).map((x) => x.id), `${ask}/${kind}`).toEqual([]);
       }
   });
