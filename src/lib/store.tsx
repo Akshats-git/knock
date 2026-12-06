@@ -2,7 +2,8 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { UserProfile } from "./types";
-import { EMPTY_PROFILE } from "@/data/sample-profiles";
+import { EMPTY_PROFILE, SAMPLE_PROFILES } from "@/data/sample-profiles";
+import { toast } from "sonner";
 
 export type AskMode = "internship" | "chat" | "contribution";
 export type Stage = "shortlisted" | "drafted" | "sent" | "replied" | "call" | "closed";
@@ -71,6 +72,7 @@ interface Ctx {
   state: KnockState;
   ready: boolean;
   update: (fn: (s: KnockState) => KnockState) => void;
+  loadSample: (key: keyof typeof SAMPLE_PROFILES) => void;
   setStage: (personId: string, stage: Stage, what?: string) => void;
   reset: () => void;
 }
@@ -94,15 +96,31 @@ export function StoreProvider({ userId, userName, children }: { userId: string; 
       // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate from storage once on mount
       if (raw) setState({ ...INITIAL, ...JSON.parse(raw) });
       else setState({ ...INITIAL, profile: { ...INITIAL.profile, name: userName } }); // a new account starts with its own name filled in
-    } catch {}
+    } catch {
+      setState({ ...INITIAL, profile: { ...INITIAL.profile, name: userName } });
+      toast.error("Could not read the background saved in this browser.");
+    }
     setReady(true);
   }, [KEY, userId, userName]);
 
   useEffect(() => {
-    if (ready) localStorage.setItem(KEY, JSON.stringify(state));
+    if (!ready) return;
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+    } catch {
+      toast.error("Browser storage is unavailable. Changes will last only in this tab.", { id: "storage-unavailable" });
+    }
   }, [state, ready, KEY]);
 
   const update = useCallback((fn: (s: KnockState) => KnockState) => setState(fn), []);
+  const loadSample = useCallback((key: keyof typeof SAMPLE_PROFILES) => {
+    const profileRevision = crypto.randomUUID();
+    setState((s) => ({
+      ...s, profile: { ...SAMPLE_PROFILES[key], email: s.profile.email }, profileSource: "sample",
+      confirmed: false, profileRevision, cvId: null, cvName: null, cvOwner: undefined,
+    }));
+    void storeCv(userId, null).catch(() => {});
+  }, [userId]);
   const setStage = useCallback((personId: string, stage: Stage, what?: string) => {
     setState((s) => {
       const prev = s.pipeline[personId] ?? { stage: "shortlisted", notes: "", events: [] };
@@ -121,7 +139,7 @@ export function StoreProvider({ userId, userName, children }: { userId: string; 
     void storeCv(userId, null).catch(() => {});
   }, [userId]);
 
-  const value = useMemo(() => ({ userId, state, ready, update, setStage, reset }), [userId, state, ready, update, setStage, reset]);
+  const value = useMemo(() => ({ userId, state, ready, update, loadSample, setStage, reset }), [userId, state, ready, update, loadSample, setStage, reset]);
   return <StoreCtx.Provider value={value}>{children}</StoreCtx.Provider>;
 }
 

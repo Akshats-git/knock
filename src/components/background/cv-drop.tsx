@@ -41,7 +41,11 @@ export function CvDrop({ parsing, cvName, onFile }: { parsing: boolean; cvName: 
       <button type="button" onClick={() => ref.current?.click()} disabled={parsing} className="shrink-0 rounded-full bg-sheet px-3.5 py-1.5 text-[13px] font-medium shadow-[inset_0_0_0_1px_var(--rule)] hover:shadow-[inset_0_0_0_1px_var(--ink-faded)] disabled:opacity-50">
         Choose PDF
       </button>
-      <input ref={ref} type="file" accept="application/pdf" className="sr-only" onChange={(e) => e.target.files?.[0] && onFile(e.target.files[0])} />
+      <input ref={ref} type="file" accept="application/pdf" hidden onChange={(e) => {
+        const file = e.target.files?.[0];
+        e.target.value = "";
+        if (file) onFile(file);
+      }} />
     </div>
   );
 }

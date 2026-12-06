@@ -9,7 +9,7 @@ import type { UserProfile } from "@/lib/types";
 export function WhatWeRead({ p, set, source, canConfirm, onConfirm }: { p: UserProfile; set: (patch: Partial<UserProfile>) => void; source: "none" | "sample" | "cv" | "manual"; canConfirm: boolean; onConfirm: () => void }) {
   const empty = source === "none" && !p.colleges.length && !p.pastCompanies.length && !p.skills.length;
   return (
-    <Panel title="What we read" aside={source === "cv" ? "From your CV" : source === "sample" ? "Sample student" : "Not started"} className="overflow-hidden">
+    <Panel title="What we read" aside={source === "cv" ? "From your CV" : source === "sample" ? "Sample student" : source === "manual" ? "Entered by you" : "Not started"} className="overflow-hidden">
       {empty && (
         <p className="border-b border-rule-soft bg-inland/60 px-5 py-4 text-[13.5px] text-faded">
           Upload your CV or pick a sample student, and the facts we find appear here for you to check. You can also type them in.

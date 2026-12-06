@@ -41,8 +41,10 @@ test("switching backgrounds requires a new letter and drops the previous attachm
   await expect.poll(() => sends.length).toBe(1);
   expect(sends[0].includes(pdf)).toBe(true);
 
-  await page.goto("/app/background");
-  await button("Riya, IIT Madras").click();
+  await page.keyboard.press("Control+k");
+  await page.getByRole("combobox").fill("load sample student Riya");
+  await page.getByRole("option", { name: /Use the sample student Riya/ }).click();
+  await expect(page.getByRole("textbox", { name: "Name", exact: true })).toHaveValue("Riya Menon");
   await confirm.click();
   await page.waitForURL("**/app/founders");
   await page.goto(draftPath);

@@ -21,56 +21,55 @@ export default function BackgroundPage() {
 }
 
 function Background() {
-  const { userId, state, update, ready } = useStore();
+  const { userId, state, update, ready, loadSample } = useStore();
   const router = useRouter();
   const params = useSearchParams();
-  const [parsing, setParsing] = useState(false);
+  const [parsingRevision, setParsingRevision] = useState<string | null>(null);
+  const parsing = parsingRevision === state.profileRevision;
   const p = state.profile;
 
-  const upload = useRef(0);
+  const upload = useRef<AbortController | null>(null);
+  useEffect(() => () => upload.current?.abort(), [state.profileRevision]);
   const set = useCallback((patch: Partial<UserProfile>) => {
     const revision = crypto.randomUUID();
     update((s) => {
       const changedName = s.cvOwner && patch.name !== undefined && patch.name.trim() !== s.cvOwner;
-      return { ...s, profile: { ...s.profile, ...patch }, confirmed: false, profileRevision: revision,
+      return { ...s, profile: { ...s.profile, ...patch }, profileSource: s.profileSource === "none" ? "manual" : s.profileSource, confirmed: false, profileRevision: revision,
         ...(changedName && { cvId: null, cvName: null, cvOwner: undefined }),
       };
     });
   }, [update]);
 
-  const loadSample = useCallback((key: keyof typeof SAMPLE_PROFILES) => {
-    upload.current++;
-    const revision = crypto.randomUUID();
-    update((s) => ({ ...s, profile: { ...SAMPLE_PROFILES[key], email: s.profile.email }, profileSource: "sample", confirmed: false, cvName: null, cvId: null, cvOwner: undefined, profileRevision: revision }));
-    void storeCv(userId, null).catch(() => {});
-  }, [update, userId]);
-
   useEffect(() => {
     const sample = params.get("sample");
-    if (ready && sample && sample in SAMPLE_PROFILES && state.profileSource === "none") loadSample(sample as keyof typeof SAMPLE_PROFILES);
-  }, [ready, params, state.profileSource, loadSample]);
+    if (ready && sample && Object.hasOwn(SAMPLE_PROFILES, sample) && state.profileSource === "none" && !state.confirmed) loadSample(sample as keyof typeof SAMPLE_PROFILES);
+  }, [ready, params, state.profileSource, state.confirmed, loadSample]);
 
   async function onFile(file: File) {
     if (file.type !== "application/pdf") return toast.error("Upload your CV as a PDF.");
-    const attempt = ++upload.current;
-    setParsing(true);
+    if (file.size > 5 * 1024 * 1024) return toast.error("That PDF is over 5 MB. Choose a smaller copy.");
+    upload.current?.abort();
+    const attempt = new AbortController();
+    upload.current = attempt;
+    const startingRevision = state.profileRevision;
+    setParsingRevision(startingRevision);
     try {
       const fd = new FormData();
       fd.append("cv", file);
-      const res = await fetch("/api/parse-cv", { method: "POST", body: fd });
+      const res = await fetch("/api/parse-cv", { method: "POST", body: fd, signal: attempt.signal });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error);
-      if (attempt !== upload.current) return;
+      if (attempt.signal.aborted) return;
       const revision = crypto.randomUUID();
       const cvId = await storeCv(userId, { id: revision, file }).then(() => revision, () => null);
-      if (attempt !== upload.current) return;
+      if (attempt.signal.aborted) return;
       if (!cvId) toast.error("Your CV was parsed, but the attachment could not be saved.");
-      update((s) => ({ ...s, profile: { ...s.profile, ...json.profile, preferences: s.profile.preferences, email: s.profile.email }, profileSource: "cv", confirmed: false, cvName: cvId ? file.name : null, cvId, cvOwner: undefined, profileRevision: revision }));
+      update((s) => s.profileRevision !== startingRevision ? s : ({ ...s, profile: { ...s.profile, ...json.profile, preferences: s.profile.preferences, email: s.profile.email }, profileSource: "cv", confirmed: false, cvName: cvId ? file.name : null, cvId, cvOwner: undefined, profileRevision: revision }));
       toast.success(json.via === "rules" ? "CV read with the built-in rules. Check each group before you confirm." : "CV read. Check each group before you confirm.");
     } catch (e) {
-      if (attempt === upload.current) toast.error((e as Error).message || "Could not read that CV.");
+      if (!attempt.signal.aborted) toast.error((e as Error).message || "Could not read that CV.");
     } finally {
-      if (attempt === upload.current) setParsing(false);
+      if (!attempt.signal.aborted) setParsingRevision(null);
     }
   }
 
@@ -89,8 +88,8 @@ function Background() {
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-2 text-[13px] text-faded">
               Or look around as a sample student:
-              <Button size="sm" onClick={() => { loadSample("riya"); setParsing(false); }}>Riya, IIT Madras</Button>
-              <Button size="sm" onClick={() => { loadSample("arjun"); setParsing(false); }}>Arjun, BITS Pilani</Button>
+              <Button size="sm" onClick={() => loadSample("riya")}>Riya, IIT Madras</Button>
+              <Button size="sm" onClick={() => loadSample("arjun")}>Arjun, BITS Pilani</Button>
             </div>
           </div>
           <div>
@@ -106,7 +105,7 @@ function Background() {
             p={p}
             set={set}
             source={state.profileSource}
-            canConfirm={canConfirm}
+            canConfirm={canConfirm && !parsing && ready}
             onConfirm={() => {
               update((s) => ({ ...s, confirmed: true, cvOwner: s.cvId ? s.profile.name.trim() : undefined }));
               router.push("/app/founders");

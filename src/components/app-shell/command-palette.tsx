@@ -19,8 +19,8 @@ const group = "px-1 py-1 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:
 export function CommandPalette() {
   const [open, setOpen] = useState(false);
   const router = useRouter();
-  const { state, update } = useStore();
-  const { start } = useQueue();
+  const { state, loadSample } = useStore();
+  const { start, queue } = useQueue();
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -85,7 +85,7 @@ export function CommandPalette() {
         )}
 
         <Command.Group heading="Actions" className={group}>
-          {topTen.length > 0 && (
+          {topTen.length > 0 && !queue.running && (
             <Command.Item value="draft top ten review queue" onSelect={() => run(() => start(topTen))} className={item}>
               <ListChecks size={14} className="text-faded" /> Draft the top {topTen.length} founders for review
             </Command.Item>
@@ -96,7 +96,7 @@ export function CommandPalette() {
               value={`load sample student ${SAMPLE_PROFILES[k].name}`}
               onSelect={() =>
                 run(() => {
-                  update((s) => ({ ...s, profile: { ...SAMPLE_PROFILES[k], email: s.profile.email }, profileSource: "sample", confirmed: false, cvName: null }));
+                  loadSample(k);
                   router.push("/app/background");
                 })
               }
