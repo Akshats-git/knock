@@ -156,7 +156,7 @@ export async function POST(req: Request) {
       : CLICHES.some((c) => para.toLowerCase().includes(c)) ? "cliché"
       : /^(hi|hello|dear)\b/i.test(para) ? "greeting inside the paragraph"
       : /\b(our|the) (previous |last |earlier )?(conversation|call|chat|meeting)\b|\bwe (spoke|talked|met)\b/i.test(para) ? "claims a conversation that never happened"
-      : bad ? (bad.badNumbers.length ? `invented number ${bad.badNumbers[0]}` : `no source for "${bad.text.slice(0, 60)}"`)
+      : bad ? (bad.badNumbers.length ? `unsupported number ${bad.badNumbers[0]}` : `no source for "${bad.text.slice(0, 60)}"`)
       : null;
     if (llm && !problem) {
       body = frameLetter(first, paraOut, profile.name, kind === "followup2" ? "Best" : "Thanks");

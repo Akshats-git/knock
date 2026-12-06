@@ -20,7 +20,7 @@ describe("claim checks", () => {
   });
   it("requires evidence for the person and the complete assertion", () => {
     for (const claim of [
-      "I founded Microsoft.", "I worked at Microsoft.", "I was the dean of IIT Madras.",
+      "I founded Microsoft.", "I can build a tool and I am the dean of IIT Madras.", "I worked at Microsoft.", "I was the dean of IIT Madras.",
       "I studied at IIT Madras and won a Nobel Prize.", "I studied at IIT Madras; I founded Microsoft.",
       "Like you, I worked at BrowserStack.", "Since I founded Microsoft, could we talk?",
     ]) expect(uncited(claim), claim).toEqual([claim]);

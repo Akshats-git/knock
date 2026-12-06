@@ -179,7 +179,7 @@ export function slotProblem(name: SlotName, text: string, ctx: { pack: PackFact[
     if (added) return `says the project used ${added}, which its fact does not state`;
   }
   for (const s of checkBody(t, ctx.pack, ctx.names)) {
-    if (s.badNumbers.length) return `invented number ${s.badNumbers[0]}`;
+    if (s.badNumbers.length) return `unsupported number ${s.badNumbers[0]}`;
     if (s.needsCitation && s.factIds.length === 0) return "no source";
   }
   return null;
@@ -270,13 +270,12 @@ export function splitSentences(body: string): string[] {
 }
 
 /** "I can also build something small for X": an offer, not a claim about anyone, so it needs no source. */
-export function isOffer(text: string) {
-  return (
-    /^(i can|i could|i'd be glad to|i would be glad to|happy to)\b.{0,20}\b(build|make|put together)\s+(you\s+)?(something|a small|a quick|a prototype|a demo|a tool)\b/i.test(text) &&
-    !/\d|\b(because|since|after|as i|having|led|worked|studied|raised|founded|built|at [A-Z])/i.test(text.replace(/^\S+\s+\S+/, ""))
-  );
+function isOffer(text: string, companies: string[]) {
+  const line = wording(text);
+  const recipient = companies.find(name => line.includes(`for ${wording(name)}`));
+  const normal = recipient ? line.replace(`for ${wording(recipient)}`, "for your team") : line;
+  return /^(?:i can|i could|i'd be glad to|i would be glad to|happy to) (?:also )?(?:build|make|put together) (?:you )?(?:something small|a (?:small |quick )?(?:prototype|demo|tool))(?: for (?:you|your team))?(?: next week| if that would help)?$/.test(normal);
 }
-
 
 /** Whole-word, case-insensitive: a skill like "Go" must not match "Google" or "ago". */
 export function hasKey(text: string, key: string) {
@@ -349,7 +348,7 @@ function supportedClause(raw: string, pack: PackFact[]): string[] {
 function needsEvidence(text: string, names: string[], companyNames: string[]) {
   const line = wording(text);
   if (names.some(n => line === wording(n) || ["hi", "hello", "dear", "hey"].some(g => line === g + " " + wording(n)))) return false;
-  if (/^(thanks|thank you|best|regards|cheers|warmly|sincerely)$/.test(line) || (isOffer(text) && !/\byour (?!team\b|time\b)/i.test(text))) return false;
+  if (/^(thanks|thank you|best|regards|cheers|warmly|sincerely)$/.test(line) || isOffer(text, companyNames)) return false;
   if (/^(following up on my note from last week(?: in case it got buried)?|one last note from me, and then i will stop filling your inbox|either way, thank you for reading|i would (?:still value a few minutes of your time|be glad to show you a short demo|like to learn more about your work))$/.test(line)) return false;
   if (line === "would that be useful" || line === "could we talk" || line === "would you be open to a short call") return false;
   for (const name of companyNames) {
@@ -369,7 +368,8 @@ export function checkBody(body: string, pack: PackFact[], names: string[], selec
     const clauses = needsEvidence(text, names, companies) ? text.split(/;\s*/) : [];
     const evidence = clauses.filter(c => needsEvidence(c, names, companies)).map(c => supportedClause(c, usable));
     const factIds = evidence.some(ids => !ids.length) ? [] : [...new Set(evidence.flat())];
-    const numbers = new Set(usable.filter(p => factIds.includes(p.id)).flatMap(p => numbersIn(p.text)));
+    const numberFacts = factIds.length ? usable.filter(p => factIds.includes(p.id)) : usable;
+    const numbers = new Set(numberFacts.flatMap(p => numbersIn(p.text)));
     const badNumbers = numbersIn(text).filter(n => !(text.endsWith("?") && ASK_NUMBERS.has(n)) && !numbers.has(n));
     return { text, factIds, needsCitation: evidence.length > 0, badNumbers };
   });
@@ -404,7 +404,7 @@ export function coach(subject: string, body: string, sentences: CheckedSentence[
 
   const checks: CoachCheck[] = [
     { id: "sourced", label: "Factual sentences match the selected evidence", pass: uncited === 0, fix: `${uncited} sentence${uncited === 1 ? "" : "s"} underlined in red. Tie them to a fact or cut them.`, weight: 20 },
-    { id: "numbers", label: "No invented numbers", pass: badNums.length === 0, fix: `Remove or source: ${badNums.join(", ")}.`, weight: 10 },
+    { id: "numbers", label: "Numbers match the evidence", pass: badNums.length === 0, fix: `Remove or source: ${badNums.join(", ")}.`, weight: 10 },
     { id: "length", label: `${minW} to ${maxW} words`, pass: words >= minW && words <= maxW, fix: words < minW ? `At ${words} words it may read thin. ${followup ? "Add one line that refers back to your first email." : "Add one line on what you built."}` : `At ${words} words it is long. ${followup ? "A follow-up should be a short nudge." : "Cut to your hook, proof and ask."}`, weight: 15 },
     { id: "hook", label: "Leads with shared ground", pass: hookTerms.length === 0 || hookTerms.some((t) => opening.includes(t.toLowerCase())), fix: "Mention what you share in the first two sentences.", weight: 15 },
     { id: "ask", label: followup ? "At most one question" : "One clear question", pass: followup ? questions <= 1 : questions === 1, fix: questions === 0 ? "End with one specific question they can answer yes to." : "Keep one question; founders answer the easiest one and skip the rest.", weight: 15 },
