@@ -33,7 +33,7 @@ export function sampleLetter(): SampleLetter {
 
 /** Top of the sample student's ranked list, for the landing's product mock. */
 export function sampleRanking(n = 5) {
-  return rankFounders(SAMPLE_PROFILES.riya, people, companies, facts, contacts)
+  return rankFounders(SAMPLE_PROFILES.riya, people, companies, facts, contacts, new Set(), new Date(facts[0].checkedAt))
     .slice(0, n)
     .map((r) => ({ id: r.person.id, name: r.person.name, role: r.person.role.replace(/^Co-founder & /, ""), company: r.company.name, connection: r.common.signals[0]?.label ?? null, fit: r.fit.score }));
 }

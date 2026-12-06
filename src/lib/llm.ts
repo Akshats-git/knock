@@ -16,6 +16,7 @@ async function pulledModels(): Promise<string[]> {
   if (cache && Date.now() - cache.at < 30_000) return cache.models;
   try {
     const res = await fetch(`${BASE()}/api/tags`, { signal: AbortSignal.timeout(1500) });
+    if (!res.ok) throw new Error("Model list unavailable");
     const json = (await res.json()) as { models?: { name: string }[] };
     cache = { at: Date.now(), models: (json.models ?? []).map((m) => m.name), up: true };
   } catch {
@@ -38,10 +39,12 @@ export async function llmJSON<T>(opts: {
   schema: object; // JSON schema; Ollama constrains the output to it
   model?: string;
   temperature?: number;
+  signal?: AbortSignal;
 }): Promise<{ data: T; model: string } | null> {
   const model = opts.model ?? draftModel();
   if (!hasModel(await pulledModels(), model)) return null;
   try {
+    const timeout = AbortSignal.timeout(Number(process.env.OLLAMA_TIMEOUT_MS || 120_000));
     const res = await fetch(`${BASE()}/api/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -57,7 +60,7 @@ export async function llmJSON<T>(opts: {
         ],
       }),
       // Small models on a CPU can take a while; the template is the fallback.
-      signal: AbortSignal.timeout(Number(process.env.OLLAMA_TIMEOUT_MS || 120_000)),
+      signal: opts.signal ? AbortSignal.any([timeout, opts.signal]) : timeout,
     });
     if (!res.ok) return null;
     const json = (await res.json()) as { message?: { content?: string } };

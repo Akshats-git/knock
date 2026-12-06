@@ -98,12 +98,12 @@ export function canonCompany(raw: string): string {
 
 export function companyFamily(raw: string): string[] {
   const c = canonCompany(raw);
-  return PARENT[c] ? [c, PARENT[c]] : [c];
+  return Object.hasOwn(PARENT, c) ? [c, PARENT[c]] : [c];
 }
 
 export function stateOf(place: string): string | null {
   const c = clean(place);
-  if (CITY_STATE[c]) return CITY_STATE[c];
+  if (Object.hasOwn(CITY_STATE, c)) return CITY_STATE[c];
   if (STATES.has(c)) return titleCase(c);
   return null;
 }
@@ -118,6 +118,11 @@ export function canonCity(place: string): string {
 
 export function canonTag(raw: string): string {
   return clean(raw).replace(/ /g, "-");
+}
+
+export function canonCommunity(raw: string) {
+  const tag = canonTag(raw);
+  return tag === "physics-olympiad-camp" ? "physics-olympiad" : tag;
 }
 
 function titleCase(s: string) {

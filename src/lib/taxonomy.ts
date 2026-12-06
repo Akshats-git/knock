@@ -13,7 +13,7 @@ export const SKILL_TAGS = [
 
 const SKILL_SYNONYMS: Record<string, string> = {
   "next.js": "nextjs", "node.js": "nodejs", node: "nodejs", golang: "go", ts: "typescript", js: "javascript", "c/c++": "c++",
-  cpp: "c++", postgresql: "postgres", k8s: "kubernetes", "machine learning": "pytorch", "deep learning": "pytorch",
+  cpp: "c++", postgresql: "postgres", k8s: "kubernetes",
   "large language models": "llms", llm: "llms", "gen ai": "llms", genai: "llms", "react.js": "react", reactjs: "react",
 };
 
@@ -40,12 +40,12 @@ export function interestHasEvidence(tag: string, text: string): boolean {
 export function toSkillTag(raw: string): string | null {
   const s = raw.toLowerCase().trim();
   if ((SKILL_TAGS as readonly string[]).includes(s)) return s;
-  return SKILL_SYNONYMS[s] ?? null;
+  return Object.hasOwn(SKILL_SYNONYMS, s) ? SKILL_SYNONYMS[s] : null;
 }
 
 export function tagLabel(tag: string): string {
   const special: Record<string, string> = { "ai-agents": "AI agents", llms: "LLMs", "voice-ai": "Voice AI", "generative-ai": "Generative AI", "ai-video": "AI video", "b2b-saas": "B2B SaaS", "fintech-infra": "Fintech infra", ev: "EV", api: "APIs", devtools: "Devtools" };
-  return special[tag] ?? tag.replace(/-/g, " ").replace(/^./, (m) => m.toUpperCase());
+  return Object.hasOwn(special, tag) ? special[tag] : tag.replace(/-/g, " ").replace(/^./, (m) => m.toUpperCase());
 }
 
 const SKILL_DISPLAY: Record<string, string> = {
@@ -56,5 +56,5 @@ const SKILL_DISPLAY: Record<string, string> = {
   diffusion: "diffusion models", opentelemetry: "OpenTelemetry", websockets: "WebSockets", embedded: "embedded systems", iot: "IoT", ffmpeg: "FFmpeg", gpus: "GPUs",
 };
 export function skillLabel(tag: string): string {
-  return SKILL_DISPLAY[tag] ?? tag;
+  return Object.hasOwn(SKILL_DISPLAY, tag) ? SKILL_DISPLAY[tag] : tag;
 }

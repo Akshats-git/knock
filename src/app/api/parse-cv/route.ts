@@ -1,10 +1,10 @@
-import { extractText, getDocumentProxy } from "unpdf";
+import { extractText } from "unpdf";
 import { z } from "zod";
 import { extractModel, llmJSON } from "@/lib/llm";
 import { canonCity, canonCollege, canonCompany, findCityMentions, findKnownColleges, findKnownCompanies } from "@/lib/normalize";
 import { DOMAIN_TAGS, SKILL_TAGS, interestHasEvidence, toSkillTag } from "@/lib/taxonomy";
 
-export const maxDuration = 60;
+export const maxDuration = 180;
 
 const Extracted = z.object({
   name: z.string().catch(""),
@@ -42,23 +42,23 @@ Return exactly these keys:
  "projects": [{"name": string, "summary": string (one factual clause with any numbers exactly as written)}]}`;
 
 export async function POST(req: Request) {
-  const form = await req.formData();
-  const file = form.get("cv");
+  const form = await req.formData().catch(() => null);
+  const file = form?.get("cv");
   if (!(file instanceof File)) return Response.json({ error: "Attach a PDF in the cv field." }, { status: 400 });
   if (file.size > 5 * 1024 * 1024) return Response.json({ error: "That PDF is over 5 MB. Export a smaller copy and try again." }, { status: 413 });
 
   let text = "";
   try {
-    const pdf = await getDocumentProxy(new Uint8Array(await file.arrayBuffer()));
-    text = (await extractText(pdf, { mergePages: true })).text;
+    text = (await extractText(new Uint8Array(await file.arrayBuffer()), { mergePages: true })).text;
   } catch {
     return Response.json({ error: "Could not read that PDF. Try another export, or fill the fields by hand." }, { status: 422 });
   }
   if (text.trim().length < 80)
     return Response.json({ error: "This PDF has almost no text, which usually means it is a scanned image. Fill the fields by hand instead." }, { status: 422 });
 
-  const llm = await llmJSON<unknown>({ system: SYSTEM, user: text.slice(0, 8000), schema: CV_SCHEMA, model: extractModel(), temperature: 0 });
-  const raw = llm ? Extracted.parse(llm.data) : heuristic(text);
+  const llm = await llmJSON<unknown>({ system: SYSTEM, user: text.slice(0, 8000), schema: CV_SCHEMA, model: extractModel(), signal: req.signal, temperature: 0 });
+  const parsed = llm && Extracted.safeParse(llm.data);
+  const raw = parsed?.success ? parsed.data : heuristic(text);
 
   const profile = {
     name: raw.name.trim(),
@@ -73,7 +73,7 @@ export async function POST(req: Request) {
     currentCity: raw.currentCity ? canonCity(raw.currentCity) : "",
     projects: raw.projects.slice(0, 4),
   };
-  return Response.json({ profile, via: llm ? `llm:${llm.model}` : "rules", chars: text.length });
+  return Response.json({ profile, via: llm && parsed?.success ? `llm:${llm.model}` : "rules", chars: text.length });
 }
 
 function uniq(a: string[]) {

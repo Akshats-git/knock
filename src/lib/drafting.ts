@@ -24,7 +24,7 @@ export async function requestDraft(opts: {
     body: j.body,
     claims: j.claims,
     askMode: opts.ask,
-    hook: opts.hook,
+    hook: j.hook === undefined ? opts.hook : j.hook,
     factIds: j.factIds,
     source: j.source,
     model: j.model,

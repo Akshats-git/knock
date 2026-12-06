@@ -74,6 +74,7 @@ function DrawerBody({ row, onClose }: { row: Ranked; onClose: () => void }) {
   const personFacts = factsFor(`person:${person.id}`);
   const companyFacts = factsFor(`company:${company.id}`);
   const proving = new Set(common.signals.flatMap((s) => s.factIds));
+  const months = company.lastFunding && monthsSince(company.lastFunding.date);
   const badge = EMAIL_BADGE[contact?.status ?? "not-found"];
 
   return (
@@ -162,7 +163,7 @@ function DrawerBody({ row, onClose }: { row: Ranked; onClose: () => void }) {
           <p className="mt-1 text-[14px]">{company.description}</p>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {company.lastFunding && (
-              <Chip tone={monthsSince(company.lastFunding.date) <= 6 ? "green" : "plain"}>
+              <Chip tone={months !== null && months >= 0 && months <= 6 ? "green" : "plain"}>
                 {company.lastFunding.round} {company.lastFunding.amount}, {company.lastFunding.date}
               </Chip>
             )}

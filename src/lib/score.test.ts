@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { canonCollege, canonCompany, stateOf } from "./normalize";
-import { rankFounders, commonGround } from "./score";
+import { rankFounders, commonGround, companyFit, monthsSince } from "./score";
 import { companies, facts, people } from "@/data/seed";
 import { contacts } from "./data";
 import review from "@/data/contact-review.json";
@@ -90,4 +90,20 @@ it("keeps the source review traceable without promoting role inboxes", () => {
       expect(contact.sourceUrl).not.toBe(entry.sourceUrl);
     }
   }
+});
+
+it("uses the ranking date, full place names and exact technology matches", () => {
+  const user = { ...SAMPLE_PROFILES.riya, skills: ["C", "PostgreSQL"], preferences: { stages: [], cities: ["Del"], remoteOk: false } };
+  const org = { ...companies[0], city: "Singapore / Delhi", stackTags: ["c++", "postgres"], hiring: false, lastFunding: { date: "2026-10", round: "Seed", amount: "" } };
+  const parts = (date: Date) => Object.fromEntries(companyFit(user, org, date).parts.map(part => [part.label, part.got]));
+  expect(parts(new Date("2026-11-01"))).toMatchObject({ Location: 0, Stack: 8, "Why now": 10 });
+  expect(parts(new Date("2027-11-01"))["Why now"]).toBe(0);
+  expect(parts(new Date("2026-09-01"))["Why now"]).toBe(0);
+  expect(monthsSince("2026")).toBeNull();
+});
+
+it("does not infer a shared community from a fragment of its name", () => {
+  const person = people.find(p => p.id === "pratyush-kumar")!;
+  const user = { ...SAMPLE_PROFILES.riya, communities: ["AI"] };
+  expect(commonGround(user, person, companies.find(c => c.id === person.companyId)!, facts).signals.some(s => s.kind === "community")).toBe(false);
 });

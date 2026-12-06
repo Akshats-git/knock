@@ -1,6 +1,6 @@
 import type { Company, ContactStatus, Fact, Person, UserProfile } from "./types";
-import { canonCity, canonCollege, canonCompany, canonTag, companyFamily, stateOf } from "./normalize";
-import { skillLabel, tagLabel } from "./taxonomy";
+import { canonCity, canonCollege, canonCommunity, canonCompany, canonTag, companyFamily, stateOf } from "./normalize";
+import { skillLabel, tagLabel, toSkillTag } from "./taxonomy";
 
 export type SignalKind = "college" | "employer" | "community" | "hometown" | "city";
 
@@ -36,12 +36,12 @@ export function commonGround(user: UserProfile, person: Person, company: Company
       signals.push({ kind: "employer", label: `Ex-${hit}`, detail: `You have both worked at ${hit}.`, points: SIGNAL_POINTS.employer, factIds: [f.id] });
   }
 
-  const userComms = user.communities.map((c) => canonTag(c));
   for (const f of mine.filter((x) => x.type === "community")) {
-    const t = canonTag(f.value);
-    const hit = userComms.find((u) => u === t || t.includes(u) || u.includes(t));
-    if (hit && !signals.some((s) => s.kind === "community"))
-      signals.push({ kind: "community", label: f.value, detail: `You share a community: ${f.value}.`, points: SIGNAL_POINTS.community, factIds: [f.id] });
+    const hit = user.communities.find(c => canonCommunity(c) === canonCommunity(f.value));
+    if (hit && !signals.some(s => s.kind === "community")) {
+      const label = canonTag(hit) === canonTag(f.value) ? f.value : "Physics Olympiad";
+      signals.push({ kind: "community", label, detail: `You share a community: ${label}.`, points: SIGNAL_POINTS.community, factIds: [f.id] });
+    }
   }
 
   const userState = user.hometown ? stateOf(user.hometown) : null;
@@ -65,36 +65,37 @@ export function commonGround(user: UserProfile, person: Person, company: Company
 
 export interface FitPart { label: string; got: number; max: number; why: string }
 
-const TODAY = new Date("2026-12-05");
-export function monthsSince(yyyyMm: string, now = TODAY): number {
+export function monthsSince(yyyyMm: string, now = new Date()): number | null {
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(yyyyMm)) return null;
   const [y, m] = yyyyMm.split("-").map(Number);
-  return (now.getFullYear() - y) * 12 + (now.getMonth() + 1 - (m || 6));
+  return (now.getUTCFullYear() - y) * 12 + now.getUTCMonth() + 1 - m;
 }
 
 /** Score 2: company fit, 0-100. */
-export function companyFit(user: UserProfile, company: Company) {
+export function companyFit(user: UserProfile, company: Company, now = new Date()) {
   const parts: FitPart[] = [];
   const interests = new Set(user.interests.map(canonTag));
   const domainHits = company.sectorTags.filter((t) => interests.has(canonTag(t)));
   parts.push({ label: "Domain", got: Math.round(40 * Math.min(1, domainHits.length / 2)), max: 40,
     why: domainHits.length ? `Works on ${domainHits.map(tagLabel).join(", ")}, which you want to build.` : "None of its domains are on your list." });
 
-  const skills = new Set(user.skills.map(canonTag));
-  const stackHits = company.stackTags.filter((t) => skills.has(canonTag(t)));
+  const skills = new Set(user.skills.map(skill => toSkillTag(skill) ?? skill.trim().toLowerCase()));
+  const stackHits = company.stackTags.filter((t) => skills.has(toSkillTag(t) ?? t.toLowerCase()));
   parts.push({ label: "Stack", got: Math.round(25 * Math.min(1, stackHits.length / 3)), max: 25,
     why: stackHits.length ? `You already use ${stackHits.map(skillLabel).join(", ")}.` : "Its stack does not overlap your skills yet." });
 
   const stageOk = user.preferences.stages.length === 0 || user.preferences.stages.includes(company.stage);
   parts.push({ label: "Stage", got: stageOk ? 15 : 0, max: 15, why: stageOk ? `${company.stage} matches your preference.` : `${company.stage} is outside your preferred stages.` });
 
-  const cityOk = user.preferences.cities.some((c) => company.city.toLowerCase().includes(canonCity(c).toLowerCase()));
+  const cityOk = user.preferences.cities.some(c => company.city.split(" / ").some(place => canonCity(place) === canonCity(c)));
   const locOk = cityOk || (company.remote && user.preferences.remoteOk);
   parts.push({ label: "Location", got: locOk ? 10 : 0, max: 10, why: cityOk ? `In ${company.city}.` : locOk ? "Remote-friendly." : `In ${company.city}, not on your list.` });
 
-  const fresh = company.lastFunding && monthsSince(company.lastFunding.date) <= 6;
+  const months = company.lastFunding && monthsSince(company.lastFunding.date, now);
+  const fresh = months !== null && months >= 0 && months <= 6;
   const signal = company.hiring || fresh;
   parts.push({ label: "Why now", got: signal ? 10 : 0, max: 10,
-    why: fresh ? `Raised ${company.lastFunding!.round} ${monthsSince(company.lastFunding!.date)} months ago.` : company.hiring ? "Hiring now." : "No recent hiring or funding signal." });
+    why: fresh ? `Raised ${company.lastFunding!.round} ${months === 0 ? "this month" : `${months} month${months === 1 ? "" : "s"} ago`}.` : company.hiring ? "Hiring now." : "No recent hiring or funding signal." });
 
   return { score: parts.reduce((s, p) => s + p.got, 0), parts };
 }
@@ -118,7 +119,7 @@ export interface Ranked {
 }
 
 /** Final rank = 0.5 x common ground + 0.4 x fit + 0.1 x reachability. */
-export function rankFounders(user: UserProfile, people: Person[], companies: Company[], facts: Fact[], contacts: ContactStatus[], dismissed: Set<string> = new Set()): Ranked[] {
+export function rankFounders(user: UserProfile, people: Person[], companies: Company[], facts: Fact[], contacts: ContactStatus[], dismissed: Set<string> = new Set(), now = new Date()): Ranked[] {
   const byId = new Map(companies.map((c) => [c.id, c]));
   return people
     .filter((p) => !dismissed.has(p.id) && !dismissed.has(`company:${p.companyId}`))
@@ -126,7 +127,7 @@ export function rankFounders(user: UserProfile, people: Person[], companies: Com
       const company = byId.get(person.companyId)!;
       const contact = contacts.find((c) => c.personId === person.id) ?? null;
       const common = commonGround(user, person, company, facts);
-      const fit = companyFit(user, company);
+      const fit = companyFit(user, company, now);
       const reach = REACH[contact?.status ?? "not-found"];
       const total = Math.round(0.5 * common.score + 0.4 * fit.score + 10 * reach);
       return { person, company, contact, common, fit, reach, total };

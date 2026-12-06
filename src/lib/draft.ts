@@ -3,7 +3,7 @@
  * checks that run on every draft (LLM, template or hand-edited).
  */
 import type { Company, Fact, Person, UserProfile } from "./types";
-import { stateOf } from "./normalize";
+import { canonCity, canonCollege, canonCommunity, canonTag, canonCompany, companyFamily, stateOf } from "./normalize";
 import type { Signal } from "./score";
 import type { AskMode } from "./store";
 import { DOMAIN_TAGS, SKILL_TAGS, interestHasEvidence, skillLabel, tagLabel } from "./taxonomy";
@@ -48,7 +48,7 @@ export function buildPack(user: UserProfile, person: Person, company: Company, f
 function headlineKeys(user: UserProfile): string[] {
   const h = user.headline.replace(/\.$/, "").trim();
   const keys = [h];
-  for (const c of user.colleges) {
+  for (const c of new Set(user.colleges.flatMap(college => [college, canonCollege(college)]))) {
     const short = h.replace(new RegExp(`\\s+(at|from)\\s+${c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i"), "");
     if (short !== h) keys.push(short);
   }
@@ -302,6 +302,15 @@ function backgroundRelation(text: string) {
   return null;
 }
 
+/** Match a stated relationship at the specificity supported by its source. */
+export function matchesBackground(kind: "college" | "past_employer" | "community" | "hometown", source: string, claim: string) {
+  if (wording(source) === wording(claim)) return true;
+  if (kind === "college") return canonCollege(source) === canonCollege(claim);
+  if (kind === "past_employer") return companyFamily(source).some(c => wording(c) === wording(canonCompany(claim)));
+  if (kind === "community") return canonCommunity(source) === canonTag(claim);
+  return canonCity(source) === canonCity(claim) || wording(stateOf(source) ?? "") === wording(claim);
+}
+
 /** Return evidence only when it supports the speaker, relationship and complete clause. */
 function supportedClause(raw: string, pack: PackFact[]): string[] {
   const text = wording(raw);
@@ -314,7 +323,7 @@ function supportedClause(raw: string, pack: PackFact[]): string[] {
       const student = f.id.startsWith(`u:${studentKind}:`) || f.id === `u:${studentKind}`;
       if (!student && !(f.who === "founder" && f.kind === rel.kind)) return false;
       const value = student ? f.keys[0] : f.label;
-      return wording(value) === rel.value || (rel.kind === "hometown" && wording(stateOf(value) ?? "") === rel.value);
+      return matchesBackground(rel.kind, value, rel.value);
     });
     const mine = matches.filter(f => f.who === "you");
     const theirs = matches.filter(f => f.who === "founder");

@@ -2,13 +2,18 @@ import { z } from "zod";
 import { llmJSON } from "@/lib/llm";
 import { companyById, facts, personById } from "@/lib/data";
 import { commonGround } from "@/lib/score";
-import { CLICHES, SLOT_ORDER, aRole, buildPack, checkBody, fixNameCase, frameLetter, relevantProject, slotProblem, templateDraft, templateSlots, templateSubject, type SlotName } from "@/lib/draft";
-import type { UserProfile } from "@/lib/types";
+import { CLICHES, SLOT_ORDER, aRole, buildPack, checkBody, matchesBackground, fixNameCase, frameLetter, relevantProject, slotProblem, templateDraft, templateSlots, templateSubject, type SlotName } from "@/lib/draft";
 
-export const maxDuration = 60;
+export const maxDuration = 180;
 
 const Req = z.object({
-  profile: z.custom<UserProfile>((v) => typeof v === "object" && v !== null && "name" in v),
+  profile: z.object({
+    name: z.string().trim().min(1), email: z.string().default(""), headline: z.string(),
+    colleges: z.array(z.string()), pastCompanies: z.array(z.string()), communities: z.array(z.string()),
+    interests: z.array(z.string()), skills: z.array(z.string()), hometown: z.string(), currentCity: z.string(),
+    projects: z.array(z.object({ name: z.string(), summary: z.string() })),
+    preferences: z.object({ stages: z.array(z.enum(["pre-seed", "seed", "series-a", "series-b", "later"])), cities: z.array(z.string()), remoteOk: z.boolean() }),
+  }),
   personId: z.string(),
   hook: z.string().nullable(), // signal label, or null for "lead with what I built"
   ask: z.enum(["internship", "chat", "contribution"]),
@@ -39,7 +44,7 @@ const ASK_SPEC = {
 };
 
 export async function POST(req: Request) {
-  const parsed = Req.safeParse(await req.json());
+  const parsed = Req.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "Bad request" }, { status: 400 });
   const { profile, personId, hook: hookLabel, ask, kind, selected, edits, firstEmail } = parsed.data;
   const person = personById.get(personId);
@@ -49,12 +54,12 @@ export async function POST(req: Request) {
   const cg = commonGround(profile, person, company, facts);
   const fullPack = buildPack(profile, person, company, facts);
   const pack = selected ? fullPack.filter(p => selected.includes(p.id)) : fullPack;
-  const hook = cg.signals.find(s => s.label === hookLabel && s.factIds.length &&
-    s.factIds.every(id => pack.some(f => f.id === id)) &&
-    pack.some(f => f.who === "you" && (
-      s.kind === "hometown" ? f.id === "u:hometown" :
-      f.keys.some(k => k.toLowerCase() === s.label.replace(/^Ex-/, "").toLowerCase())
-    ))) ?? null;
+  const hook = cg.signals.find(signal => {
+    if (signal.label !== hookLabel || signal.kind === "city" || !signal.factIds.every(id => pack.some(f => f.id === id))) return false;
+    const kind = signal.kind === "employer" ? "past_employer" : signal.kind;
+    const label = signal.label.replace(/^(Ex-|From )/, "");
+    return pack.some(f => (f.id === `u:${signal.kind}` || f.id.startsWith(`u:${signal.kind}:`)) && matchesBackground(kind, f.keys[0], label));
+  }) ?? null;
   const project = relevantProject(profile, company, pack);
   const projectId = project ? `u:project:${profile.projects.indexOf(project)}` : null;
   const writerFacts = pack.filter(f => !f.id.startsWith("u:project:") || f.id === projectId);
@@ -88,8 +93,8 @@ export async function POST(req: Request) {
       factsBlock,
     ].join("\n");
 
-    const llm = await llmJSON<Record<string, string>>({ system: SYSTEM, user, schema: SLOT_SCHEMA, temperature: 0.4 });
-    if (llm) {
+    const llm = await llmJSON<Record<string, string>>({ system: SYSTEM, user, schema: SLOT_SCHEMA, signal: req.signal, temperature: 0.4 });
+    if (llm?.data && typeof llm.data === "object" && !Array.isArray(llm.data)) {
       source = "llm";
       model = llm.model;
       const ctx = { pack: writerFacts, names, company: company.name, hookTerm, founder: person.name };
@@ -134,9 +139,9 @@ export async function POST(req: Request) {
       "",
       factsBlock,
     ].join("\n");
-    const llm = await llmJSON<{ paragraph: string }>({ system: SYSTEM, user, schema: FOLLOWUP_SCHEMA, temperature: 0.4 });
+    const llm = await llmJSON<{ paragraph: string }>({ system: SYSTEM, user, schema: FOLLOWUP_SCHEMA, signal: req.signal, temperature: 0.4 });
     // The letter frame adds the greeting and sign-off; the model writes them anyway, so trim them off.
-    const para = fixNameCase(llm?.data.paragraph ?? "", pack)
+    const para = fixNameCase(typeof llm?.data?.paragraph === "string" ? llm.data.paragraph : "", pack)
       .replace(/\s+/g, " ")
       .trim()
       .replace(/^(hi|hello|dear|hey)\s+[^,.!]{1,40}[,.!]\s*/i, "")
@@ -169,6 +174,7 @@ export async function POST(req: Request) {
   return Response.json({
     subject,
     body,
+    hook: hook?.label ?? null,
     claims: checked.map((s) => ({ sentence: s.text, factIds: s.factIds })),
     source,
     model,
