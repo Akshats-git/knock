@@ -1,5 +1,7 @@
 "use client";
 
+import { finishAccountChange } from "@/lib/account-navigation";
+
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -31,7 +33,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
         setBusy(false);
         return;
       }
-      window.location.replace(next);
+      finishAccountChange(next);
     } catch {
       setError({ msg: "Could not reach the server. Check that Knock is running and try again." });
       setBusy(false);

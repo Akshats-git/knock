@@ -1,5 +1,7 @@
 "use client";
 
+import { finishAccountChange } from "@/lib/account-navigation";
+
 import { toast } from "sonner";
 import { AnimatePresence, motion } from "motion/react";
 import { clsx } from "clsx";
@@ -42,7 +44,7 @@ export function AccountMenu({ account, placement = "up", compact }: { account: A
     try {
       const res = await fetch("/api/auth/sign-out", { method: "POST" });
       if (!res.ok) throw new Error();
-      window.location.replace("/");
+      finishAccountChange("/");
     } catch {
       toast.error("Could not sign out. Check your connection and try again.");
       setSigningOut(false);

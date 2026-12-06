@@ -1,5 +1,7 @@
 "use client";
 
+import { finishAccountChange } from "@/lib/account-navigation";
+
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -14,7 +16,7 @@ export function useDemo() {
       const res = await fetch("/api/auth/demo", { method: "POST" });
       const j = await res.json();
       if (!res.ok) throw new Error(j.error);
-      window.location.assign(j.next);
+      finishAccountChange(j.next);
     } catch {
       toast.error("Could not open the demo account. Try again.");
       setBusy(false);

@@ -149,7 +149,11 @@ function DraftPage({ kind, setKind, mail }: { kind: Kind; setKind: (k: Kind) => 
     if (ready && initialised.current && selected && !saved && !busy && !queued && failed !== key && state.confirmed && (kind === "first" || first)) generate();
   }, [ready, selected, saved, busy, queued, failed, key, generate, state.confirmed, kind, first]);
 
-  const setBody = (patch: Partial<Draft>) => update((s) => ({ ...s, drafts: { ...s.drafts, [key]: { ...s.drafts[key], ...patch, testSentAt: undefined, testSentLabel: undefined, updatedAt: new Date().toISOString() } } }));
+  const setBody = (patch: Partial<Draft>) => update((s) => {
+    const current = s.drafts[key];
+    if (!current || !s.confirmed || current.profileRevision !== state.profileRevision || s.profileRevision !== state.profileRevision) return s;
+    return { ...s, drafts: { ...s.drafts, [key]: { ...current, ...patch, testSentAt: undefined, testSentLabel: undefined, updatedAt: new Date().toISOString() } } };
+  });
 
   const profileName = state.profile.name;
   const checked = useMemo(() => {

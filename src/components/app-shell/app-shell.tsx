@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { Sparks } from "@/components/brand/sparks";
+import { ACCOUNT_CHANGE_KEY } from "@/lib/account-navigation";
 import { useStore } from "@/lib/store";
 import type { Account } from "./account-menu";
 import { CommandPalette } from "./command-palette";
@@ -13,6 +14,16 @@ import { Sidebar } from "./sidebar";
 
 export function AppShell({ account, children }: { account: Account; children: React.ReactNode }) {
   const { state } = useStore();
+  useEffect(() => {
+    const changed = (e: StorageEvent) => { if (e.key === ACCOUNT_CHANGE_KEY) location.reload(); };
+    const restored = (e: PageTransitionEvent) => { if (e.persisted) location.reload(); };
+    window.addEventListener("storage", changed);
+    window.addEventListener("pageshow", restored);
+    return () => {
+      window.removeEventListener("storage", changed);
+      window.removeEventListener("pageshow", restored);
+    };
+  }, []);
   const params = useSearchParams();
   useEffect(() => {
     const status = params.get("verify");

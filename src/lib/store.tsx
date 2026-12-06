@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { UserProfile } from "./types";
 import { EMPTY_PROFILE, SAMPLE_PROFILES } from "@/data/sample-profiles";
 import { toast } from "sonner";
@@ -81,49 +81,82 @@ const StoreCtx = createContext<Ctx | null>(null);
 
 export function StoreProvider({ userId, userName, children }: { userId: string; userName: string; children: React.ReactNode }) {
   const KEY = `${LEGACY_KEY}:${userId}`;
-  const [state, setState] = useState<KnockState>(INITIAL);
-  const [ready, setReady] = useState(false);
+  const [hydrated, setState] = useState<KnockState | null>(null);
+  const ready = hydrated !== null;
+  const state = hydrated ?? INITIAL;
 
-  useEffect(() => {
-    try {
-      let raw = localStorage.getItem(KEY);
-      // Work saved before accounts existed moves to the first account that signs in on this browser.
+  const fresh = useMemo(() => ({ ...INITIAL, profile: { ...INITIAL.profile, name: userName } }), [userName]);
+  const snapshot = useRef<{ raw?: string | null; state: KnockState }>({ state: fresh });
+
+  const read = useCallback(() => {
+    let raw = localStorage.getItem(KEY);
+    if (raw === snapshot.current.raw) return snapshot.current.state;
+    if (raw === null && snapshot.current.raw === undefined) {
       const legacy = localStorage.getItem(LEGACY_KEY);
-      if (!raw && legacy) {
-        raw = legacy;
+      if (legacy) {
         localStorage.setItem(KEY, legacy);
         localStorage.removeItem(LEGACY_KEY);
+        raw = legacy;
       }
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate from storage once on mount
-      if (raw) setState({ ...INITIAL, ...JSON.parse(raw) });
-      else setState({ ...INITIAL, profile: { ...INITIAL.profile, name: userName } }); // a new account starts with its own name filled in
-    } catch {
-      setState({ ...INITIAL, profile: { ...INITIAL.profile, name: userName } });
-      toast.error("Could not read the background saved in this browser.");
     }
-    setReady(true);
-  }, [KEY, userId, userName]);
+    const saved: Partial<KnockState> | null = raw ? JSON.parse(raw) : null;
+    const next = saved ? {
+      ...fresh, ...saved,
+      cvOwner: saved.cvOwner ?? (saved.confirmed && saved.cvId ? saved.profile?.name?.trim() : undefined),
+      profileSource: saved.profileSource === "none" && (saved.profile?.colleges?.length || saved.profile?.pastCompanies?.length) ? "manual" : saved.profileSource ?? "none",
+      profile: {
+        ...fresh.profile, ...saved.profile,
+        preferences: { ...fresh.profile.preferences, ...saved.profile?.preferences },
+      },
+    } : fresh;
+    snapshot.current = { raw, state: next };
+    return next;
+  }, [KEY, fresh]);
 
   useEffect(() => {
-    if (!ready) return;
-    try {
-      localStorage.setItem(KEY, JSON.stringify(state));
-    } catch {
-      toast.error("Browser storage is unavailable. Changes will last only in this tab.", { id: "storage-unavailable" });
+    function refresh() {
+      try {
+        setState(read());
+      } catch {
+        setState(snapshot.current.state);
+        toast.error("Could not read the background saved in this browser.", { id: "storage-unavailable" });
+      }
     }
-  }, [state, ready, KEY]);
+    refresh();
+    const sync = (event: StorageEvent) => { if (event.key === KEY || event.key === null) refresh(); };
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, [read, KEY]);
 
-  const update = useCallback((fn: (s: KnockState) => KnockState) => setState(fn), []);
+  const update = useCallback((fn: (s: KnockState) => KnockState) => {
+    // Read the current account before applying a change, including changes from a second tab.
+    let current = snapshot.current.state;
+    let canSave = true;
+    try { current = read(); } catch { canSave = false; }
+    const next = fn(current);
+    if (next !== current) {
+      snapshot.current.state = next;
+      try {
+        if (canSave) {
+          const raw = JSON.stringify(next);
+          localStorage.setItem(KEY, raw);
+          snapshot.current.raw = raw;
+        }
+      } catch { canSave = false; }
+      if (!canSave) toast.error("Browser storage is unavailable. Changes will last only in this tab.", { id: "storage-unavailable" });
+    }
+    setState(next);
+  }, [KEY, read]);
   const loadSample = useCallback((key: keyof typeof SAMPLE_PROFILES) => {
     const profileRevision = crypto.randomUUID();
-    setState((s) => ({
+    update((s) => ({
       ...s, profile: { ...SAMPLE_PROFILES[key], email: s.profile.email }, profileSource: "sample",
       confirmed: false, profileRevision, cvId: null, cvName: null, cvOwner: undefined,
     }));
     void storeCv(userId, null).catch(() => {});
-  }, [userId]);
+  }, [update, userId]);
   const setStage = useCallback((personId: string, stage: Stage, what?: string) => {
-    setState((s) => {
+    update((s) => {
       const prev = s.pipeline[personId] ?? { stage: "shortlisted", notes: "", events: [] };
       const at = new Date().toISOString();
       const next: PipelineItem = { ...prev, stage, events: [...prev.events, { at, what: what ?? `Moved to ${STAGES.find((x) => x.id === stage)?.label}` }] };
@@ -134,11 +167,11 @@ export function StoreProvider({ userId, userName, children }: { userId: string; 
       }
       return { ...s, pipeline: { ...s.pipeline, [personId]: next } };
     });
-  }, []);
+  }, [update]);
   const reset = useCallback(() => {
-    setState({ ...INITIAL, profileRevision: crypto.randomUUID() });
+    update(() => ({ ...fresh, profileRevision: crypto.randomUUID() }));
     void storeCv(userId, null).catch(() => {});
-  }, [userId]);
+  }, [fresh, update, userId]);
 
   const value = useMemo(() => ({ userId, state, ready, update, loadSample, setStage, reset }), [userId, state, ready, update, loadSample, setStage, reset]);
   return <StoreCtx.Provider value={value}>{children}</StoreCtx.Provider>;
