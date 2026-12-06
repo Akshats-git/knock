@@ -61,7 +61,7 @@ export function AccountMenu({ account, placement = "up", compact }: { account: A
         aria-label={`Account menu for ${account.name}`}
         className={clsx("flex w-full items-center gap-2.5 rounded-lg text-left transition-colors duration-150 hover:bg-rule-soft", compact ? "p-1" : "px-2 py-2")}
       >
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-rose to-[#f7a8c4] text-[12px] font-semibold text-white">{initials(account.name)}</span>
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-pill text-[12px] font-semibold text-[#1f1418] shadow-[inset_0_0_0_1.5px_#1f1418]">{initials(account.name)}</span>
         {!compact && (
           <span className="min-w-0">
             <span className="block truncate text-[13px] font-medium">{account.name}</span>

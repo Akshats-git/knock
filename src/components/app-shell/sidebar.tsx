@@ -31,8 +31,8 @@ export function Sidebar({ account, counts }: { account: Account; counts: Partial
               href={href}
               aria-current={active ? "page" : undefined}
               className={clsx(
-                "relative flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-[14px] transition-colors duration-150",
-                active ? "bg-rose-soft font-medium text-rose-deep dark:text-rose" : "text-faded hover:bg-rule-soft hover:text-ink",
+                "relative flex h-9 items-center gap-2.5 rounded-full px-3 text-[14px] transition-colors duration-150",
+                active ? "bg-ink font-semibold text-sheet" : "text-faded hover:bg-rule-soft hover:text-ink",
               )}
             >
               <Icon size={16} strokeWidth={1.75} />

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Newsreader } from "next/font/google";
 import { Toaster } from "sonner";
+import { landingFonts } from "@/components/brand/fonts";
 import "./globals.css";
 
 const ui = Geist({ variable: "--font-ui", subsets: ["latin"] });
@@ -15,7 +16,7 @@ const themeScript = `try{var t=localStorage.getItem('knock:theme');if(t==='dark'
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${ui.variable} ${letter.variable} h-full`} suppressHydrationWarning>
+    <html lang="en" className={`${ui.variable} ${letter.variable} ${landingFonts} h-full`} suppressHydrationWarning>
       <head>
         <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

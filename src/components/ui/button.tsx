@@ -11,11 +11,11 @@ export const buttonCls = (variant: ButtonVariant = "secondary", size: "sm" | "md
     size === "sm" && "h-8 px-3 text-[13px]",
     size === "md" && "h-9 px-4 text-[14px]",
     size === "lg" && "h-12 px-6 text-[15px]",
-    variant === "primary" && "bg-rose text-white shadow-[0_6px_16px_-6px_rgba(212,42,102,0.45)] hover:bg-rose-deep",
-    variant === "secondary" && "bg-sheet text-ink shadow-[0_0_0_1px_var(--rule)] hover:shadow-[0_0_0_1px_var(--ink-faded)]",
+    variant === "primary" && "bg-pill font-semibold text-[#1f1418] shadow-[0_0_0_2px_#1f1418,3px_3px_0_#1f1418] hover:-translate-y-px hover:shadow-[0_0_0_2px_#1f1418,4px_4px_0_#1f1418]",
+    variant === "secondary" && "bg-sheet text-ink shadow-[0_0_0_1.5px_var(--ink)] hover:bg-rule-soft",
     variant === "ghost" && "text-faded hover:bg-rule-soft hover:text-ink",
     variant === "danger" && "text-postmark hover:bg-postmark/10",
-    variant === "light" && "bg-white text-rose-deep shadow-[0_8px_24px_-8px_rgba(0,0,0,0.25)] hover:bg-white/90",
+    variant === "light" && "bg-white font-semibold text-[#1f1418] shadow-[0_0_0_2px_#1f1418] hover:bg-pill",
     className,
   );
 

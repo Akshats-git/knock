@@ -26,8 +26,9 @@
   --night-text: #ffffff;
   --night-faded: #f6d9e3;
   --night-rule: rgba(255, 255, 255, 0.24);
-  --shadow-panel: 0 1px 2px rgba(31, 20, 24, 0.04), 0 0 0 1px var(--rule);
-  --shadow-lift: 0 2px 4px rgba(31, 20, 24, 0.04), 0 18px 40px -18px rgba(176, 29, 82, 0.24), 0 0 0 1px var(--rule);
+  --pill: #ffc6da;
+  --shadow-panel: 0 0 0 1.5px var(--ink), 3px 4px 0 var(--ink);
+  --shadow-lift: 0 0 0 1.5px var(--ink), 5px 6px 0 var(--ink);
   color-scheme: light;
 }
 
@@ -47,8 +48,9 @@
   --amber: #f0b44a;
   --marigold: #ffcf3d;
   --highlight: #4a3d14;
-  --shadow-panel: 0 0 0 1px var(--rule);
-  --shadow-lift: 0 18px 40px -18px rgba(0, 0, 0, 0.7), 0 0 0 1px var(--rule);
+  --pill: #ffc6da;
+  --shadow-panel: 0 0 0 1.5px #4a3a41, 3px 4px 0 #000;
+  --shadow-lift: 0 0 0 1.5px #4a3a41, 5px 6px 0 #000;
   color-scheme: dark;
 }
 
@@ -68,6 +70,7 @@
   --color-amber: var(--amber);
   --color-marigold: var(--marigold);
   --color-highlight: var(--highlight);
+  --color-pill: var(--pill);
   --color-night: var(--night);
   --color-night-2: var(--night-2);
   --color-night-text: var(--night-text);
@@ -103,13 +106,14 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Display serif: Newsreader at its large optical size, set tight. */
+/* Display: the wide heavy grotesk, set tight. Letters themselves stay in the serif. */
 .display {
-  font-family: var(--font-letter), Georgia, serif;
-  font-optical-sizing: auto;
-  font-weight: 400;
-  letter-spacing: -0.022em;
-  line-height: 1.02;
+  font-family: var(--font-wide), var(--font-ui), sans-serif;
+  font-stretch: 112%;
+  font-variation-settings: "wdth" 112;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
 }
 
 :focus-visible {
@@ -177,4 +181,37 @@ body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Landing: wide heavy grotesk headlines, a hand for margin notes, and the sticker cards. */
+.wide {
+  font-family: var(--font-wide), var(--font-ui), sans-serif;
+  font-stretch: 125%;
+  font-variation-settings: "wdth" 125;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+}
+.hand {
+  font-family: var(--font-hand), cursive;
+}
+.sticker {
+  border: 2px solid var(--ink);
+  box-shadow: 4px 5px 0 var(--ink);
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.bob {
+  animation: bob 6s ease-in-out infinite;
+}
+
+/* The CV sheet's scan line while a CV is being read. */
+@keyframes cv-scan {
+  from { transform: translateY(-40px); }
+  to { transform: translateY(190px); }
+}
+.cv-scan {
+  animation: cv-scan 1.6s ease-in-out infinite;
 }

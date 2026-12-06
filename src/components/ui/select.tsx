@@ -9,7 +9,7 @@ export function Select({ label, value, onChange, options }: { label: string; val
         onChange={(e) => onChange(e.target.value)}
         aria-label={label}
         className={clsx(
-          "h-8 appearance-none rounded-full bg-sheet pr-8 pl-3 text-[13px] shadow-[inset_0_0_0_1px_var(--rule)] outline-none hover:shadow-[inset_0_0_0_1px_var(--ink-faded)]",
+          "h-8 appearance-none rounded-full bg-sheet pr-8 pl-3 text-[13px] shadow-[inset_0_0_0_1.5px_var(--ink)] outline-none hover:bg-rule-soft",
           value ? "font-medium text-ink" : "text-faded",
         )}
       >

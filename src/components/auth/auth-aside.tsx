@@ -23,7 +23,7 @@ export function AuthAside() {
           enableMouseInteraction
         />
       </div>
-      <p className="display relative max-w-[16ch] text-[40px] xl:text-[50px]">
+      <p className="display relative max-w-[14ch] text-[40px] text-pill xl:text-[50px]">
         Every line you send is one you can back up.
       </p>
       <GlareHover
@@ -33,7 +33,7 @@ export function AuthAside() {
         borderColor="transparent"
         glareColor="#d42a66"
         glareOpacity={0.18}
-        className="relative max-w-[460px] rotate-[-1deg] shadow-[0_40px_80px_-30px_rgba(90,15,50,0.55)]"
+        className="relative max-w-[460px] rotate-[-2deg] border-2 border-white shadow-[6px_7px_0_var(--pill)]"
       >
         <div className="w-full p-7 text-ink">
           <div className="mb-3 flex items-center justify-between text-[12.5px] text-faded">
