@@ -1,49 +1,48 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/app-shell/page-header";
-import { CvDrop } from "@/components/background/cv-drop";
+import { ConfirmBar } from "@/components/background/confirm-bar";
+import { CvStart } from "@/components/background/cv-drop";
+import { FromCv } from "@/components/background/from-cv";
+import { ProfileCard } from "@/components/background/profile-card";
 import { Questions } from "@/components/background/questions";
-import { WhatWeRead } from "@/components/background/what-we-read";
-import { Button } from "@/components/ui";
-import { storeCv, useStore } from "@/lib/store";
-import { SAMPLE_PROFILES } from "@/data/sample-profiles";
+import { companies, contacts, facts, people } from "@/lib/data";
+import { rankFounders } from "@/lib/score";
+import { storeCv, useStore, type KnockState } from "@/lib/store";
 import type { UserProfile } from "@/lib/types";
 
-export default function BackgroundPage() {
-  return (
-    <Suspense>
-      <Background />
-    </Suspense>
-  );
-}
+const hasDrafts = (s: KnockState) => Object.values(s.drafts).some((d) => d.profileRevision === s.profileRevision);
+const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
-function Background() {
-  const { userId, state, update, ready, loadSample } = useStore();
+export default function BackgroundPage() {
+  const { userId, state, update, ready } = useStore();
   const router = useRouter();
-  const params = useSearchParams();
   const [parsingRevision, setParsingRevision] = useState<string | null>(null);
+  const [manual, setManual] = useState(false);
   const parsing = parsingRevision === state.profileRevision;
   const p = state.profile;
 
   const upload = useRef<AbortController | null>(null);
-  useEffect(() => () => upload.current?.abort(), [state.profileRevision]);
+  useEffect(() => () => upload.current?.abort(), []);
+
+  // Edits apply in place and keep your drafts. Only a different sender name starts a new background,
+  // because drafts already written are signed with the old one.
   const set = useCallback((patch: Partial<UserProfile>) => {
-    const revision = crypto.randomUUID();
     update((s) => {
-      const changedName = s.cvOwner && patch.name !== undefined && patch.name.trim() !== s.cvOwner;
-      return { ...s, profile: { ...s.profile, ...patch }, profileSource: s.profileSource === "none" ? "manual" : s.profileSource, confirmed: false, profileRevision: revision,
-        ...(changedName && { cvId: null, cvName: null, cvOwner: undefined }),
+      const renamed = patch.name !== undefined && !sameName(patch.name, s.profile.name);
+      const leftCvOwner = renamed && s.cvOwner && !sameName(patch.name!, s.cvOwner);
+      return {
+        ...s,
+        profile: { ...s.profile, ...patch },
+        profileSource: s.profileSource === "none" ? "manual" : s.profileSource,
+        ...(renamed && hasDrafts(s) && { confirmed: false, profileRevision: crypto.randomUUID() }),
+        ...(leftCvOwner && { cvId: null, cvName: null, cvOwner: undefined }),
       };
     });
   }, [update]);
-
-  useEffect(() => {
-    const sample = params.get("sample");
-    if (ready && sample && Object.hasOwn(SAMPLE_PROFILES, sample) && state.profileSource === "none" && !state.confirmed) loadSample(sample as keyof typeof SAMPLE_PROFILES);
-  }, [ready, params, state.profileSource, state.confirmed, loadSample]);
 
   async function onFile(file: File) {
     if (file.type !== "application/pdf") return toast.error("Upload your CV as a PDF.");
@@ -60,12 +59,27 @@ function Background() {
       const json = await res.json();
       if (!res.ok) throw new Error(json.error);
       if (attempt.signal.aborted) return;
-      const revision = crypto.randomUUID();
-      const cvId = await storeCv(userId, { id: revision, file }).then(() => revision, () => null);
+      const cvId = crypto.randomUUID();
+      const saved = await storeCv(userId, { id: cvId, file }).then(() => true, () => false);
       if (attempt.signal.aborted) return;
-      if (!cvId) toast.error("Your CV was parsed, but the attachment could not be saved.");
-      update((s) => s.profileRevision !== startingRevision ? s : ({ ...s, profile: { ...s.profile, ...json.profile, preferences: s.profile.preferences, email: s.profile.email }, profileSource: "cv", confirmed: false, cvName: cvId ? file.name : null, cvId, cvOwner: undefined, profileRevision: revision }));
-      toast.success(json.via === "rules" ? "CV read with the built-in rules. Check each group before you confirm." : "CV read. Check each group before you confirm.");
+      if (!saved) toast.error("Your CV was read, but the file could not be saved.");
+      update((s) => {
+        if (s.profileRevision !== startingRevision) return s;
+        const parsedName: string = json.profile.name || s.profile.name;
+        // The same person replacing their CV keeps their drafts; a different person starts fresh.
+        const newSender = Boolean(s.profile.name.trim()) && !sameName(parsedName, s.profile.name);
+        return {
+          ...s,
+          profile: { ...s.profile, ...json.profile, name: parsedName, preferences: s.profile.preferences, email: s.profile.email },
+          profileSource: "cv",
+          confirmed: false,
+          cvName: saved ? file.name : null,
+          cvId: saved ? cvId : null,
+          cvOwner: undefined,
+          ...(newSender && { profileRevision: crypto.randomUUID() }),
+        };
+      });
+      toast.success("CV read. Check it, then confirm.");
     } catch (e) {
       if (!attempt.signal.aborted) toast.error((e as Error).message || "Could not read that CV.");
     } finally {
@@ -73,46 +87,39 @@ function Background() {
     }
   }
 
-  const canConfirm = Boolean(p.name.trim() && (p.colleges.length || p.pastCompanies.length) && p.interests.length);
+  const missing = !p.name.trim() ? "Add your name" : !(p.colleges.length || p.pastCompanies.length) ? "Add a college or a company" : !p.interests.length ? "Pick what you want to work on" : "";
+  const canConfirm = !missing && !parsing && ready;
+  const shared = useMemo(() => (canConfirm ? rankFounders(p, people, companies, facts, contacts).filter((r) => r.common.signals.length > 0).length : 0), [p, canConfirm]);
+
+  if (!ready) return null;
+  const started = state.profileSource !== "none" || manual || p.colleges.length > 0 || p.pastCompanies.length > 0;
+
+  if (!started) {
+    return (
+      <div className="mx-auto max-w-[1180px]">
+        <CvStart parsing={parsing} onFile={onFile} onManual={() => setManual(true)} />
+      </div>
+    );
+  }
 
   return (
-    <div className="mx-auto max-w-[1280px]">
-      <PageHeader title="Your background" sub="Knock ranks founders by what you share with them. It uses nothing until you confirm it." />
-
-      <div className="grid gap-10 px-4 pb-16 md:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-12">
-        <section className="space-y-10">
-          <div>
-            <h2 className="text-[15px] font-semibold">Start from your CV</h2>
-            <div className="mt-3">
-              <CvDrop parsing={parsing} cvName={state.cvName} onFile={onFile} />
-            </div>
-            <div className="mt-3 flex flex-wrap items-center gap-2 text-[13px] text-faded">
-              Or look around as a sample student:
-              <Button size="sm" onClick={() => loadSample("riya")}>Riya, IIT Madras</Button>
-              <Button size="sm" onClick={() => loadSample("arjun")}>Arjun, BITS Pilani</Button>
-            </div>
-          </div>
-          <div>
-            <h2 className="text-[15px] font-semibold">Four things your CV may not say</h2>
-            <div className="mt-4">
-              <Questions p={p} set={set} />
-            </div>
-          </div>
-        </section>
-
-        <section aria-label="What we read" className="lg:sticky lg:top-6 lg:self-start">
-          <WhatWeRead
-            p={p}
-            set={set}
-            source={state.profileSource}
-            canConfirm={canConfirm && !parsing && ready}
-            onConfirm={() => {
-              update((s) => ({ ...s, confirmed: true, cvOwner: s.cvId ? s.profile.name.trim() : undefined }));
-              router.push("/app/founders");
-            }}
-          />
-        </section>
+    <div className="mx-auto max-w-[1180px] px-4 pb-10 md:px-10">
+      <PageHeader title="Your background" className="" />
+      <ProfileCard p={p} set={set} cvName={state.cvName} parsing={parsing} onFile={onFile} />
+      <div className="mt-5 grid gap-5 lg:grid-cols-2">
+        <FromCv p={p} set={set} />
+        <Questions p={p} set={set} />
       </div>
+      <ConfirmBar
+        shared={shared}
+        confirmed={state.confirmed}
+        canConfirm={canConfirm}
+        missing={missing}
+        onConfirm={() => {
+          update((s) => ({ ...s, confirmed: true, cvOwner: s.cvId ? s.profile.name.trim() : undefined }));
+          router.push("/app/founders");
+        }}
+      />
     </div>
   );
 }

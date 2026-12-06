@@ -2,50 +2,62 @@
 
 import { useRef, useState } from "react";
 import { clsx } from "clsx";
-import { FileText, Loader2, Upload } from "lucide-react";
+import { FileUp, Loader2 } from "lucide-react";
 
-export function CvDrop({ parsing, cvName, onFile }: { parsing: boolean; cvName: string | null; onFile: (f: File) => void }) {
+/** Drag-and-drop plus a hidden file input. Renders its children as the drop surface. */
+export function useCvPicker(onFile: (f: File) => void) {
   const [over, setOver] = useState(false);
-  const ref = useRef<HTMLInputElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const dropProps = {
+    onDragOver: (e: React.DragEvent) => { e.preventDefault(); setOver(true); },
+    onDragLeave: () => setOver(false),
+    onDrop: (e: React.DragEvent) => {
+      e.preventDefault();
+      setOver(false);
+      const f = e.dataTransfer.files[0];
+      if (f) onFile(f);
+    },
+  };
+  const picker = (
+    <input ref={input} type="file" accept="application/pdf" hidden onChange={(e) => {
+      const file = e.target.files?.[0];
+      e.target.value = "";
+      if (file) onFile(file);
+    }} />
+  );
+  return { over, dropProps, picker, open: () => input.current?.click() };
+}
+
+/** First visit: one large target for the CV. */
+export function CvStart({ parsing, onFile, onManual }: { parsing: boolean; onFile: (f: File) => void; onManual: () => void }) {
+  const { over, dropProps, picker, open } = useCvPicker(onFile);
   return (
-    <div
-      onDragOver={(e) => {
-        e.preventDefault();
-        setOver(true);
-      }}
-      onDragLeave={() => setOver(false)}
-      onDrop={(e) => {
-        e.preventDefault();
-        setOver(false);
-        const f = e.dataTransfer.files[0];
-        if (f) onFile(f);
-      }}
-      className={clsx(
-        "flex items-center gap-4 rounded-xl border border-dashed p-5 transition-colors duration-150",
-        over ? "border-ink bg-sheet" : "border-rule bg-sheet/70 hover:border-faded/60",
-      )}
-    >
-      <span className={clsx("flex size-11 shrink-0 items-center justify-center rounded-full", cvName ? "bg-verified/10 text-verified" : "bg-rule-soft text-faded")}>
-        {parsing ? <Loader2 size={18} className="animate-spin motion-reduce:animate-none" /> : cvName ? <FileText size={18} /> : <Upload size={18} />}
-      </span>
-      <div className="min-w-0 flex-1">
-        {parsing ? (
-          <p className="font-medium">Reading your CV</p>
-        ) : (
-          <p className="font-medium">
-            {cvName ? <span className="truncate">{cvName}</span> : "Drop your CV here"}
-          </p>
+    <div className="mx-auto max-w-[640px] px-4 pt-6 pb-20 text-center md:pt-14">
+      <div
+        {...dropProps}
+        className={clsx(
+          "relative overflow-hidden rounded-[28px] border-2 border-dashed px-6 py-14 transition-[border-color,transform] duration-200 sm:px-12 sm:py-20",
+          over ? "scale-[1.01] border-rose bg-rose-soft/60" : "border-rose/25 bg-sheet",
         )}
-        <p className="mt-0.5 text-[12.5px] text-faded">{cvName ? "Drop another PDF to replace it." : "A text PDF up to 5 MB. Parsed on the server and saved in this browser."}</p>
+      >
+        <div aria-hidden className="pointer-events-none absolute -top-24 left-1/2 size-[420px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(212,42,102,0.14),transparent)]" />
+        <span className="relative mx-auto flex size-16 items-center justify-center rounded-2xl bg-gradient-to-br from-rose to-postmark text-white shadow-[0_14px_30px_-12px_rgba(212,42,102,0.7)]">
+          {parsing ? <Loader2 size={26} className="animate-spin motion-reduce:animate-none" /> : <FileUp size={26} />}
+        </span>
+        <h2 className="display relative mt-6 text-[30px] sm:text-[38px]">{parsing ? "Reading your CV" : "Start with your CV"}</h2>
+        <p className="relative mt-2 text-[15px] text-faded">{parsing ? "This takes a few seconds." : "Drop a PDF here. It stays on this machine."}</p>
+        {!parsing && (
+          <button type="button" onClick={open} className="relative mt-7 inline-flex h-12 items-center rounded-full bg-rose px-7 text-[15px] font-medium text-white shadow-[0_10px_24px_-10px_rgba(212,42,102,0.8)] transition-colors duration-150 hover:bg-rose-deep">
+            Choose a PDF
+          </button>
+        )}
+        {picker}
       </div>
-      <button type="button" onClick={() => ref.current?.click()} disabled={parsing} className="shrink-0 rounded-full bg-sheet px-3.5 py-1.5 text-[13px] font-medium shadow-[inset_0_0_0_1px_var(--rule)] hover:shadow-[inset_0_0_0_1px_var(--ink-faded)] disabled:opacity-50">
-        Choose PDF
-      </button>
-      <input ref={ref} type="file" accept="application/pdf" hidden onChange={(e) => {
-        const file = e.target.files?.[0];
-        e.target.value = "";
-        if (file) onFile(file);
-      }} />
+      {!parsing && (
+        <button type="button" onClick={onManual} className="mt-5 text-[14px] text-faded underline decoration-rule underline-offset-4 hover:text-ink">
+          No CV handy? Fill it in yourself
+        </button>
+      )}
     </div>
   );
 }

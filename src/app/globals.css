@@ -121,8 +121,9 @@ body {
   outline-color: var(--night-text);
 }
 
-[cmdk-input]:focus-visible {
-  outline: none;
+[cmdk-input]:focus-visible,
+[data-ring="parent"]:focus-visible {
+  outline: none; /* the surrounding field draws the focus ring */
 }
 
 ::selection {
