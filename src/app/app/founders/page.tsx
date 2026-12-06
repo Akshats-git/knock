@@ -10,7 +10,7 @@ import CountUp from "@/components/reactbits/CountUp";
 import Magnet from "@/components/reactbits/Magnet";
 import { FounderDrawer } from "@/components/founders/founder-drawer";
 import { FilterBar, NO_FILTERS, activeCount, filtersFromQuery, type Filters } from "@/components/founders/filters";
-import { FounderList, FounderTable, TableSkeleton } from "@/components/founders/founder-table";
+import { BestMatches, FounderList, TableSkeleton } from "@/components/founders/founder-table";
 import { companies, contacts, facts, people } from "@/lib/data";
 import { rankFounders, type Ranked } from "@/lib/score";
 import { useStore } from "@/lib/store";
@@ -55,26 +55,27 @@ export default function FoundersPage() {
   if (!ready) return <TableSkeleton />;
   if (!state.confirmed)
     return (
-      <div className="mx-auto max-w-[1280px]">
-        <PageHeader title="Founders" />
-        <div className="mx-4 rounded-2xl bg-sheet px-6 py-16 text-center shadow-panel md:mx-10">
-          <p className="display mx-auto max-w-[24ch] text-[26px]">Add your background to see founders ranked for you.</p>
-          <Link href="/app/background" className={buttonCls("primary", "md", "mt-7")}>Add your background</Link>
-        </div>
+      <div className="mx-auto max-w-[640px] px-4 pt-14 text-center">
+        <p className="display mx-auto max-w-[20ch] text-[30px]">Founders are ranked by what you share with them.</p>
+        <Link href="/app/background" className={buttonCls("primary", "lg", "mt-7")}>Add your background</Link>
       </div>
     );
 
   const connected = ranked.filter((r) => r.common.signals.some((s) => s.kind !== "city")).length;
   const next = rows.filter((r) => !state.drafts[r.person.id]).slice(0, 10).map((r) => r.person.id);
   const rankOf = (r: Ranked) => rankIndex.get(r.person.id) ?? 0;
+  const stageOf = (id: string) => state.pipeline[id]?.stage;
+  // Best matches lead only the unfiltered list, and only founders you actually share something with.
+  const best = active || filters.q ? [] : rows.filter((r) => r.common.signals.some((s) => s.kind !== "city")).slice(0, 3);
+  const rest = rows.filter((r) => !best.includes(r));
 
   return (
     <div className="mx-auto max-w-[1280px] pb-16">
       <PageHeader
-        title={<><CountUp to={ranked.length} duration={1.1} /> founders, ranked for you</>}
+        title="Founders"
         sub={
           <>
-            {connected} share some ground with you.
+            <CountUp to={ranked.length} duration={0.9} /> ranked for you, {connected} with shared ground.
             {state.dismissed.length > 0 && (
               <>
                 {" "}
@@ -122,10 +123,20 @@ export default function FoundersPage() {
             {!ranked.length && state.dismissed.length > 0 && <Button className="mt-4" onClick={() => update(s => ({ ...s, dismissed: [] }))}>Show hidden founders</Button>}
           </div>
         ) : (
-          <>
-            <FounderTable rows={rows} rankOf={rankOf} stageOf={(id) => state.pipeline[id]?.stage} onOpen={setOpenId} />
-            <FounderList rows={rows} rankOf={rankOf} stageOf={(id) => state.pipeline[id]?.stage} onOpen={setOpenId} />
-          </>
+          <div className="space-y-8">
+            {best.length > 0 && (
+              <section aria-label="Best matches">
+                <h2 className="mb-3 text-[13px] font-semibold tracking-wide text-rose-deep">Best matches</h2>
+                <BestMatches rows={best} rankOf={rankOf} stageOf={stageOf} onOpen={setOpenId} />
+              </section>
+            )}
+            {rest.length > 0 && (
+              <section aria-label="All founders">
+                {best.length > 0 && <h2 className="mb-3 text-[13px] font-semibold tracking-wide text-faded">Everyone else</h2>}
+                <FounderList rows={rest} rankOf={rankOf} stageOf={stageOf} onOpen={setOpenId} />
+              </section>
+            )}
+          </div>
         )}
       </div>
 
