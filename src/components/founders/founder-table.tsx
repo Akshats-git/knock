@@ -18,7 +18,7 @@ export function FitBar({ score, className, label }: { score: number; className?:
   return (
     <span className={clsx("flex items-center gap-2", className)} title={`Company fit ${score} of 100`}>
       <span className="h-1.5 w-full max-w-16 overflow-hidden rounded-full bg-rule-soft" aria-hidden>
-        <span className="block h-full rounded-full bg-gradient-to-r from-rose to-postmark" style={{ width: `${score}%` }} />
+        <span className="block h-full rounded-full bg-rose" style={{ width: `${score}%` }} />
       </span>
       <span className="tabular shrink-0 text-right text-[12.5px] text-faded">{score}{label && ` ${label}`}</span>
     </span>
@@ -41,23 +41,23 @@ const stageLabel = (s?: Stage) => (s ? STAGES.find((x) => x.id === s)?.label : u
 /** The three strongest matches, with the reason they rank there. */
 export function BestMatches({ rows, rankOf, stageOf, onOpen }: Props) {
   return (
-    <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0 md:pb-0">
+    <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pt-1 pb-3 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0 md:pb-0">
       {rows.map((r) => {
         const top = r.common.signals[0];
         const stage = stageLabel(stageOf(r.person.id));
         return (
-          <SpotlightCard key={r.person.id} theme="light" spotlightColor="rgba(212, 42, 102, 0.12)" className="w-[82%] shrink-0 snap-start !rounded-[22px] !border-0 !bg-sheet !p-0 shadow-panel md:w-auto">
+          <SpotlightCard key={r.person.id} theme="light" spotlightColor="rgba(212, 42, 102, 0.12)" className="w-[82%] shrink-0 snap-start !rounded-[22px] !border-0 !bg-sheet !p-0 !shadow-panel md:w-auto">
             <button type="button" onClick={() => onOpen(r.person.id)} className="group flex h-full w-full flex-col p-5 text-left">
               <span className="flex items-start justify-between gap-3">
                 <span className="relative">
-                  <Monogram name={r.person.name} size={52} className="!bg-gradient-to-br !from-rose-soft !to-[#ffe6d6] !shadow-none" />
+                  <Monogram name={r.person.name} size={52} className="!bg-pill" />
                   <span className="absolute -right-1.5 -bottom-1.5 flex size-6 items-center justify-center rounded-full bg-ink text-[11px] font-medium text-white tabular shadow-[0_0_0_3px_var(--sheet)]">{rankOf(r)}</span>
                 </span>
                 <ArrowUpRight size={18} className="text-faded transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-rose" />
               </span>
-              <span className="mt-4 block font-serif text-[22px] leading-tight">{r.person.name}</span>
+              <span className="display mt-4 block text-[20px] leading-tight">{r.person.name}</span>
               <span className="mt-0.5 block text-[13px] text-faded">{r.person.role.replace(/^Co-founder & /, "")}, {r.company.name}</span>
-              {top && <span className="mt-4 block rounded-xl bg-rose-soft/60 px-3 py-2.5 text-[13.5px] leading-snug text-rose-deep">{top.detail}</span>}
+              {top && <span className="mt-4 block rounded-xl bg-rose-soft/60 px-3 py-2.5 text-[13.5px] leading-snug text-ink">{top.detail}</span>}
               <span className="mt-auto flex items-center justify-between gap-3 pt-4">
                 <FitBar score={r.fit.score} label="fit" className="w-32" />
                 {stage ? <Chip>{stage}</Chip> : <EmailDot r={r} />}

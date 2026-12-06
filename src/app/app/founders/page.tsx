@@ -103,7 +103,7 @@ export default function FoundersPage() {
               onChange={(e) => setFilters({ ...filters, q: e.target.value })}
               placeholder="Search founders or companies"
               aria-label="Search founders or companies"
-              className="h-9 w-full rounded-full bg-sheet pr-3 pl-9 text-[13.5px] shadow-[inset_0_0_0_1px_var(--rule)] outline-none placeholder:text-faded/70 focus:shadow-[inset_0_0_0_2px_var(--rose)]"
+              className="h-9 w-full rounded-full bg-sheet pr-3 pl-9 text-[13.5px] shadow-[inset_0_0_0_1.5px_var(--ink)] outline-none placeholder:text-faded/70 focus:shadow-[inset_0_0_0_2px_var(--ink)]"
             />
           </label>
           <div className="lg:hidden">

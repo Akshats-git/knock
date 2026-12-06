@@ -36,7 +36,7 @@ export function FounderDrawer({ row, onClose }: { row: Ranked | null; onClose: (
   return (
     <Modal label={`${row.person.name}, ${row.company.name}`} className="justify-end" onClose={onClose}>
       <motion.aside
-        className="flex w-full max-w-[540px] flex-col bg-sheet shadow-[-1px_0_0_var(--rule),-32px_0_64px_-32px_rgba(58,13,34,0.3)]"
+        className="flex w-full max-w-[540px] flex-col border-l-2 border-ink bg-sheet"
         initial={reduce ? { opacity: 0 } : { x: "100%" }}
         animate={reduce ? { opacity: 1 } : { x: 0 }}
         transition={{ type: "tween", ease: [0.32, 0.72, 0, 1], duration: 0.28 }}
@@ -103,8 +103,8 @@ function DrawerBody({ row, onClose }: { row: Ranked; onClose: () => void }) {
               { k: "Company fit", v: fit.score },
               { k: "Reachability", v: Math.round(row.reach * 100) },
             ].map((x) => (
-              <div key={x.k} className="rounded-xl bg-rose-soft/60 px-2 py-3">
-                <div className="display tabular text-[30px] text-rose-deep dark:text-rose"><CountUp to={x.v} duration={0.9} /></div>
+              <div key={x.k} className="rounded-xl bg-sheet px-2 py-3 shadow-[0_0_0_1.5px_var(--ink),3px_3px_0_var(--ink)]">
+                <div className="display tabular text-[30px]"><CountUp to={x.v} duration={0.9} /></div>
                 <div className="text-[11.5px] text-faded">{x.k}</div>
               </div>
             ))}
