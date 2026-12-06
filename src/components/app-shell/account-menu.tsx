@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { AnimatePresence, motion } from "motion/react";
 import { clsx } from "clsx";
 import { LogOut, Moon, Sun } from "lucide-react";
@@ -13,7 +13,7 @@ const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((
 
 /** Avatar button that opens theme and sign-out. Opens upward from the sidebar, downward from the mobile bar. */
 export function AccountMenu({ account, placement = "up", compact }: { account: Account; placement?: "up" | "down"; compact?: boolean }) {
-  const router = useRouter();
+  const [signingOut, setSigningOut] = useState(false);
   const [open, setOpen] = useState(false);
   const [dark, setDark] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -38,9 +38,15 @@ export function AccountMenu({ account, placement = "up", compact }: { account: A
   }, [open]);
 
   async function signOut() {
-    await fetch("/api/auth/sign-out", { method: "POST" });
-    router.push("/");
-    router.refresh();
+    setSigningOut(true);
+    try {
+      const res = await fetch("/api/auth/sign-out", { method: "POST" });
+      if (!res.ok) throw new Error();
+      window.location.replace("/");
+    } catch {
+      toast.error("Could not sign out. Check your connection and try again.");
+      setSigningOut(false);
+    }
   }
 
   return (
@@ -50,6 +56,7 @@ export function AccountMenu({ account, placement = "up", compact }: { account: A
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-haspopup="menu"
+        aria-label={`Account menu for ${account.name}`}
         className={clsx("flex w-full items-center gap-2.5 rounded-lg text-left transition-colors duration-150 hover:bg-rule-soft", compact ? "p-1" : "px-2 py-2")}
       >
         <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-rose to-[#f7a8c4] text-[12px] font-semibold text-white">{initials(account.name)}</span>
@@ -82,8 +89,8 @@ export function AccountMenu({ account, placement = "up", compact }: { account: A
             <button role="menuitem" type="button" onClick={() => setTheme(!dark)} className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13.5px] hover:bg-rule-soft">
               {dark ? <Sun size={15} className="text-faded" /> : <Moon size={15} className="text-faded" />} {dark ? "Light theme" : "Dark theme"}
             </button>
-            <button role="menuitem" type="button" onClick={signOut} className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13.5px] hover:bg-rule-soft">
-              <LogOut size={15} className="text-faded" /> Sign out
+            <button role="menuitem" type="button" disabled={signingOut} onClick={signOut} className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13.5px] hover:bg-rule-soft">
+              <LogOut size={15} className="text-faded" /> {signingOut ? "Signing out…" : "Sign out"}
             </button>
           </motion.div>
         )}

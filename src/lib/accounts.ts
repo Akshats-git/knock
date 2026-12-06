@@ -1,47 +1,64 @@
 import "server-only";
-import { randomBytes, randomUUID, scrypt as scryptCb, timingSafeEqual } from "node:crypto";
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { createHash, randomBytes, randomUUID, scrypt as scryptCb, timingSafeEqual } from "node:crypto";
+import { link, mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
 
 /**
- * Local accounts, zero setup: one JSON file under data/private (gitignored).
+ * Local accounts, zero setup. Each address has its own record under data/private.
  * Passwords are hashed with scrypt and a per-user salt. A hosted version would move this to Postgres.
  */
 const scrypt = promisify(scryptCb) as (pw: string, salt: Buffer, len: number) => Promise<Buffer>;
-const FILE = path.join(process.cwd(), "data", "private", "accounts.json");
+const PRIVATE = path.join(process.cwd(), "data", "private");
+const DIRECTORY = path.join(PRIVATE, "accounts");
+export const DEMO_EMAIL = "demo@knock.local";
 
 export interface Account { id: string; name: string; email: string; salt: string; hash: string; createdAt: string }
 
-async function load(): Promise<Account[]> {
+function accountFile(email: string) {
+  return path.join(DIRECTORY, createHash("sha256").update(email).digest("hex") + ".json");
+}
+
+async function readJson<T>(file: string): Promise<T | null> {
   try {
-    return JSON.parse(await readFile(FILE, "utf8")) as Account[];
-  } catch {
-    return [];
+    return JSON.parse(await readFile(file, "utf8")) as T;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+    throw error;
   }
 }
 
-async function save(list: Account[]) {
-  await mkdir(path.dirname(FILE), { recursive: true });
-  const tmp = `${FILE}.${process.pid}.tmp`;
-  await writeFile(tmp, JSON.stringify(list, null, 2));
-  await rename(tmp, FILE);
+async function findAccount(email: string) {
+  const account = await readJson<Account>(accountFile(email));
+  if (account) return account;
+  const legacy = await readJson<Account[]>(path.join(PRIVATE, "accounts.json"));
+  return legacy?.find(a => a.email === email) ?? null;
 }
 
 const hashOf = async (pw: string, salt: Buffer) => (await scrypt(pw, salt, 64)).toString("hex");
 
 export async function createAccount(name: string, email: string, password: string): Promise<Account | "exists"> {
-  const list = await load();
   const addr = email.trim().toLowerCase();
-  if (list.some((a) => a.email === addr)) return "exists";
+  if (await findAccount(addr)) return "exists";
   const salt = randomBytes(16);
   const acct: Account = { id: randomUUID(), name: name.trim(), email: addr, salt: salt.toString("hex"), hash: await hashOf(password, salt), createdAt: new Date().toISOString() };
-  await save([...list, acct]);
-  return acct;
+  await mkdir(DIRECTORY, { recursive: true });
+  const tmp = path.join(DIRECTORY, acct.id + ".tmp");
+  try {
+    await writeFile(tmp, JSON.stringify(acct), { mode: 0o600, flag: "wx" });
+    // Publish a complete record only if no other registration claimed this address.
+    await link(tmp, accountFile(addr));
+    return acct;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "EEXIST") return "exists";
+    throw error;
+  } finally {
+    await unlink(tmp).catch((e: NodeJS.ErrnoException) => { if (e.code !== "ENOENT") throw e; });
+  }
 }
 
 export async function checkPassword(email: string, password: string): Promise<Account | null> {
-  const acct = (await load()).find((a) => a.email === email.trim().toLowerCase());
+  const acct = await findAccount(email.trim().toLowerCase());
   // Hash even when the account is missing, so response time does not reveal which emails exist.
   const salt = acct ? Buffer.from(acct.salt, "hex") : randomBytes(16);
   const got = Buffer.from(await hashOf(password, salt), "hex");
@@ -52,10 +69,9 @@ export async function checkPassword(email: string, password: string): Promise<Ac
 
 /** The shared demo account reviewers can use without making one. */
 export async function demoAccount(): Promise<Account> {
-  const email = "demo@knock.local";
-  const list = await load();
-  const found = list.find((a) => a.email === email);
-  if (found) return found;
-  const made = await createAccount("Demo student", email, randomBytes(24).toString("hex"));
-  return made === "exists" ? (await load()).find((a) => a.email === email)! : made;
+  const made = await createAccount("Demo student", DEMO_EMAIL, randomBytes(24).toString("hex"));
+  if (made !== "exists") return made;
+  const account = await findAccount(DEMO_EMAIL);
+  if (!account) throw new Error("Demo account could not be loaded.");
+  return account;
 }

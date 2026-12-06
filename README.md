@@ -36,7 +36,7 @@ The browser regression can be run against the local app with `pnpm exec playwrig
 
 No database is needed: seed data ships in the repo, and user state lives in the browser.
 
-**Accounts** (`src/lib/accounts.ts`, `src/app/api/auth`, `src/proxy.ts`): sign up with name, email and password, or press "Try the demo" to use a shared demo account with a sample student loaded. Accounts are stored in `data/private/accounts.json` (gitignored) with scrypt-hashed passwords, and the session is a signed http-only cookie. `/app` requires an account. Each account keeps its own background, drafts and pipeline in the browser. A hosted version would move accounts and state to Postgres.
+**Accounts** (`src/lib/accounts.ts`, `src/app/api/auth`, `src/proxy.ts`): sign up with name, email and password, or press "Try the demo" to use a shared demo account with a sample student loaded. New accounts have individual records under `data/private/accounts/` (gitignored). Existing accounts in `data/private/accounts.json` remain readable. Passwords are hashed with scrypt, and the session is a signed http-only cookie. `/app` requires an account. Each account keeps its own background, drafts and pipeline in the browser. A hosted version would move accounts and state to Postgres.
 
 ## How it works
 

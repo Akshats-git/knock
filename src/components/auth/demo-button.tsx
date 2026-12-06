@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -8,7 +7,6 @@ import { buttonCls, type ButtonVariant } from "@/components/ui";
 
 /** Signs in to the shared demo account with a sample student loaded. */
 export function useDemo() {
-  const router = useRouter();
   const [busy, setBusy] = useState(false);
   async function open() {
     setBusy(true);
@@ -16,8 +14,7 @@ export function useDemo() {
       const res = await fetch("/api/auth/demo", { method: "POST" });
       const j = await res.json();
       if (!res.ok) throw new Error(j.error);
-      router.push(j.next);
-      router.refresh();
+      window.location.assign(j.next);
     } catch {
       toast.error("Could not open the demo account. Try again.");
       setBusy(false);

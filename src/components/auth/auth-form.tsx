@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { Button, Field, inputCls } from "@/components/ui";
@@ -10,14 +10,13 @@ import { DemoButton } from "./demo-button";
 type Mode = "sign-in" | "sign-up";
 
 export function AuthForm({ mode }: { mode: Mode }) {
-  const router = useRouter();
   const params = useSearchParams();
   const [busy, setBusy] = useState(false);
   const [show, setShow] = useState(false);
   const [error, setError] = useState<{ msg: string; field?: string } | null>(null);
   const isUp = mode === "sign-up";
   const nextParam = params.get("next");
-  const next = nextParam?.startsWith("/app") ? nextParam : isUp ? "/app/background" : "/app";
+  const next = nextParam && /^\/app(?:[/?#]|$)/.test(nextParam) ? nextParam : isUp ? "/app/background" : "/app";
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -32,8 +31,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
         setBusy(false);
         return;
       }
-      router.push(next);
-      router.refresh();
+      window.location.replace(next);
     } catch {
       setError({ msg: "Could not reach the server. Check that Knock is running and try again." });
       setBusy(false);
@@ -46,7 +44,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
     <div className="w-full max-w-[380px]">
       <h1 className="display text-[40px]">{isUp ? "Create your account" : "Welcome back"}</h1>
       <p className="mt-3 text-[15px] text-faded">
-        {isUp ? "Your background, drafts and pipeline are saved to it." : "Sign in to pick up your drafts and pipeline."}
+        {isUp ? "Your background, drafts and pipeline are saved in this browser for your account." : "Sign in to pick up the drafts and pipeline saved in this browser."}
       </p>
 
       <form onSubmit={submit} className="mt-9 space-y-4" noValidate>
