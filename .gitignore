@@ -45,6 +45,7 @@ next-env.d.ts
 data/private/
 pipeline/.venv/
 pipeline/out/private/
+pipeline/out-*/private/
 test-results/
 playwright-report/
 __pycache__/

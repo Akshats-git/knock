@@ -1,0 +1,21 @@
+{
+  "founders": 22,
+  "domains": 11,
+  "smtpChecks": false,
+  "verifier": null,
+  "freeCreditsUsed": {
+    "searches": 0,
+    "verifications": 0
+  },
+  "verifierNote": null,
+  "byStatus": {
+    "pattern-guess": 22
+  },
+  "providers": {
+    "google-workspace": 11
+  },
+  "domainsWithPublishedAddress": 8,
+  "domainsWithLearnedPattern": 0,
+  "avgSecondsPerDomain": 10.6,
+  "runDate": "2026-12-06"
+}

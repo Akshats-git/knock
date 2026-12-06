@@ -1,0 +1,134 @@
+[
+  {
+    "personId": "nikunj-bajaj",
+    "name": "Nikunj Bajaj",
+    "companyId": "truefoundry",
+    "domain": "truefoundry.com"
+  },
+  {
+    "personId": "abhishek-choudhary",
+    "name": "Abhishek Choudhary",
+    "companyId": "truefoundry",
+    "domain": "truefoundry.com"
+  },
+  {
+    "personId": "anuraag-gutgutia",
+    "name": "Anuraag Gutgutia",
+    "companyId": "truefoundry",
+    "domain": "truefoundry.com"
+  },
+  {
+    "personId": "manish-jethani",
+    "name": "Manish Jethani",
+    "companyId": "hevo",
+    "domain": "hevodata.com"
+  },
+  {
+    "personId": "sourabh-agarwal",
+    "name": "Sourabh Agarwal",
+    "companyId": "hevo",
+    "domain": "hevodata.com"
+  },
+  {
+    "personId": "amritanshu-jain",
+    "name": "Amritanshu Jain",
+    "companyId": "simplismart",
+    "domain": "simplismart.ai"
+  },
+  {
+    "personId": "devansh-ghatak",
+    "name": "Devansh Ghatak",
+    "companyId": "simplismart",
+    "domain": "simplismart.ai"
+  },
+  {
+    "personId": "abhimanyu-saxena",
+    "name": "Abhimanyu Saxena",
+    "companyId": "scaler",
+    "domain": "scaler.com"
+  },
+  {
+    "personId": "anshuman-singh",
+    "name": "Anshuman Singh",
+    "companyId": "scaler",
+    "domain": "scaler.com"
+  },
+  {
+    "personId": "girish-redekar",
+    "name": "Girish Redekar",
+    "companyId": "sprinto",
+    "domain": "sprinto.com"
+  },
+  {
+    "personId": "raghuveer-kancherla",
+    "name": "Raghuveer Kancherla",
+    "companyId": "sprinto",
+    "domain": "sprinto.com"
+  },
+  {
+    "personId": "akash-sinha",
+    "name": "Akash Sinha",
+    "companyId": "cashfree",
+    "domain": "cashfree.com"
+  },
+  {
+    "personId": "reeju-datta",
+    "name": "Reeju Datta",
+    "companyId": "cashfree",
+    "domain": "cashfree.com"
+  },
+  {
+    "personId": "tanmai-gopal",
+    "name": "Tanmai Gopal",
+    "companyId": "hasura",
+    "domain": "hasura.io"
+  },
+  {
+    "personId": "rajoshi-ghosh",
+    "name": "Rajoshi Ghosh",
+    "companyId": "hasura",
+    "domain": "hasura.io"
+  },
+  {
+    "personId": "sarthak-jain",
+    "name": "Sarthak Jain",
+    "companyId": "nanonets",
+    "domain": "nanonets.com"
+  },
+  {
+    "personId": "prathamesh-juvatkar",
+    "name": "Prathamesh Juvatkar",
+    "companyId": "nanonets",
+    "domain": "nanonets.com"
+  },
+  {
+    "personId": "mukund-jha",
+    "name": "Mukund Jha",
+    "companyId": "emergent",
+    "domain": "emergent.sh"
+  },
+  {
+    "personId": "madhav-jha",
+    "name": "Madhav Jha",
+    "companyId": "emergent",
+    "domain": "emergent.sh"
+  },
+  {
+    "personId": "varun-sharma",
+    "name": "Varun Sharma",
+    "companyId": "enterpret",
+    "domain": "enterpret.com"
+  },
+  {
+    "personId": "arnav-sharma",
+    "name": "Arnav Sharma",
+    "companyId": "enterpret",
+    "domain": "enterpret.com"
+  },
+  {
+    "personId": "rahul-sasi",
+    "name": "Rahul Sasi",
+    "companyId": "cloudsek",
+    "domain": "cloudsek.com"
+  }
+]
