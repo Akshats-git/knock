@@ -11,7 +11,9 @@ import { loadCv, useStore } from "@/lib/store";
 interface Session { email: string | null; smtp: boolean }
 
 export function SendTest({ personId, subject, body, kind, disabled }: { personId: string; subject: string; body: string; kind: string; disabled?: boolean }) {
-  const { state, update } = useStore();
+  const { userId, state, update } = useStore();
+  const [attach, setAttach] = useState(false);
+  const attachment = state.profileSource === "cv" && state.cvName && state.cvId;
   const path = usePathname();
   const [session, setSession] = useState<Session | null>(null);
   const [open, setOpen] = useState(false);
@@ -57,8 +59,7 @@ export function SendTest({ personId, subject, body, kind, disabled }: { personId
       fd.append("personId", personId);
       fd.append("subject", subject);
       fd.append("body", body);
-      const cv = await loadCv().catch(() => null);
-      if (cv) fd.append("cv", new File([cv], state.cvName ?? "CV.pdf", { type: "application/pdf" }));
+      if (attach && attachment) fd.append("cv", await loadCv(userId, attachment));
       const res = await fetch("/api/send", { method: "POST", body: fd });
       const j = await res.json();
       if (!res.ok) throw new Error(j.error);
@@ -93,6 +94,13 @@ export function SendTest({ personId, subject, body, kind, disabled }: { personId
 
   return (
     <div className="relative">
+      {attachment && (
+        <label className="mb-2 flex items-center gap-2 text-[13px]">
+          <input type="checkbox" checked={attach} onChange={(e) => setAttach(e.target.checked)} />
+          Attach {state.cvName}
+        </label>
+      )}
+      {state.cvName && !attachment && <p className="text-[13px]">Upload your PDF again to attach it.</p>}
       <Button variant="primary" onClick={send} disabled={disabled || phase === "sending" || !session} title={session?.email ? `Goes to ${session.email}` : undefined}>
         {phase === "sending" ? <Loader2 size={15} className="animate-spin motion-reduce:animate-none" /> : <Send size={15} />}
         Send test to me

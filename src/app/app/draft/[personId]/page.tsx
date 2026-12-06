@@ -19,7 +19,7 @@ import { EMAIL_BADGE, companies, companyById, contacts, facts, people, personByI
 import { commonGround, rankFounders } from "@/lib/score";
 import { requestDraft } from "@/lib/drafting";
 import { buildPack, checkBody, coach } from "@/lib/draft";
-import { useStore, type AskMode, type Draft } from "@/lib/store";
+import { recordDraft, useStore, type AskMode, type Draft } from "@/lib/store";
 
 type Kind = Draft["kind"];
 const KIND_LABEL: Record<Kind, string> = { first: "First email", followup1: "Day 4 follow-up", followup2: "Day 9 follow-up" };
@@ -27,9 +27,15 @@ const KIND_LABEL: Record<Kind, string> = { first: "First email", followup1: "Day
 export default function DraftPageRoute() {
   return (
     <Suspense>
-      <DraftPage />
+      <DraftForProfile />
     </Suspense>
   );
+}
+
+function DraftForProfile() {
+  const { state } = useStore();
+  const { personId } = useParams<{ personId: string }>();
+  return <DraftPage key={`${personId}:${state.profileRevision}`} />;
 }
 
 function DraftPage() {
@@ -40,8 +46,9 @@ function DraftPage() {
   const company = person && companyById.get(person.companyId);
   const [kind, setKind] = useState<Kind>("first");
   const key = kind === "first" ? personId : `${personId}:${kind}`;
-  const draft = state.drafts[key];
-  const first = state.drafts[personId];
+  const saved = state.drafts[key];
+  const draft = saved?.profileRevision === state.profileRevision ? saved : undefined;
+  const first = state.drafts[personId]?.profileRevision === state.profileRevision ? state.drafts[personId] : undefined;
 
   const signals = useMemo(
     () => (person && company ? commonGround(state.profile, person, company, facts).signals.filter((s) => s.kind !== "city") : []),
@@ -91,10 +98,8 @@ function DraftPage() {
         });
         // A follow-up replies in the first email's thread, so it carries that email's subject, whoever wrote it.
         if (kind !== "first" && first?.subject) d.subject = `Re: ${first.subject.replace(/^Re:\s*/i, "")}`;
-        update((s) => ({ ...s, drafts: { ...s.drafts, [key]: d } }));
+        update((s) => recordDraft(s, personId, key, d, state.profileRevision));
         setFailed(null);
-        const stage = state.pipeline[personId]?.stage;
-        if (kind === "first" && (!stage || stage === "shortlisted")) setStage(personId, "drafted", "Drafted first email");
       } catch (e) {
         setFailed(key);
         toast.error((e as Error).message || "Could not write a draft. Try again.");
@@ -102,13 +107,13 @@ function DraftPage() {
         setBusy(false);
       }
     },
-    [person, draft, state.profile, state.pipeline, personId, hook, ask, kind, selected, first, update, key, setStage],
+    [person, draft, state.profile, state.profileRevision, personId, hook, ask, kind, selected, first, update, key],
   );
 
   // First visit: write the first draft automatically.
   useEffect(() => {
-    if (ready && initialised.current && selected && !draft && !busy && failed !== key && state.confirmed && (kind === "first" || first)) generate();
-  }, [ready, selected, draft, busy, failed, key, generate, state.confirmed, kind, first]);
+    if (ready && initialised.current && selected && !saved && !busy && failed !== key && state.confirmed && (kind === "first" || first)) generate();
+  }, [ready, selected, saved, busy, failed, key, generate, state.confirmed, kind, first]);
 
   const setBody = (patch: Partial<Draft>) => update((s) => ({ ...s, drafts: { ...s.drafts, [key]: { ...s.drafts[key], ...patch, updatedAt: new Date().toISOString() } } }));
 
@@ -241,7 +246,14 @@ function DraftPage() {
             </div>
 
             <div className="relative min-h-[380px] px-5 py-6 sm:px-9 sm:py-7">
-              {!draft && !busy && failed === key ? (
+              {saved && !draft && !busy ? (
+                <div>
+                  <p className="font-medium">This draft needs a background review.</p>
+                  <p className="my-3 text-sm">Write a fresh draft using your confirmed profile before sending.</p>
+                  <details className="mb-4 text-sm"><summary>Read previous draft</summary><p>{saved.subject}</p><pre className="whitespace-pre-wrap font-serif">{saved.body}</pre></details>
+                  <Button onClick={() => generate()}>Replace with current background</Button>
+                </div>
+              ) : !draft && !busy && failed === key ? (
                 <p className="text-faded">The draft could not be written. Press Write draft to try again.</p>
               ) : !draft || busy ? (
                 <LetterSkeleton model={llm?.ready ? llm.model : null} />

@@ -18,7 +18,7 @@ async function SignedIn({ children }: { children: React.ReactNode }) {
   const account = await currentAccount();
   if (!account) redirect("/sign-in");
   return (
-    <StoreProvider userId={account.uid} userName={account.name}>
+    <StoreProvider key={account.uid} userId={account.uid} userName={account.name}>
       <QueueProvider>
         <AppShell account={{ name: account.name, email: account.email }}>{children}</AppShell>
       </QueueProvider>

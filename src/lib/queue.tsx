@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { companyById, facts, personById } from "./data";
 import { requestDraft } from "./drafting";
 import { commonGround } from "./score";
-import { useStore } from "./store";
+import { recordDraft, useStore } from "./store";
 
 interface QueueState {
   ids: string[]; // founders in this batch, in rank order
@@ -28,7 +28,7 @@ const Ctx = createContext<QueueCtx | null>(null);
  * well), with the strongest shared ground as the hook and an internship ask. Runs while you move between pages.
  */
 export function QueueProvider({ children }: { children: React.ReactNode }) {
-  const { state, update, setStage } = useStore();
+  const { state, update } = useStore();
   const [queue, setQueue] = useState<QueueState>(EMPTY);
   const abort = useRef<AbortController | null>(null);
   const live = useRef(state);
@@ -43,28 +43,27 @@ export function QueueProvider({ children }: { children: React.ReactNode }) {
       const ctrl = new AbortController();
       abort.current = ctrl;
       setQueue({ ids, done: [], failed: [], current: null, running: true });
+      const { profile, profileRevision } = live.current;
       for (const id of ids) {
-        if (ctrl.signal.aborted) break;
+        if (ctrl.signal.aborted || live.current.profileRevision !== profileRevision || !live.current.confirmed) break;
         const person = personById.get(id);
         const company = person && companyById.get(person.companyId);
         if (!person || !company) continue;
         setQueue((q) => ({ ...q, current: id }));
-        const profile = live.current.profile;
         const hook = commonGround(profile, person, company, facts).signals.find((s) => s.kind !== "city")?.label ?? null;
         try {
           const d = await requestDraft({ profile, personId: id, hook, ask: "internship", kind: "first", signal: ctrl.signal });
-          update((s) => ({ ...s, drafts: { ...s.drafts, [id]: d } }));
-          const stage = live.current.pipeline[id]?.stage;
-          if (!stage || stage === "shortlisted") setStage(id, "drafted", "Drafted first email (review queue)");
+          if (ctrl.signal.aborted || live.current.profileRevision !== profileRevision) break;
+          update((s) => recordDraft(s, id, id, d, profileRevision));
           setQueue((q) => ({ ...q, done: [...q.done, id] }));
         } catch {
-          if (ctrl.signal.aborted) break;
+          if (ctrl.signal.aborted || live.current.profileRevision !== profileRevision || !live.current.confirmed) break;
           setQueue((q) => ({ ...q, failed: [...q.failed, id] }));
         }
       }
-      setQueue((q) => ({ ...q, current: null, running: false }));
+      if (abort.current === ctrl) setQueue((q) => ({ ...q, current: null, running: false }));
     },
-    [update, setStage],
+    [update],
   );
 
   const stop = useCallback(() => {

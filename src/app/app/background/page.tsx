@@ -1,14 +1,14 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/app-shell/page-header";
 import { CvDrop } from "@/components/background/cv-drop";
 import { Questions } from "@/components/background/questions";
 import { WhatWeRead } from "@/components/background/what-we-read";
 import { Button } from "@/components/ui";
-import { saveCv, useStore } from "@/lib/store";
+import { storeCv, useStore } from "@/lib/store";
 import { SAMPLE_PROFILES } from "@/data/sample-profiles";
 import type { UserProfile } from "@/lib/types";
 
@@ -21,18 +21,24 @@ export default function BackgroundPage() {
 }
 
 function Background() {
-  const { state, update, ready } = useStore();
+  const { userId, state, update, ready } = useStore();
   const router = useRouter();
   const params = useSearchParams();
   const [parsing, setParsing] = useState(false);
   const p = state.profile;
 
-  const set = useCallback((patch: Partial<UserProfile>) => update((s) => ({ ...s, profile: { ...s.profile, ...patch }, confirmed: false })), [update]);
+  const upload = useRef(0);
+  const set = useCallback((patch: Partial<UserProfile>) => {
+    const revision = crypto.randomUUID();
+    update((s) => ({ ...s, profile: { ...s.profile, ...patch }, confirmed: false, profileRevision: revision }));
+  }, [update]);
 
-  const loadSample = useCallback(
-    (key: keyof typeof SAMPLE_PROFILES) => update((s) => ({ ...s, profile: { ...SAMPLE_PROFILES[key], email: s.profile.email }, profileSource: "sample", confirmed: false, cvName: null })),
-    [update],
-  );
+  const loadSample = useCallback((key: keyof typeof SAMPLE_PROFILES) => {
+    upload.current++;
+    const revision = crypto.randomUUID();
+    update((s) => ({ ...s, profile: { ...SAMPLE_PROFILES[key], email: s.profile.email }, profileSource: "sample", confirmed: false, cvName: null, cvId: null, profileRevision: revision }));
+    void storeCv(userId, null).catch(() => {});
+  }, [update, userId]);
 
   useEffect(() => {
     const sample = params.get("sample");
@@ -41,6 +47,7 @@ function Background() {
 
   async function onFile(file: File) {
     if (file.type !== "application/pdf") return toast.error("Upload your CV as a PDF.");
+    const attempt = ++upload.current;
     setParsing(true);
     try {
       const fd = new FormData();
@@ -48,13 +55,17 @@ function Background() {
       const res = await fetch("/api/parse-cv", { method: "POST", body: fd });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error);
-      await saveCv(file).catch(() => {});
-      update((s) => ({ ...s, profile: { ...s.profile, ...json.profile, preferences: s.profile.preferences, email: s.profile.email }, profileSource: "cv", confirmed: false, cvName: file.name }));
+      if (attempt !== upload.current) return;
+      const revision = crypto.randomUUID();
+      const cvId = await storeCv(userId, { id: revision, file }).then(() => revision, () => null);
+      if (attempt !== upload.current) return;
+      if (!cvId) toast.error("Your CV was parsed, but the attachment could not be saved.");
+      update((s) => ({ ...s, profile: { ...s.profile, ...json.profile, preferences: s.profile.preferences, email: s.profile.email }, profileSource: "cv", confirmed: false, cvName: cvId ? file.name : null, cvId, profileRevision: revision }));
       toast.success(json.via === "rules" ? "CV read with the built-in rules. Check each group before you confirm." : "CV read. Check each group before you confirm.");
     } catch (e) {
-      toast.error((e as Error).message || "Could not read that CV.");
+      if (attempt === upload.current) toast.error((e as Error).message || "Could not read that CV.");
     } finally {
-      setParsing(false);
+      if (attempt === upload.current) setParsing(false);
     }
   }
 
@@ -73,8 +84,8 @@ function Background() {
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-2 text-[13px] text-faded">
               Or look around as a sample student:
-              <Button size="sm" onClick={() => loadSample("riya")}>Riya, IIT Madras</Button>
-              <Button size="sm" onClick={() => loadSample("arjun")}>Arjun, BITS Pilani</Button>
+              <Button size="sm" onClick={() => { loadSample("riya"); setParsing(false); }}>Riya, IIT Madras</Button>
+              <Button size="sm" onClick={() => { loadSample("arjun"); setParsing(false); }}>Arjun, BITS Pilani</Button>
             </div>
           </div>
           <div>

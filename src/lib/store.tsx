@@ -17,6 +17,7 @@ export const STAGES: { id: Stage; label: string }[] = [
 
 export interface Claim { sentence: string; factIds: string[] }
 export interface Draft {
+  profileRevision?: string; // Older saved drafts need review before sending.
   subject: string;
   body: string;
   claims: Claim[];
@@ -48,14 +49,24 @@ export interface KnockState {
   pipeline: Record<string, PipelineItem>;
   dismissed: string[];
   cvName: string | null;
+  cvId: string | null;
+  profileRevision: string;
 }
 
-const INITIAL: KnockState = { profile: EMPTY_PROFILE, profileSource: "none", confirmed: false, drafts: {}, pipeline: {}, dismissed: [], cvName: null };
+const INITIAL: KnockState = { profile: EMPTY_PROFILE, profileSource: "none", confirmed: false, drafts: {}, pipeline: {}, dismissed: [], cvName: null, cvId: null, profileRevision: "initial" };
 const LEGACY_KEY = "knock:v1";
-/** Set by the provider so the CV store below is per account too. */
-let activeUser = "anon";
+/** Commit the draft and its tracker event together, only for the background that requested it. */
+export function recordDraft(state: KnockState, personId: string, key: string, draft: Draft, revision: string): KnockState {
+  if (!state.confirmed || state.profileRevision !== revision) return state;
+  const item = state.pipeline[personId] ?? { stage: "shortlisted", notes: "", events: [] };
+  const pipeline = draft.kind === "first" && item.stage === "shortlisted"
+    ? { ...state.pipeline, [personId]: { ...item, stage: "drafted" as const, events: [...item.events, { at: draft.updatedAt, what: "Drafted first email" }] } }
+    : state.pipeline;
+  return { ...state, pipeline, drafts: { ...state.drafts, [key]: { ...draft, profileRevision: revision } } };
+}
 
 interface Ctx {
+  userId: string;
   state: KnockState;
   ready: boolean;
   update: (fn: (s: KnockState) => KnockState) => void;
@@ -70,7 +81,6 @@ export function StoreProvider({ userId, userName, children }: { userId: string; 
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    activeUser = userId;
     try {
       let raw = localStorage.getItem(KEY);
       // Work saved before accounts existed moves to the first account that signs in on this browser.
@@ -105,9 +115,12 @@ export function StoreProvider({ userId, userName, children }: { userId: string; 
       return { ...s, pipeline: { ...s.pipeline, [personId]: next } };
     });
   }, []);
-  const reset = useCallback(() => setState(INITIAL), []);
+  const reset = useCallback(() => {
+    setState({ ...INITIAL, profileRevision: crypto.randomUUID() });
+    void storeCv(userId, null).catch(() => {});
+  }, [userId]);
 
-  const value = useMemo(() => ({ state, ready, update, setStage, reset }), [state, ready, update, setStage, reset]);
+  const value = useMemo(() => ({ userId, state, ready, update, setStage, reset }), [userId, state, ready, update, setStage, reset]);
   return <StoreCtx.Provider value={value}>{children}</StoreCtx.Provider>;
 }
 
@@ -127,20 +140,30 @@ function idb(): Promise<IDBDatabase> {
     r.onerror = () => rej(r.error);
   });
 }
-export async function saveCv(file: Blob) {
+export async function storeCv(userId: string, attachment: { id: string; file: File } | null) {
   const db = await idb();
-  await new Promise<void>((res, rej) => {
-    const tx = db.transaction("files", "readwrite");
-    tx.objectStore("files").put(file, `cv:${activeUser}`);
-    tx.oncomplete = () => res();
-    tx.onerror = () => rej(tx.error);
-  });
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction("files", "readwrite");
+      const files = tx.objectStore("files");
+      if (attachment) files.put(attachment, `cv:${userId}`);
+      else files.delete(`cv:${userId}`);
+      tx.oncomplete = () => resolve();
+      tx.onabort = () => reject(tx.error);
+      tx.onerror = () => reject(tx.error);
+    });
+  } finally { db.close(); }
 }
-export async function loadCv(): Promise<Blob | null> {
+
+export async function loadCv(userId: string, expectedId: string): Promise<File> {
   const db = await idb();
-  return new Promise((res) => {
-    const r = db.transaction("files").objectStore("files").get(`cv:${activeUser}`);
-    r.onsuccess = () => res((r.result as Blob) ?? null);
-    r.onerror = () => res(null);
-  });
+  try {
+    return await new Promise<File>((resolve, reject) => {
+      const r = db.transaction("files").objectStore("files").get(`cv:${userId}`);
+      r.onsuccess = () => r.result?.id === expectedId && r.result.file instanceof File
+        ? resolve(r.result.file)
+        : reject(new Error("This attachment is unavailable. Upload the PDF again or uncheck the attachment."));
+      r.onerror = () => reject(r.error);
+    });
+  } finally { db.close(); }
 }
