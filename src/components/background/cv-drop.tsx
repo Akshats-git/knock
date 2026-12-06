@@ -36,7 +36,7 @@ export function CvDrop({ parsing, cvName, onFile }: { parsing: boolean; cvName: 
             {cvName ? <span className="truncate">{cvName}</span> : "Drop your CV here"}
           </p>
         )}
-        <p className="mt-0.5 text-[12.5px] text-faded">{cvName ? "Drop another PDF to replace it." : "A text PDF up to 5 MB. It stays in this browser."}</p>
+        <p className="mt-0.5 text-[12.5px] text-faded">{cvName ? "Drop another PDF to replace it." : "A text PDF up to 5 MB. Parsed on the server and saved in this browser."}</p>
       </div>
       <button type="button" onClick={() => ref.current?.click()} disabled={parsing} className="shrink-0 rounded-full bg-sheet px-3.5 py-1.5 text-[13px] font-medium shadow-[inset_0_0_0_1px_var(--rule)] hover:shadow-[inset_0_0_0_1px_var(--ink-faded)] disabled:opacity-50">
         Choose PDF

@@ -30,7 +30,12 @@ function Background() {
   const upload = useRef(0);
   const set = useCallback((patch: Partial<UserProfile>) => {
     const revision = crypto.randomUUID();
-    update((s) => ({ ...s, profile: { ...s.profile, ...patch }, confirmed: false, profileRevision: revision }));
+    update((s) => {
+      const changedName = patch.name !== undefined && patch.name.trim() !== s.profile.name.trim();
+      return { ...s, profile: { ...s.profile, ...patch }, confirmed: false, profileRevision: revision,
+        ...(changedName && { cvId: null, cvName: null }),
+      };
+    });
   }, [update]);
 
   const loadSample = useCallback((key: keyof typeof SAMPLE_PROFILES) => {

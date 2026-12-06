@@ -21,8 +21,10 @@ export async function POST(req: Request) {
   if (!underDailyCap(me)) return Response.json({ error: "Daily test-send limit reached (20). Try again tomorrow." }, { status: 429 });
 
   const cv = form.get("cv");
+  if (cv instanceof File && (!cv.size || cv.size > 5 * 1024 * 1024 || cv.type !== "application/pdf"))
+    return Response.json({ error: "Choose a PDF up to 5 MB or remove the attachment." }, { status: 400 });
   const attachments =
-    cv instanceof File && cv.size > 0 && cv.size < 5 * 1024 * 1024
+    cv instanceof File
       ? [{ filename: cv.name || "CV.pdf", content: Buffer.from(await cv.arrayBuffer()), contentType: "application/pdf" }]
       : undefined;
 
