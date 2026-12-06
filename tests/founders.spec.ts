@@ -1,12 +1,10 @@
 import { expect, test } from "@playwright/test";
+import { startConfirmed } from "./helpers";
 
 test.use({ baseURL: process.env.KNOCK_TEST_URL || "http://localhost:3000", viewport: { width: 820, height: 900 } });
 
 test("keeps city and search filters through reload and restores keyboard focus from a founder", async ({ page }) => {
-  await page.request.post("/api/auth/demo");
-  await page.goto("/app/background?sample=riya");
-  await page.getByRole("button", { name: "Confirm and rank founders" }).click();
-  await page.waitForURL("**/app/founders");
+  await startConfirmed(page);
   await page.getByRole("button", { name: "Filters", exact: true }).click();
   await page.getByRole("combobox", { name: "City" }).selectOption("Delhi");
   const founder = page.getByRole("button").filter({ hasText: "Atlan" }).first();

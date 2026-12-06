@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { UserProfile } from "./types";
-import { EMPTY_PROFILE, SAMPLE_PROFILES } from "@/data/sample-profiles";
+import { EMPTY_PROFILE } from "@/data/sample-profiles";
 import { followupDates } from "./pipeline";
 import { toast } from "sonner";
 
@@ -47,7 +47,8 @@ export interface PipelineItem {
 
 export interface KnockState {
   profile: UserProfile;
-  profileSource: "none" | "sample" | "cv" | "manual";
+  profileSource: "none" | "cv" | "manual";
+  savedAt?: string; // newest copy wins between this browser and the copy saved on this machine
   confirmed: boolean;
   drafts: Record<string, Draft>; // key: personId or personId:followup1
   pipeline: Record<string, PipelineItem>;
@@ -75,7 +76,6 @@ interface Ctx {
   state: KnockState;
   ready: boolean;
   update: (fn: (s: KnockState) => KnockState) => void;
-  loadSample: (key: keyof typeof SAMPLE_PROFILES) => void;
   setStage: (personId: string, stage: Stage, what?: string) => void;
   reset: () => void;
 }
@@ -105,7 +105,7 @@ export function StoreProvider({ userId, userName, children }: { userId: string; 
     const next = saved ? {
       ...fresh, ...saved,
       cvOwner: saved.cvOwner ?? (saved.confirmed && saved.cvId ? saved.profile?.name?.trim() : undefined),
-      profileSource: saved.profileSource === "none" && (saved.profile?.colleges?.length || saved.profile?.pastCompanies?.length) ? "manual" : saved.profileSource ?? "none",
+      profileSource: (saved.profileSource as string) === "sample" || (saved.profileSource === "none" && (saved.profile?.colleges?.length || saved.profile?.pastCompanies?.length)) ? "manual" : saved.profileSource ?? "none",
       profile: {
         ...fresh.profile, ...saved.profile,
         preferences: { ...fresh.profile.preferences, ...saved.profile?.preferences },
@@ -124,10 +124,25 @@ export function StoreProvider({ userId, userName, children }: { userId: string; 
         toast.error("Could not read the background saved in this browser.", { id: "storage-unavailable" });
       }
     }
-    refresh();
+    let cancelled = false;
+    // The copy saved for this account on this machine follows you across browsers and ports.
+    fetch("/api/state", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null)
+      .then((json: { state: KnockState | null } | null) => {
+        if (cancelled) return;
+        try {
+          const server = json?.state;
+          const local = localStorage.getItem(KEY);
+          const localAt: string = local ? JSON.parse(local).savedAt ?? "" : "";
+          if (server && (!local || (server.savedAt ?? "") > localAt)) localStorage.setItem(KEY, JSON.stringify(server));
+          else if (local && (!server || localAt > (server.savedAt ?? ""))) pushToServer(local);
+        } catch { /* fall back to whatever this browser has */ }
+        refresh();
+      });
     const sync = (event: StorageEvent) => { if (event.key === KEY || event.key === null) refresh(); };
     window.addEventListener("storage", sync);
-    return () => window.removeEventListener("storage", sync);
+    return () => { cancelled = true; window.removeEventListener("storage", sync); };
   }, [read, KEY]);
 
   const update = useCallback((fn: (s: KnockState) => KnockState) => {
@@ -135,28 +150,21 @@ export function StoreProvider({ userId, userName, children }: { userId: string; 
     let current = snapshot.current.state;
     let canSave = true;
     try { current = read(); } catch { canSave = false; }
-    const next = fn(current);
+    let next = fn(current);
     if (next !== current) {
+      next = { ...next, savedAt: new Date().toISOString() };
       snapshot.current.state = next;
+      const raw = JSON.stringify(next);
       try {
         if (canSave) {
-          const raw = JSON.stringify(next);
           localStorage.setItem(KEY, raw);
           snapshot.current.raw = raw;
         }
       } catch { canSave = false; }
-      if (!canSave) toast.error("Browser storage is unavailable. Changes will last only in this tab.", { id: "storage-unavailable" });
+      pushToServer(raw);
     }
     setState(next);
   }, [KEY, read]);
-  const loadSample = useCallback((key: keyof typeof SAMPLE_PROFILES) => {
-    const profileRevision = crypto.randomUUID();
-    update((s) => ({
-      ...s, profile: { ...SAMPLE_PROFILES[key], email: s.profile.email }, profileSource: "sample",
-      confirmed: false, profileRevision, cvId: null, cvName: null, cvOwner: undefined,
-    }));
-    void storeCv(userId, null).catch(() => {});
-  }, [update, userId]);
   const setStage = useCallback((personId: string, stage: Stage, what?: string) => {
     update((s) => {
       const prev = s.pipeline[personId] ?? { stage: "shortlisted", notes: "", events: [] };
@@ -178,8 +186,32 @@ export function StoreProvider({ userId, userName, children }: { userId: string; 
     void storeCv(userId, null).catch(() => {});
   }, [fresh, update, userId]);
 
-  const value = useMemo(() => ({ userId, state, ready, update, loadSample, setStage, reset }), [userId, state, ready, update, loadSample, setStage, reset]);
+  const value = useMemo(() => ({ userId, state, ready, update, setStage, reset }), [userId, state, ready, update, setStage, reset]);
   return <StoreCtx.Provider value={value}>{children}</StoreCtx.Provider>;
+}
+
+// Saves to this machine shortly after the last change, so typing does not send a request per key.
+// A save still waiting when the page is hidden or closed is sent straight away.
+let pending: { timer: ReturnType<typeof setTimeout>; raw: string } | null = null;
+function send(raw: string) {
+  return fetch("/api/state", { method: "PUT", body: raw, keepalive: raw.length < 60000 })
+    .then((r) => { if (!r.ok) throw new Error(); })
+    .catch(() => toast.error("Could not save your work to this machine. It is kept in this browser for now.", { id: "save-failed" }));
+}
+function flush() {
+  if (!pending) return;
+  clearTimeout(pending.timer);
+  const { raw } = pending;
+  pending = null;
+  void send(raw);
+}
+function pushToServer(raw: string) {
+  if (pending) clearTimeout(pending.timer);
+  pending = { raw, timer: setTimeout(flush, 400) };
+}
+if (typeof window !== "undefined") {
+  window.addEventListener("pagehide", flush);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(); });
 }
 
 export function useStore() {
@@ -199,6 +231,19 @@ function idb(): Promise<IDBDatabase> {
   });
 }
 export async function storeCv(userId: string, attachment: { id: string; file: File } | null) {
+  // Keep a copy on this machine too, so the CV is still there in another browser or after clearing storage.
+  if (attachment) {
+    const fd = new FormData();
+    fd.append("cv", attachment.file);
+    fd.append("id", attachment.id);
+    await fetch("/api/state/cv", { method: "PUT", body: fd }).then((r) => { if (!r.ok) throw new Error("Could not save the CV."); });
+  } else {
+    void fetch("/api/state/cv", { method: "DELETE" }).catch(() => {});
+  }
+  await storeLocal(userId, attachment);
+}
+
+async function storeLocal(userId: string, attachment: { id: string; file: File } | null) {
   const db = await idb();
   try {
     await new Promise<void>((resolve, reject) => {
@@ -214,13 +259,21 @@ export async function storeCv(userId: string, attachment: { id: string; file: Fi
 }
 
 export async function loadCv(userId: string, expectedId: string): Promise<File> {
+  const local = await loadLocal(userId, expectedId).catch(() => null);
+  if (local) return local;
+  const res = await fetch("/api/state/cv", { cache: "no-store" });
+  if (!res.ok || res.headers.get("X-Cv-Id") !== expectedId) throw new Error("This attachment is unavailable. Upload the PDF again or uncheck the attachment.");
+  const file = new File([await res.blob()], decodeURIComponent(res.headers.get("X-Cv-Name") ?? "cv.pdf"), { type: "application/pdf" });
+  await storeLocal(userId, { id: expectedId, file }).catch(() => {});
+  return file;
+}
+
+async function loadLocal(userId: string, expectedId: string): Promise<File | null> {
   const db = await idb();
   try {
-    return await new Promise<File>((resolve, reject) => {
+    return await new Promise<File | null>((resolve, reject) => {
       const r = db.transaction("files").objectStore("files").get(`cv:${userId}`);
-      r.onsuccess = () => r.result?.id === expectedId && r.result.file instanceof File
-        ? resolve(r.result.file)
-        : reject(new Error("This attachment is unavailable. Upload the PDF again or uncheck the attachment."));
+      r.onsuccess = () => resolve(r.result?.id === expectedId && r.result.file instanceof File ? r.result.file : null);
       r.onerror = () => reject(r.error);
     });
   } finally { db.close(); }

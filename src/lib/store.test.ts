@@ -3,7 +3,7 @@ import { SAMPLE_PROFILES } from "@/data/sample-profiles";
 import { recordDraft, type Draft, type KnockState } from "./store";
 
 const state: KnockState = {
-  profile: SAMPLE_PROFILES.riya, confirmed: true, profileRevision: "riya", profileSource: "sample",
+  profile: SAMPLE_PROFILES.riya, confirmed: true, profileRevision: "riya", profileSource: "manual",
   cvId: null, cvName: null, drafts: {}, pipeline: {}, dismissed: [],
 };
 const draft: Draft = {

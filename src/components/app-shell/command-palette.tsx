@@ -3,12 +3,11 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Command } from "cmdk";
-import { Database, FileText, KanbanSquare, ListChecks, Moon, PenLine, Search, UserRound, Users } from "lucide-react";
+import { Database, KanbanSquare, ListChecks, Moon, PenLine, Search, UserRound, Users } from "lucide-react";
 import { companies, contacts, facts, people } from "@/lib/data";
 import { rankFounders } from "@/lib/score";
 import { useStore } from "@/lib/store";
 import { useQueue } from "@/lib/queue";
-import { SAMPLE_PROFILES } from "@/data/sample-profiles";
 import { isDark, setTheme } from "./theme";
 
 const item =
@@ -19,7 +18,7 @@ const group = "px-1 py-1 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:
 export function CommandPalette() {
   const [open, setOpen] = useState(false);
   const router = useRouter();
-  const { state, loadSample } = useStore();
+  const { state } = useStore();
   const { start, queue } = useQueue();
 
   useEffect(() => {
@@ -91,21 +90,6 @@ export function CommandPalette() {
               <ListChecks size={14} className="text-faded" /> Draft the top {topTen.length} founders for review
             </Command.Item>
           )}
-          {(Object.keys(SAMPLE_PROFILES) as (keyof typeof SAMPLE_PROFILES)[]).map((k) => (
-            <Command.Item
-              key={k}
-              value={`load sample student ${SAMPLE_PROFILES[k].name}`}
-              onSelect={() =>
-                run(() => {
-                  loadSample(k);
-                  router.push("/app/background");
-                })
-              }
-              className={item}
-            >
-              <FileText size={14} className="text-faded" /> Use the sample student {SAMPLE_PROFILES[k].name}
-            </Command.Item>
-          ))}
           <Command.Item
             value="toggle dark theme"
             onSelect={() =>

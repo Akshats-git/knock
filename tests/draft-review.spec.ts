@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { startConfirmed } from "./helpers";
 
 test.use({ baseURL: process.env.KNOCK_TEST_URL || "http://localhost:3000" });
 
@@ -11,10 +12,7 @@ test("a rewrite preserves edits until accepted and restores the saved controls o
       factIds: selected, claims: [], source: "template",
     } });
   });
-  await page.request.post("/api/auth/demo");
-  await page.goto("/app/background?sample=riya");
-  await page.getByRole("button", { name: "Confirm and rank founders" }).click();
-  await page.waitForURL("**/app/founders");
+  await startConfirmed(page);
   await page.goto("/app/draft/pranay-prateek");
   const button = (name: string) => page.getByRole("button", { name, exact: true });
   await button("Edit").click();
@@ -43,10 +41,7 @@ test("opens a reminder in its follow-up tab and advances it after marking it sen
   await page.route("**/api/draft", route => route.fulfill({ json: {
     subject: "A follow-up", body: "Checking in.", factIds: [], claims: [], source: "template",
   } }));
-  await page.request.post("/api/auth/demo");
-  await page.goto("/app/background?sample=riya");
-  await page.getByRole("button", { name: "Confirm and rank founders" }).click();
-  await page.waitForURL("**/app/founders");
+  await startConfirmed(page);
   await page.goto("/app/draft/pranay-prateek");
   await page.getByRole("button", { name: "Mark as sent", exact: true }).click();
   await page.getByRole("link", { name: "Pipeline", exact: true }).click();
