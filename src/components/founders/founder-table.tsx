@@ -12,7 +12,7 @@ export function FitBar({ score }: { score: number }) {
   return (
     <span className="flex items-center gap-2">
       <span className="h-1 w-14 overflow-hidden rounded-full bg-rule-soft" aria-hidden>
-        <span className="block h-full rounded-full bg-ink" style={{ width: `${score}%` }} />
+        <span className="block h-full rounded-full bg-cobalt" style={{ width: `${score}%` }} />
       </span>
       <span className="tabular w-6 text-right text-[12.5px] text-faded">{score}</span>
     </span>

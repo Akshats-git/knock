@@ -53,7 +53,7 @@ export function CommandPalette() {
       open={open}
       onOpenChange={setOpen}
       label="Command menu"
-      overlayClassName="fixed inset-0 z-50 bg-night/40 backdrop-blur-[2px]"
+      overlayClassName="fixed inset-0 z-50 bg-ink/30 backdrop-blur-[2px]"
       contentClassName="fixed top-[12vh] left-1/2 z-50 w-[min(560px,calc(100vw-2rem))] -translate-x-1/2 overflow-hidden rounded-2xl bg-sheet shadow-lift"
     >
       <div className="flex items-center gap-2 border-b border-rule px-3">

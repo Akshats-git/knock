@@ -145,7 +145,7 @@ function PreviewDialog({ subject, body, onClose }: { subject: string; body: stri
     return () => window.removeEventListener("keydown", k);
   }, [onClose]);
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-night/40 p-4 backdrop-blur-[2px] sm:items-center" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/30 p-4 backdrop-blur-[2px] sm:items-center" onClick={onClose}>
       <div role="dialog" aria-label="Test send preview" className="w-full max-w-lg rounded-2xl bg-sheet p-6 shadow-lift" onClick={(e) => e.stopPropagation()}>
         <p className="display text-[24px]">Preview of the test email</p>
         <p className="mt-1 text-[13px] text-faded">This deployment has no mail server configured, so nothing was sent. With SMTP set, this exact email goes to your confirmed address only.</p>

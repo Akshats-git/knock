@@ -29,8 +29,8 @@ async function SignedIn({ children }: { children: React.ReactNode }) {
 function ShellFallback() {
   return (
     <div className="min-h-dvh bg-paper md:grid md:grid-cols-[236px_minmax(0,1fr)]" aria-busy="true">
-      <div className="hidden h-dvh bg-night md:block" />
-      <div className="h-14 bg-night md:hidden" />
+      <div className="hidden h-dvh border-r border-rule bg-sheet md:block" />
+      <div className="h-14 border-b border-rule bg-sheet md:hidden" />
     </div>
   );
 }

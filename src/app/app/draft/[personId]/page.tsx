@@ -212,7 +212,7 @@ function DraftPage() {
                     setKind(k);
                     setEditing(false);
                   }}
-                  className={clsx("rounded-full px-3.5 py-1.5 text-[13px] transition-colors duration-150 disabled:opacity-40", kind === k ? "bg-ink font-medium text-sheet" : "text-faded hover:text-ink")}
+                  className={clsx("rounded-full px-3.5 py-1.5 text-[13px] transition-colors duration-150 disabled:opacity-40", kind === k ? "bg-cobalt font-medium text-white" : "text-faded hover:text-ink")}
                 >
                   {KIND_LABEL[k]}
                   {due && <span className="ml-1.5 text-[11.5px] opacity-70">due {new Date(due).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</span>}

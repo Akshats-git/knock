@@ -42,7 +42,7 @@ export function QueuePanel() {
             </button>
           </div>
           <div className="mt-2 h-1 overflow-hidden rounded-full bg-rule-soft" aria-hidden>
-            <div className="h-full origin-left rounded-full bg-ink transition-transform duration-300" style={{ transform: `scaleX(${total ? finished / total : 0})` }} />
+            <div className="h-full origin-left rounded-full bg-cobalt transition-transform duration-300" style={{ transform: `scaleX(${total ? finished / total : 0})` }} />
           </div>
           <div className="mt-2.5 flex items-center gap-2">
             {first && (

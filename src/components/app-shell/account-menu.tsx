@@ -50,13 +50,13 @@ export function AccountMenu({ account, placement = "up", compact }: { account: A
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-haspopup="menu"
-        className={clsx("flex w-full items-center gap-2.5 rounded-lg text-left transition-colors duration-150 hover:bg-night-2", compact ? "p-1" : "px-2 py-2")}
+        className={clsx("flex w-full items-center gap-2.5 rounded-lg text-left transition-colors duration-150 hover:bg-rule-soft", compact ? "p-1" : "px-2 py-2")}
       >
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-night-text text-[12px] font-semibold text-night">{initials(account.name)}</span>
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-cobalt to-[#7aa2ff] text-[12px] font-semibold text-white">{initials(account.name)}</span>
         {!compact && (
           <span className="min-w-0">
-            <span className="block truncate text-[13px] font-medium text-night-text">{account.name}</span>
-            <span className="block truncate text-[11.5px] text-night-faded">{account.email}</span>
+            <span className="block truncate text-[13px] font-medium">{account.name}</span>
+            <span className="block truncate text-[11.5px] text-faded">{account.email}</span>
           </span>
         )}
       </button>
