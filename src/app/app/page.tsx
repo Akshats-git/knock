@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-/** /app lands on Founders; that page sends you to Background if you have not confirmed one yet. */
+/** /app lands on Background, the first step after signing in. */
 export default function AppHome() {
-  redirect("/app/founders");
+  redirect("/app/background");
 }

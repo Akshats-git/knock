@@ -17,7 +17,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
   const [error, setError] = useState<{ msg: string; field?: string } | null>(null);
   const isUp = mode === "sign-up";
   const nextParam = params.get("next");
-  const next = nextParam && /^\/app(?:[/?#]|$)/.test(nextParam) ? nextParam : isUp ? "/app/background" : "/app";
+  const next = nextParam && /^\/app(?:[/?#]|$)/.test(nextParam) ? nextParam : "/app/background";
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
