@@ -5,10 +5,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/app-shell/page-header";
 import { ConfirmBar } from "@/components/background/confirm-bar";
-import { CvStart } from "@/components/background/cv-drop";
-import { FromCv } from "@/components/background/from-cv";
-import { ProfileCard } from "@/components/background/profile-card";
-import { Questions } from "@/components/background/questions";
+import { CvUpload } from "@/components/background/cv-drop";
+import { Details } from "@/components/background/details";
 import { companies, contacts, facts, people } from "@/lib/data";
 import { rankFounders } from "@/lib/score";
 import { storeCv, useStore, type KnockState } from "@/lib/store";
@@ -21,7 +19,6 @@ export default function BackgroundPage() {
   const { userId, state, update, ready } = useStore();
   const router = useRouter();
   const [parsingRevision, setParsingRevision] = useState<string | null>(null);
-  const [manual, setManual] = useState(false);
   const parsing = parsingRevision === state.profileRevision;
   const p = state.profile;
 
@@ -92,24 +89,18 @@ export default function BackgroundPage() {
   const shared = useMemo(() => (canConfirm ? rankFounders(p, people, companies, facts, contacts).filter((r) => r.common.signals.length > 0).length : 0), [p, canConfirm]);
 
   if (!ready) return null;
-  const started = state.profileSource !== "none" || manual || p.colleges.length > 0 || p.pastCompanies.length > 0;
-
-  if (!started) {
-    return (
-      <div className="mx-auto max-w-[1180px]">
-        <CvStart parsing={parsing} onFile={onFile} onManual={() => setManual(true)} />
-      </div>
-    );
-  }
-
   return (
-    <div className="mx-auto max-w-[1180px] px-4 pb-10 md:px-10">
-      <PageHeader title="Your background" className="" />
-      <ProfileCard p={p} set={set} cvName={state.cvName} parsing={parsing} onFile={onFile} />
-      <div className="mt-5 grid gap-5 lg:grid-cols-2">
-        <FromCv p={p} set={set} />
-        <Questions p={p} set={set} />
+    <div className="mx-auto max-w-[1080px] px-4 pb-10 md:px-10">
+      <PageHeader title="Your background" sub="What Knock uses to rank founders and write your emails. Nothing is used until you confirm it." className="" />
+      <CvUpload parsing={parsing} cvName={state.cvName} onFile={onFile} />
+      <div aria-hidden className="mt-10 mb-6 flex items-end justify-center gap-2 text-ink">
+        <span className="hand -rotate-3 text-[26px] leading-none">{state.cvName ? "check what we read" : "or fill it in yourself"}</span>
+        <svg width="28" height="36" viewBox="0 0 28 36" fill="none" className="-mb-2">
+          <path d="M6 2c10 8 14 18 8 30" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M8 26l6 6 6-7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
       </div>
+      <Details p={p} set={set} />
       <ConfirmBar
         shared={shared}
         confirmed={state.confirmed}
