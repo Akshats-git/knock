@@ -31,6 +31,7 @@ export async function requestDraft(opts: {
     replaced: j.replaced,
     kind: opts.kind,
     generatedBody: j.body,
+    generatedSubject: j.subject,
     updatedAt: new Date().toISOString(),
   };
 }

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Check, Loader2, X } from "lucide-react";
-import { Button } from "@/components/ui";
+import { Button, buttonCls } from "@/components/ui";
 import { personById } from "@/lib/data";
 import { useQueue } from "@/lib/queue";
 
@@ -46,10 +46,8 @@ export function QueuePanel() {
           </div>
           <div className="mt-2.5 flex items-center gap-2">
             {first && (
-              <Link href={`/app/draft/${first}?review=1`}>
-                <Button size="sm" variant="primary">
+              <Link href={`/app/draft/${first}?review=1`} className={buttonCls("primary", "sm")}>
                   {queue.running ? <Loader2 size={13} className="animate-spin motion-reduce:animate-none" /> : <Check size={13} />} Review drafts
-                </Button>
               </Link>
             )}
             {queue.running && (

@@ -1,0 +1,39 @@
+import { expect, test } from "@playwright/test";
+
+test.use({ baseURL: process.env.KNOCK_TEST_URL || "http://localhost:3000" });
+
+test("a rewrite preserves edits until accepted and restores the saved controls on each tab", async ({ page }) => {
+  let sequence = 0;
+  await page.route("**/api/draft", async route => {
+    const { kind, selected } = route.request().postDataJSON();
+    await route.fulfill({ json: {
+      subject: "Original subject", body: `Generated ${kind} draft ${++sequence}.`,
+      factIds: selected, claims: [], source: "template",
+    } });
+  });
+  await page.request.post("/api/auth/demo");
+  await page.goto("/app/background?sample=riya");
+  await page.getByRole("button", { name: "Confirm and rank founders" }).click();
+  await page.waitForURL("**/app/founders");
+  await page.goto("/app/draft/pranay-prateek");
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  await button("Edit").click();
+  const body = page.getByRole("textbox", { name: "Email body" });
+  await body.fill("A line I wrote by hand.");
+  await button("Done editing").click();
+  await expect(body).toHaveCount(0);
+  await button("What I built").click();
+  await button("Rewrite draft").click();
+  const candidate = page.getByRole("region", { name: "Review rewrite" });
+  await expect(candidate).toBeVisible();
+  await button("Keep my edits").click();
+  await expect(page.getByText("A line I wrote by hand.", { exact: true })).toBeVisible();
+  await button("Rewrite draft").click();
+  await button("Use rewrite").click();
+  await expect(candidate).toHaveCount(0);
+  await page.getByRole("tab", { name: "Day 4 follow-up" }).click();
+  await button("Edit").waitFor();
+  await page.getByRole("tab", { name: "First email" }).click();
+  await expect(button("What I built")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("A line I wrote by hand.", { exact: true })).toHaveCount(0);
+});

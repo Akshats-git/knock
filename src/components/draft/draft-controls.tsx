@@ -40,7 +40,7 @@ export function DraftControls({ signals, hook, setHook, ask, setAsk, busy, canWr
         {busy ? <Loader2 size={15} className="animate-spin motion-reduce:animate-none" /> : <RefreshCw size={15} />}
         {hasDraft ? "Rewrite draft" : "Write draft"}
       </Button>
-      {edited && <p className="mt-2 text-[12px] text-faded">Your edits are kept as constraints when you rewrite.</p>}
+      {edited && <p className="mt-2 text-[12px] text-faded">You can review a rewrite before replacing your edits.</p>}
     </section>
   );
 }

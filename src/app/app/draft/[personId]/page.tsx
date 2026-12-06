@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ChevronLeft, ChevronRight, PenLine } from "lucide-react";
 import { clsx } from "clsx";
@@ -18,6 +18,7 @@ import { Monogram } from "@/components/founders/monogram";
 import { EMAIL_BADGE, companies, companyById, contacts, facts, people, personById } from "@/lib/data";
 import { commonGround, rankFounders } from "@/lib/score";
 import { requestDraft } from "@/lib/drafting";
+import { useQueue } from "@/lib/queue";
 import { buildPack, checkBody, coach } from "@/lib/draft";
 import { recordDraft, useStore, type AskMode, type Draft } from "@/lib/store";
 
@@ -35,16 +36,22 @@ export default function DraftPageRoute() {
 function DraftForProfile() {
   const { state } = useStore();
   const { personId } = useParams<{ personId: string }>();
-  return <DraftPage key={`${personId}:${state.profileRevision}`} />;
+  return <DraftSequence key={`${personId}:${state.profileRevision}`} />;
 }
 
-function DraftPage() {
+function DraftSequence() {
+  const [kind, setKind] = useState<Kind>("first");
+  return <DraftPage key={kind} kind={kind} setKind={setKind} />;
+}
+
+function DraftPage({ kind, setKind }: { kind: Kind; setKind: (k: Kind) => void }) {
   const { personId } = useParams<{ personId: string }>();
   const { state, update, setStage, ready } = useStore();
   const router = useRouter();
   const person = personById.get(personId);
   const company = person && companyById.get(person.companyId);
-  const [kind, setKind] = useState<Kind>("first");
+  const { queue } = useQueue();
+  const batchReview = useSearchParams().get("review") === "1" && queue.ids.includes(personId);
   const key = kind === "first" ? personId : `${personId}:${kind}`;
   const saved = state.drafts[key];
   const draft = saved?.profileRevision === state.profileRevision ? saved : undefined;
@@ -60,6 +67,10 @@ function DraftPage() {
   const [ask, setAsk] = useState<AskMode>("internship");
   const [selected, setSelected] = useState<Set<string> | null>(null);
   const [busy, setBusy] = useState(false);
+  const request = useRef<AbortController | null>(null);
+  useEffect(() => () => request.current?.abort(), []);
+  const [rewrite, setRewrite] = useState<Draft | null>(null);
+  const queued = kind === "first" && !saved && queue.running && queue.ids.includes(personId) && !queue.failed.includes(personId);
   const [failed, setFailed] = useState<string | null>(null); // key whose last automatic draft failed; no auto-retry
   const [editing, setEditing] = useState(false);
   const [hover, setHover] = useState<string[]>([]);
@@ -74,15 +85,19 @@ function DraftPage() {
     if (!ready || initialised.current || !person) return;
     initialised.current = true;
      
-    setHook(first?.hook ?? signals[0]?.label ?? null);
-    setAsk(first?.askMode ?? "internship");
-    setSelected(new Set(first?.factIds ?? pack.map((p) => p.id)));
+    const defaults = draft ?? first;
+    setHook(defaults ? defaults.hook : signals[0]?.label ?? null);
+    setAsk(defaults?.askMode ?? "internship");
+    setSelected(new Set(defaults?.factIds ?? pack.map((p) => p.id)));
      
-  }, [ready, person, first, signals, pack]);
+  }, [ready, person, draft, first, signals, pack]);
 
   const generate = useCallback(
     async (opts?: { keepEdits?: boolean }) => {
-      if (!person) return;
+      if (!person || request.current && !request.current.signal.aborted) return;
+      const controller = new AbortController();
+      request.current = controller;
+      setEditing(false);
       setBusy(true);
       try {
         const edited = draft && draft.body !== draft.generatedBody ? draft.body : undefined;
@@ -95,25 +110,36 @@ function DraftPage() {
           selected: selected ? [...selected] : undefined,
           edits: opts?.keepEdits ? edited : undefined,
           firstEmail: kind !== "first" ? first?.body : undefined,
+          signal: controller.signal,
         });
+        if (controller.signal.aborted) return;
         // A follow-up replies in the first email's thread, so it carries that email's subject, whoever wrote it.
         if (kind !== "first" && first?.subject) d.subject = `Re: ${first.subject.replace(/^Re:\s*/i, "")}`;
-        update((s) => recordDraft(s, personId, key, d, state.profileRevision));
+        d.generatedSubject = d.subject;
+        if (opts?.keepEdits && draft && (edited !== undefined || draft.subject !== draft.generatedSubject)) {
+          setRewrite(d);
+        } else {
+          update((s) => s.drafts[key] === saved ? recordDraft(s, personId, key, d, state.profileRevision) : s);
+        }
         setFailed(null);
       } catch (e) {
+        if (controller.signal.aborted) return;
         setFailed(key);
         toast.error((e as Error).message || "Could not write a draft. Try again.");
       } finally {
-        setBusy(false);
+        if (request.current === controller) {
+          request.current = null;
+          setBusy(false);
+        }
       }
     },
-    [person, draft, state.profile, state.profileRevision, personId, hook, ask, kind, selected, first, update, key],
+    [person, draft, saved, state.profile, state.profileRevision, personId, hook, ask, kind, selected, first, update, key],
   );
 
   // First visit: write the first draft automatically.
   useEffect(() => {
-    if (ready && initialised.current && selected && !saved && !busy && failed !== key && state.confirmed && (kind === "first" || first)) generate();
-  }, [ready, selected, saved, busy, failed, key, generate, state.confirmed, kind, first]);
+    if (ready && initialised.current && selected && !saved && !busy && !queued && failed !== key && state.confirmed && (kind === "first" || first)) generate();
+  }, [ready, selected, saved, busy, queued, failed, key, generate, state.confirmed, kind, first]);
 
   const setBody = (patch: Partial<Draft>) => update((s) => ({ ...s, drafts: { ...s.drafts, [key]: { ...s.drafts[key], ...patch, updatedAt: new Date().toISOString() } } }));
 
@@ -135,18 +161,21 @@ function DraftPage() {
 
   // Review list: every founder with a first draft, in the user's rank order. J/K move through it.
   const reviewIds = useMemo(
-    () => (state.confirmed ? rankFounders(state.profile, people, companies, facts, contacts, new Set(state.dismissed)).map((r) => r.person.id).filter((id) => state.drafts[id]) : []),
-    [state.confirmed, state.profile, state.dismissed, state.drafts],
+    () => batchReview ? queue.done : (state.confirmed ? rankFounders(state.profile, people, companies, facts, contacts, new Set(state.dismissed)).map((r) => r.person.id).filter((id) => state.drafts[id]?.profileRevision === state.profileRevision) : []),
+    [batchReview, queue.done, state.confirmed, state.profile, state.dismissed, state.drafts, state.profileRevision],
   );
   const at = reviewIds.indexOf(personId);
   const prevId = at > 0 ? reviewIds[at - 1] : null;
   const nextId = at >= 0 && at < reviewIds.length - 1 ? reviewIds[at + 1] : null;
+  const prevHref = prevId && `/app/draft/${prevId}${batchReview ? "?review=1" : ""}`;
+  const nextHref = nextId && `/app/draft/${nextId}${batchReview ? "?review=1" : ""}`;
 
   // Keyboard: E to edit, Escape to stop editing, J/K next/previous draft, S to send a test.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
-      if (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable) {
+      if (e.defaultPrevented || e.repeat || document.querySelector('[role="dialog"], dialog[open]')) return;
+      if (t.matches("input, textarea, select") || t.isContentEditable) {
         if (e.key === "Escape") setEditing(false);
         return;
       }
@@ -154,8 +183,8 @@ function DraftPage() {
       if (e.key === "e" && draft) {
         e.preventDefault();
         setEditing(true);
-      } else if (e.key === "j" && nextId) router.push(`/app/draft/${nextId}`);
-      else if (e.key === "k" && prevId) router.push(`/app/draft/${prevId}`);
+      } else if (e.key === "j" && nextHref) router.push(nextHref);
+      else if (e.key === "k" && prevHref) router.push(prevHref);
       else if (e.key === "s" && draft && !busy) {
         e.preventDefault();
         window.dispatchEvent(new Event("knock:send-test"));
@@ -163,7 +192,7 @@ function DraftPage() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [draft, nextId, prevId, router, busy]);
+  }, [draft, nextHref, prevHref, router, busy]);
 
   if (!ready) return null;
   if (!person || !company) return <Notice text="That founder is not in the list." href="/app/founders" cta="Back to founders" />;
@@ -181,13 +210,13 @@ function DraftPage() {
         </Link>
         {at >= 0 && reviewIds.length > 1 && (
           <span className="ml-auto flex shrink-0 items-center gap-1 text-[12.5px] text-faded">
-            <Link href={prevId ? `/app/draft/${prevId}` : "#"} aria-disabled={!prevId} aria-label="Previous draft" className={clsx("rounded-full p-1.5 hover:bg-rule-soft hover:text-ink", !prevId && "pointer-events-none opacity-40")}>
+            {prevHref && <Link href={prevHref} aria-label="Previous draft" className="rounded-full p-1.5 hover:bg-rule-soft hover:text-ink">
               <ChevronLeft size={15} />
-            </Link>
+            </Link>}
             <span className="tabular">Draft {at + 1} of {reviewIds.length}</span>
-            <Link href={nextId ? `/app/draft/${nextId}` : "#"} aria-disabled={!nextId} aria-label="Next draft" className={clsx("rounded-full p-1.5 hover:bg-rule-soft hover:text-ink", !nextId && "pointer-events-none opacity-40")}>
+            {nextHref && <Link href={nextHref} aria-label="Next draft" className="rounded-full p-1.5 hover:bg-rule-soft hover:text-ink">
               <ChevronRight size={15} />
-            </Link>
+            </Link>}
           </span>
         )}
       </div>
@@ -239,7 +268,7 @@ function DraftPage() {
                   id="subject"
                   value={draft?.subject ?? ""}
                   onChange={(e) => setBody({ subject: e.target.value })}
-                  disabled={!draft}
+                  disabled={!draft || busy}
                   className="min-w-0 flex-1 rounded-md bg-transparent py-0.5 font-medium outline-none focus:bg-sheet/60"
                 />
               </div>
@@ -262,7 +291,6 @@ function DraftPage() {
                   autoFocus
                   value={draft.body}
                   onChange={(e) => setBody({ body: e.target.value })}
-                  onBlur={() => setEditing(false)}
                   aria-label="Email body"
                   className="ruled block min-h-[380px] w-full resize-none bg-transparent font-serif text-letter outline-none"
                   style={{ height: `${Math.max(380, draft.body.split("\n").length * 29 + draft.body.length / 2)}px` }}
@@ -285,7 +313,21 @@ function DraftPage() {
             )}
           </div>
 
-          {draft && (
+          {rewrite && (
+            <section aria-label="Review rewrite" className="mt-4 rounded-xl bg-sheet p-5 shadow-panel">
+              <h2 className="font-semibold">Review the rewrite</h2>
+              <p className="my-2 font-medium">{rewrite.subject}</p>
+              <p className="whitespace-pre-wrap break-words font-serif">{rewrite.body}</p>
+              <div className="mt-4 flex gap-2">
+                <Button variant="primary" onClick={() => {
+                  update(s => recordDraft(s, personId, key, rewrite, state.profileRevision));
+                  setRewrite(null);
+                }}>Use rewrite</Button>
+                <Button onClick={() => setRewrite(null)}>Keep my edits</Button>
+              </div>
+            </section>
+          )}
+          {draft && !busy && (
             <div className="mt-5 flex flex-wrap items-center gap-2">
               <SendTest personId={personId} subject={draft.subject} body={draft.body} kind={kind} disabled={busy} />
               <Button onClick={() => setEditing((v) => !v)}>
@@ -309,8 +351,8 @@ function DraftPage() {
             setHook={setHook}
             ask={ask}
             setAsk={setAsk}
-            busy={busy}
-            canWrite={kind === "first" || Boolean(first)}
+            busy={busy || queued}
+            canWrite={!rewrite && (kind === "first" || Boolean(first))}
             hasDraft={Boolean(draft)}
             edited={Boolean(draft && draft.body !== draft.generatedBody)}
             onGenerate={() => generate({ keepEdits: true })}

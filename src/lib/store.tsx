@@ -29,6 +29,7 @@ export interface Draft {
   model?: string;
   kind: "first" | "followup1" | "followup2";
   generatedBody: string; // last body the writer produced, to detect user edits
+  generatedSubject?: string;
   testSentAt?: string;
   testSentLabel?: string;
   replaced?: { slot: string; reason: string }[]; // model sentences swapped for template ones

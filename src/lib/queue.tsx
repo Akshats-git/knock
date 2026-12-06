@@ -7,6 +7,7 @@ import { commonGround } from "./score";
 import { recordDraft, useStore } from "./store";
 
 interface QueueState {
+  profileRevision?: string;
   ids: string[]; // founders in this batch, in rank order
   done: string[];
   failed: string[];
@@ -29,12 +30,14 @@ const Ctx = createContext<QueueCtx | null>(null);
  */
 export function QueueProvider({ children }: { children: React.ReactNode }) {
   const { state, update } = useStore();
-  const [queue, setQueue] = useState<QueueState>(EMPTY);
+  const [batch, setQueue] = useState<QueueState>(EMPTY);
+  const queue = batch.profileRevision === state.profileRevision ? batch : EMPTY;
   const abort = useRef<AbortController | null>(null);
   const live = useRef(state);
   useEffect(() => {
     live.current = state;
   }, [state]);
+  useEffect(() => () => abort.current?.abort(), [state.profileRevision]);
 
   const start = useCallback(
     async (ids: string[]) => {
@@ -42,10 +45,14 @@ export function QueueProvider({ children }: { children: React.ReactNode }) {
       abort.current?.abort();
       const ctrl = new AbortController();
       abort.current = ctrl;
-      setQueue({ ids, done: [], failed: [], current: null, running: true });
       const { profile, profileRevision } = live.current;
+      setQueue({ ids, done: [], failed: [], current: null, running: true, profileRevision });
       for (const id of ids) {
         if (ctrl.signal.aborted || live.current.profileRevision !== profileRevision || !live.current.confirmed) break;
+        if (live.current.drafts[id]) {
+          setQueue((q) => ({ ...q, done: [...q.done, id] }));
+          continue;
+        }
         const person = personById.get(id);
         const company = person && companyById.get(person.companyId);
         if (!person || !company) continue;
@@ -54,7 +61,7 @@ export function QueueProvider({ children }: { children: React.ReactNode }) {
         try {
           const d = await requestDraft({ profile, personId: id, hook, ask: "internship", kind: "first", signal: ctrl.signal });
           if (ctrl.signal.aborted || live.current.profileRevision !== profileRevision) break;
-          update((s) => recordDraft(s, id, id, d, profileRevision));
+          update((s) => s.drafts[id] ? s : recordDraft(s, id, id, d, profileRevision));
           setQueue((q) => ({ ...q, done: [...q.done, id] }));
         } catch {
           if (ctrl.signal.aborted || live.current.profileRevision !== profileRevision || !live.current.confirmed) break;
