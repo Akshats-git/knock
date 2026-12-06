@@ -7,15 +7,15 @@ import { cookies } from "next/headers";
 const COOKIE = "knock_session";
 
 /** The verified address of the person using this browser, or null. */
-export async function sessionEmail(): Promise<string | null> {
+export async function sessionEmail(accountId?: string): Promise<string | null> {
   const c = (await cookies()).get(COOKIE)?.value;
   if (!c) return null;
-  const p = await readToken<{ email: string; purpose: string }>(c);
-  return p?.purpose === "session" ? p.email : null;
+  const p = await readToken<{ email: string; purpose: string; uid?: string }>(c);
+  return accountId && p?.purpose === "session" && p.uid === accountId ? p.email : null;
 }
 
-export async function setSession(email: string) {
-  const token = await signToken({ email, purpose: "session" }, "30d");
+export async function setSession(email: string, uid: string) {
+  const token = await signToken({ email, uid, purpose: "session" }, "30d");
   (await cookies()).set(COOKIE, token, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 30 });
 }
 

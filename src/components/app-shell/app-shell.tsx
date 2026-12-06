@@ -1,5 +1,8 @@
 "use client";
 
+import { useEffect } from "react";
+import { useSearchParams } from "next/navigation";
+import { toast } from "sonner";
 import { Sparks } from "@/components/brand/sparks";
 import { useStore } from "@/lib/store";
 import type { Account } from "./account-menu";
@@ -10,6 +13,18 @@ import { Sidebar } from "./sidebar";
 
 export function AppShell({ account, children }: { account: Account; children: React.ReactNode }) {
   const { state } = useStore();
+  const params = useSearchParams();
+  useEffect(() => {
+    const status = params.get("verify");
+    if (!status && !params.has("verified")) return;
+    if (status === "expired") toast.error("This verification link has expired. Open a draft and request a new link.");
+    else if (status === "account") toast.error("Open the verification link while signed in to the account that requested it.");
+    else if (params.has("verified")) toast.success("Test address confirmed. You can now send a test email.");
+    const url = new URL(location.href);
+    url.searchParams.delete("verify");
+    url.searchParams.delete("verified");
+    window.history.replaceState(null, "", url);
+  }, [params]);
   const inPipeline = Object.keys(state.pipeline).length;
 
   return (

@@ -20,12 +20,16 @@ export async function sendMail(opts: { to: string; subject: string; text: string
 }
 
 /** Best-effort per-address cap. Resets when the function instance recycles; fine for a demo. */
-const sent = new Map<string, { day: string; n: number }>();
-export function underDailyCap(email: string, cap = 20) {
+const sent = new Map<string, number>();
+let countedDay = "";
+export function reserveDailySend(email: string, cap = 20): (() => void) | null {
   const day = new Date().toISOString().slice(0, 10);
-  const cur = sent.get(email);
-  const n = cur?.day === day ? cur.n : 0;
-  if (n >= cap) return false;
-  sent.set(email, { day, n: n + 1 });
-  return true;
+  if (countedDay !== day) {
+    sent.clear();
+    countedDay = day;
+  }
+  const n = sent.get(email) ?? 0;
+  if (n >= cap) return null;
+  sent.set(email, n + 1);
+  return () => { if (countedDay === day) sent.set(email, (sent.get(email) ?? 1) - 1); };
 }

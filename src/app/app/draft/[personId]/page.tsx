@@ -9,11 +9,12 @@ import { toast } from "sonner";
 import { Button, Chip } from "@/components/ui";
 import { Postmark } from "@/components/brand/postmark";
 import { CoachCard } from "@/components/draft/coach-card";
-import { DraftControls, type WriterStatus } from "@/components/draft/draft-controls";
+import { DraftControls } from "@/components/draft/draft-controls";
 import { FactsColumn } from "@/components/draft/facts-column";
 import { AnnotatedBody, LetterSkeleton } from "@/components/draft/letter-body";
 import { OpenInGmail } from "@/components/draft/open-in-gmail";
 import { SendTest } from "@/components/draft/send-test";
+import { useDraftSession } from "@/components/draft/use-draft-session";
 import { Monogram } from "@/components/founders/monogram";
 import { EMAIL_BADGE, companies, companyById, contacts, facts, people, personById } from "@/lib/data";
 import { commonGround, rankFounders } from "@/lib/score";
@@ -40,11 +41,21 @@ function DraftForProfile() {
 }
 
 function DraftSequence() {
-  const [kind, setKind] = useState<Kind>("first");
-  return <DraftPage key={kind} kind={kind} setKind={setKind} />;
+  const { userId, state } = useStore();
+  const { personId } = useParams<{ personId: string }>();
+  const mail = useDraftSession(userId);
+  const requested = useSearchParams().get("kind");
+  const kind = (requested === "followup1" || requested === "followup2") && state.drafts[personId]?.profileRevision === state.profileRevision ? requested : "first";
+  function setKind(next: Kind) {
+    const url = new URL(window.location.href);
+    if (next === "first") url.searchParams.delete("kind");
+    else url.searchParams.set("kind", next);
+    window.history.replaceState(null, "", url);
+  }
+  return <DraftPage key={kind} kind={kind} setKind={setKind} mail={mail} />;
 }
 
-function DraftPage({ kind, setKind }: { kind: Kind; setKind: (k: Kind) => void }) {
+function DraftPage({ kind, setKind, mail }: { kind: Kind; setKind: (k: Kind) => void; mail: ReturnType<typeof useDraftSession> }) {
   const { personId } = useParams<{ personId: string }>();
   const { state, update, setStage, ready } = useStore();
   const router = useRouter();
@@ -75,10 +86,7 @@ function DraftPage({ kind, setKind }: { kind: Kind; setKind: (k: Kind) => void }
   const [editing, setEditing] = useState(false);
   const [hover, setHover] = useState<string[]>([]);
   const initialised = useRef(false);
-  const [llm, setLlm] = useState<WriterStatus | null>(null);
-  useEffect(() => {
-    fetch("/api/session").then((r) => r.json()).then((j) => setLlm(j.llm)).catch(() => {});
-  }, []);
+  const llm = mail.session?.llm;
 
   // Defaults: lead with the strongest shared ground, every fact ticked.
   useEffect(() => {
@@ -141,7 +149,7 @@ function DraftPage({ kind, setKind }: { kind: Kind; setKind: (k: Kind) => void }
     if (ready && initialised.current && selected && !saved && !busy && !queued && failed !== key && state.confirmed && (kind === "first" || first)) generate();
   }, [ready, selected, saved, busy, queued, failed, key, generate, state.confirmed, kind, first]);
 
-  const setBody = (patch: Partial<Draft>) => update((s) => ({ ...s, drafts: { ...s.drafts, [key]: { ...s.drafts[key], ...patch, updatedAt: new Date().toISOString() } } }));
+  const setBody = (patch: Partial<Draft>) => update((s) => ({ ...s, drafts: { ...s.drafts, [key]: { ...s.drafts[key], ...patch, testSentAt: undefined, testSentLabel: undefined, updatedAt: new Date().toISOString() } } }));
 
   const profileName = state.profile.name;
   const checked = useMemo(() => {
@@ -329,11 +337,11 @@ function DraftPage({ kind, setKind }: { kind: Kind; setKind: (k: Kind) => void }
           )}
           {draft && !busy && (
             <div className="mt-5 flex flex-wrap items-center gap-2">
-              <SendTest personId={personId} subject={draft.subject} body={draft.body} kind={kind} disabled={busy} />
+              <SendTest personId={personId} subject={draft.subject} body={draft.body} kind={kind} disabled={busy} {...mail} />
               <Button onClick={() => setEditing((v) => !v)}>
                 <PenLine size={15} /> {editing ? "Done editing" : "Edit"}
               </Button>
-              <OpenInGmail subject={draft.subject} body={draft.body} />
+              <OpenInGmail subject={draft.subject} body={draft.body} email={mail.session?.email ?? null} />
               {kind === "first" && !["sent", "replied", "call", "closed"].includes(state.pipeline[personId]?.stage ?? "") && (
                 <Button variant="ghost" className="ml-auto" onClick={() => { setStage(personId, "sent", "Marked as sent"); toast.success("Marked as sent. Follow-ups are due on day 4 and day 9."); }}>
                   Mark as sent
