@@ -1,0 +1,25 @@
+{
+  "founders": 60,
+  "domains": 31,
+  "smtpChecks": false,
+  "verifier": "hunter",
+  "freeCreditsUsed": {
+    "searches": 0,
+    "verifications": 49
+  },
+  "verifierNote": null,
+  "byStatus": {
+    "source-confirmed": 2,
+    "catch-all": 28,
+    "smtp-verified": 29,
+    "not-found": 1
+  },
+  "providers": {
+    "google-workspace": 29,
+    "microsoft-365": 2
+  },
+  "domainsWithPublishedAddress": 23,
+  "domainsWithLearnedPattern": 1,
+  "avgSecondsPerDomain": 10.5,
+  "runDate": "2026-12-07"
+}

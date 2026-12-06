@@ -5,7 +5,7 @@
     "method": "published on https://signoz.io/about-us",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-05"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "ankit-nayan",
@@ -13,454 +13,470 @@
     "method": "published on https://signoz.io/privacy",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-05"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "vamsi-kurama",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "catch-all",
+    "method": "Hunter verifier: domain accepts any address",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-05"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "vihar-kurama",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "catch-all",
+    "method": "domain accepts any address; SMTP cannot confirm",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-05"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "soham-ganatra",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "catch-all",
+    "method": "Hunter verifier: domain accepts any address",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-05"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "karan-vaidya",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "catch-all",
+    "method": "domain accepts any address; SMTP cannot confirm",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-05"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "abhishek-nayak",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "catch-all",
+    "method": "Hunter verifier: domain accepts any address",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-05"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "arpit-mohan",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "catch-all",
+    "method": "domain accepts any address; SMTP cannot confirm",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-05"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "nikhil-nandagopal",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "catch-all",
+    "method": "domain accepts any address; SMTP cannot confirm",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-05"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "liyas-thomas",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "catch-all",
+    "method": "Hunter verifier: domain accepts any address",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-05"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "maitreya-wagh",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "catch-all",
+    "method": "Hunter verifier: domain accepts any address",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-05"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "prateek-sachan",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "catch-all",
+    "method": "domain accepts any address; SMTP cannot confirm",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-05"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "pratyush-kumar",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-05"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "vivek-raghavan",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-05"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "sudarshan-kamath",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-05"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "akshat-mandloi",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-05"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "prukalpa-sankar",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "catch-all",
+    "method": "Hunter verifier: domain accepts any address",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-05"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "varun-banka",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "catch-all",
+    "method": "domain accepts any address; SMTP cannot confirm",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-05"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "akash-anand",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-05"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "neel-balar",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-05"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "prajwal-prakash",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-05"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "arko-c",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "catch-all",
+    "method": "Hunter verifier: domain accepts any address",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-05"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "enrique-ferrao",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "catch-all",
+    "method": "domain accepts any address; SMTP cannot confirm",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-05"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "rishabh-goel",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "catch-all",
+    "method": "Hunter verifier: domain accepts any address",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-05"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "ayush-agarwal",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "catch-all",
+    "method": "domain accepts any address; SMTP cannot confirm",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-05"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "soumyadeep-mukherjee",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-05"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "lalith-gudipati",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-05"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "arun-vinayak",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-05"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "sanjay-byalal",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "not-found",
+    "method": "Hunter verifier rejected the candidates tried",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-05"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "sharad-sanghi",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
-    "pattern": "first@",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
+    "pattern": "first.last@",
     "mxProvider": "microsoft-365",
-    "checkedAt": "2026-12-05"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "anindya-das",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
-    "pattern": "first@",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 92; nothing sent)",
+    "pattern": "first.last@",
     "mxProvider": "microsoft-365",
-    "checkedAt": "2026-12-05"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "ganesh-gopalan",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 92; nothing sent)",
     "pattern": "first@",
     "mxProvider": "microsoft-365",
-    "checkedAt": "2026-12-05"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "ananth-nagaraj",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
     "pattern": "first@",
     "mxProvider": "microsoft-365",
-    "checkedAt": "2026-12-05"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "ashutosh-singh",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "catch-all",
+    "method": "Hunter verifier: domain accepts any address",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-05"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "anuj-rathi",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "catch-all",
+    "method": "Hunter verifier: domain accepts any address",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-05"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "prashant-parashar",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "catch-all",
+    "method": "domain accepts any address; SMTP cannot confirm",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-05"
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "amit-rg",
+    "status": "catch-all",
+    "method": "Hunter verifier: domain accepts any address",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "srikrishnan-ganesan",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "nikunj-bajaj",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-06"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "abhishek-choudhary",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-06"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "anuraag-gutgutia",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-06"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "manish-jethani",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 90; nothing sent)",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-06"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "sourabh-agarwal",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 92; nothing sent)",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-06"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "amritanshu-jain",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "catch-all",
+    "method": "Hunter verifier: domain accepts any address",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-06"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "devansh-ghatak",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "catch-all",
+    "method": "domain accepts any address; SMTP cannot confirm",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-06"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "abhimanyu-saxena",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-06"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "anshuman-singh",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-06"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "girish-redekar",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "catch-all",
+    "method": "Hunter verifier: domain accepts any address",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-06"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "raghuveer-kancherla",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "catch-all",
+    "method": "domain accepts any address; SMTP cannot confirm",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-06"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "akash-sinha",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 89; nothing sent)",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-06"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "reeju-datta",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 91; nothing sent)",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-06"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "tanmai-gopal",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "catch-all",
+    "method": "Hunter verifier: domain accepts any address",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-06"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "rajoshi-ghosh",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "catch-all",
+    "method": "domain accepts any address; SMTP cannot confirm",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-06"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "sarthak-jain",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "catch-all",
+    "method": "Hunter verifier: domain accepts any address",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-06"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "prathamesh-juvatkar",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "catch-all",
+    "method": "domain accepts any address; SMTP cannot confirm",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-06"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "mukund-jha",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-06"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "madhav-jha",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-06"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "varun-sharma",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-06"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "arnav-sharma",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 91; nothing sent)",
     "pattern": "first@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-06"
+    "checkedAt": "2026-12-07"
   },
   {
     "personId": "rahul-sasi",
-    "status": "pattern-guess",
-    "method": "prior: founders at small startups often use first@; unverified, port 25 unavailable",
-    "pattern": "first@",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
+    "pattern": "first.last@",
     "mxProvider": "google-workspace",
-    "checkedAt": "2026-12-06"
+    "checkedAt": "2026-12-07"
   }
 ]

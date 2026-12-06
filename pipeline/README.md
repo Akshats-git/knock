@@ -44,3 +44,13 @@ guesses and keeps the original measurements intact. The follow-up used zero veri
 `out-2026-12-06/` holds the run for the 22 founders at 11 companies added on 6 December (no SMTP, no Hunter).
 All 22 came back as first-name guesses; eight of the 11 sites publish some address, but none named a founder.
 Their statuses were appended to `src/data/contacts.json`; the 5 December files in `out/` are unchanged.
+
+## Hunter run, 7 December
+
+`out-hunter/` holds the run on all 60 founders with `--hunter --no-domain-search` (49 verifications,
+24.5 free credits, no domain searches, nothing sent). Hunter accepted 29 mailboxes, 26 of them at `first@`
+and three at `first.last@`. Fifteen domains accept any address, which left 28 founders as catch-all. One
+founder's candidates were both rejected. The SigNoz pair stayed published. Rocketlane's published address
+also passed the check, which serves as a positive control. These files replaced `src/data/contacts.json`
+and `src/data/email-sample.json`. The app still shows a published source first, with the mailbox result
+added to the note.

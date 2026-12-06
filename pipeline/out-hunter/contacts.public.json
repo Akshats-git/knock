@@ -1,0 +1,482 @@
+[
+  {
+    "personId": "pranay-prateek",
+    "status": "source-confirmed",
+    "method": "published on https://signoz.io/about-us",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "ankit-nayan",
+    "status": "source-confirmed",
+    "method": "published on https://signoz.io/privacy",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "vamsi-kurama",
+    "status": "catch-all",
+    "method": "Hunter verifier: domain accepts any address",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "vihar-kurama",
+    "status": "catch-all",
+    "method": "domain accepts any address; SMTP cannot confirm",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "soham-ganatra",
+    "status": "catch-all",
+    "method": "Hunter verifier: domain accepts any address",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "karan-vaidya",
+    "status": "catch-all",
+    "method": "domain accepts any address; SMTP cannot confirm",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "abhishek-nayak",
+    "status": "catch-all",
+    "method": "Hunter verifier: domain accepts any address",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "arpit-mohan",
+    "status": "catch-all",
+    "method": "domain accepts any address; SMTP cannot confirm",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "nikhil-nandagopal",
+    "status": "catch-all",
+    "method": "domain accepts any address; SMTP cannot confirm",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "liyas-thomas",
+    "status": "catch-all",
+    "method": "Hunter verifier: domain accepts any address",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "maitreya-wagh",
+    "status": "catch-all",
+    "method": "Hunter verifier: domain accepts any address",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "prateek-sachan",
+    "status": "catch-all",
+    "method": "domain accepts any address; SMTP cannot confirm",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "pratyush-kumar",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "vivek-raghavan",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "sudarshan-kamath",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "akshat-mandloi",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "prukalpa-sankar",
+    "status": "catch-all",
+    "method": "Hunter verifier: domain accepts any address",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "varun-banka",
+    "status": "catch-all",
+    "method": "domain accepts any address; SMTP cannot confirm",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "akash-anand",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "neel-balar",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "prajwal-prakash",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "arko-c",
+    "status": "catch-all",
+    "method": "Hunter verifier: domain accepts any address",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "enrique-ferrao",
+    "status": "catch-all",
+    "method": "domain accepts any address; SMTP cannot confirm",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "rishabh-goel",
+    "status": "catch-all",
+    "method": "Hunter verifier: domain accepts any address",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "ayush-agarwal",
+    "status": "catch-all",
+    "method": "domain accepts any address; SMTP cannot confirm",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "soumyadeep-mukherjee",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "lalith-gudipati",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "arun-vinayak",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "sanjay-byalal",
+    "status": "not-found",
+    "method": "Hunter verifier rejected the candidates tried",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "sharad-sanghi",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
+    "pattern": "first.last@",
+    "mxProvider": "microsoft-365",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "anindya-das",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 92; nothing sent)",
+    "pattern": "first.last@",
+    "mxProvider": "microsoft-365",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "ganesh-gopalan",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 92; nothing sent)",
+    "pattern": "first@",
+    "mxProvider": "microsoft-365",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "ananth-nagaraj",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
+    "pattern": "first@",
+    "mxProvider": "microsoft-365",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "ashutosh-singh",
+    "status": "catch-all",
+    "method": "Hunter verifier: domain accepts any address",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "anuj-rathi",
+    "status": "catch-all",
+    "method": "Hunter verifier: domain accepts any address",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "prashant-parashar",
+    "status": "catch-all",
+    "method": "domain accepts any address; SMTP cannot confirm",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "amit-rg",
+    "status": "catch-all",
+    "method": "Hunter verifier: domain accepts any address",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "srikrishnan-ganesan",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "nikunj-bajaj",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "abhishek-choudhary",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "anuraag-gutgutia",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "manish-jethani",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 90; nothing sent)",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "sourabh-agarwal",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 92; nothing sent)",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "amritanshu-jain",
+    "status": "catch-all",
+    "method": "Hunter verifier: domain accepts any address",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "devansh-ghatak",
+    "status": "catch-all",
+    "method": "domain accepts any address; SMTP cannot confirm",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "abhimanyu-saxena",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "anshuman-singh",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "girish-redekar",
+    "status": "catch-all",
+    "method": "Hunter verifier: domain accepts any address",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "raghuveer-kancherla",
+    "status": "catch-all",
+    "method": "domain accepts any address; SMTP cannot confirm",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "akash-sinha",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 89; nothing sent)",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "reeju-datta",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 91; nothing sent)",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "tanmai-gopal",
+    "status": "catch-all",
+    "method": "Hunter verifier: domain accepts any address",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "rajoshi-ghosh",
+    "status": "catch-all",
+    "method": "domain accepts any address; SMTP cannot confirm",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "sarthak-jain",
+    "status": "catch-all",
+    "method": "Hunter verifier: domain accepts any address",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "prathamesh-juvatkar",
+    "status": "catch-all",
+    "method": "domain accepts any address; SMTP cannot confirm",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "mukund-jha",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "madhav-jha",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "varun-sharma",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "arnav-sharma",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 91; nothing sent)",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "rahul-sasi",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
+    "pattern": "first.last@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  }
+]

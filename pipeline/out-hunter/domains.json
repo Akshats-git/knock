@@ -1,0 +1,367 @@
+[
+  {
+    "domain": "signoz.io",
+    "mxProvider": "google-workspace",
+    "publishedAddresses": 4,
+    "roleAddresses": [
+      "hello",
+      "support"
+    ],
+    "learnedPattern": "first@",
+    "learnedFrom": "published address",
+    "catchAll": null,
+    "seconds": 7.5
+  },
+  {
+    "domain": "plane.so",
+    "mxProvider": "google-workspace",
+    "publishedAddresses": 3,
+    "roleAddresses": [
+      "careers",
+      "hello",
+      "support"
+    ],
+    "learnedPattern": null,
+    "learnedFrom": null,
+    "catchAll": true,
+    "seconds": 11.0
+  },
+  {
+    "domain": "composio.dev",
+    "mxProvider": "google-workspace",
+    "publishedAddresses": 1,
+    "roleAddresses": [
+      "support"
+    ],
+    "learnedPattern": null,
+    "learnedFrom": null,
+    "catchAll": true,
+    "seconds": 5.1
+  },
+  {
+    "domain": "appsmith.com",
+    "mxProvider": "google-workspace",
+    "publishedAddresses": 1,
+    "roleAddresses": [
+      "sales"
+    ],
+    "learnedPattern": null,
+    "learnedFrom": null,
+    "catchAll": true,
+    "seconds": 8.9
+  },
+  {
+    "domain": "hoppscotch.io",
+    "mxProvider": "google-workspace",
+    "publishedAddresses": 0,
+    "roleAddresses": [],
+    "learnedPattern": null,
+    "learnedFrom": null,
+    "catchAll": true,
+    "seconds": 8.5
+  },
+  {
+    "domain": "bolna.ai",
+    "mxProvider": "google-workspace",
+    "publishedAddresses": 3,
+    "roleAddresses": [
+      "hello"
+    ],
+    "learnedPattern": null,
+    "learnedFrom": null,
+    "catchAll": true,
+    "seconds": 5.7
+  },
+  {
+    "domain": "sarvam.ai",
+    "mxProvider": "google-workspace",
+    "publishedAddresses": 0,
+    "roleAddresses": [],
+    "learnedPattern": null,
+    "learnedFrom": null,
+    "catchAll": null,
+    "seconds": 6.5
+  },
+  {
+    "domain": "smallest.ai",
+    "mxProvider": "google-workspace",
+    "publishedAddresses": 0,
+    "roleAddresses": [],
+    "learnedPattern": null,
+    "learnedFrom": null,
+    "catchAll": null,
+    "seconds": 3.0
+  },
+  {
+    "domain": "atlan.com",
+    "mxProvider": "google-workspace",
+    "publishedAddresses": 0,
+    "roleAddresses": [],
+    "learnedPattern": null,
+    "learnedFrom": null,
+    "catchAll": true,
+    "seconds": 7.9
+  },
+  {
+    "domain": "clueso.io",
+    "mxProvider": "google-workspace",
+    "publishedAddresses": 1,
+    "roleAddresses": [
+      "privacy"
+    ],
+    "learnedPattern": null,
+    "learnedFrom": null,
+    "catchAll": null,
+    "seconds": 6.9
+  },
+  {
+    "domain": "pipeshift.com",
+    "mxProvider": "google-workspace",
+    "publishedAddresses": 0,
+    "roleAddresses": [],
+    "learnedPattern": null,
+    "learnedFrom": null,
+    "catchAll": true,
+    "seconds": 2.4
+  },
+  {
+    "domain": "dodopayments.com",
+    "mxProvider": "google-workspace",
+    "publishedAddresses": 1,
+    "roleAddresses": [
+      "support"
+    ],
+    "learnedPattern": null,
+    "learnedFrom": null,
+    "catchAll": true,
+    "seconds": 4.0
+  },
+  {
+    "domain": "dashtoon.com",
+    "mxProvider": "google-workspace",
+    "publishedAddresses": 4,
+    "roleAddresses": [],
+    "learnedPattern": null,
+    "learnedFrom": null,
+    "catchAll": null,
+    "seconds": 4.1
+  },
+  {
+    "domain": "exponent.energy",
+    "mxProvider": "google-workspace",
+    "publishedAddresses": 4,
+    "roleAddresses": [
+      "hr"
+    ],
+    "learnedPattern": null,
+    "learnedFrom": null,
+    "catchAll": null,
+    "seconds": 4.8
+  },
+  {
+    "domain": "neysa.ai",
+    "mxProvider": "microsoft-365",
+    "publishedAddresses": 6,
+    "roleAddresses": [
+      "hello",
+      "legal",
+      "partners",
+      "support"
+    ],
+    "learnedPattern": null,
+    "learnedFrom": null,
+    "catchAll": null,
+    "seconds": 18.4
+  },
+  {
+    "domain": "gnani.ai",
+    "mxProvider": "microsoft-365",
+    "publishedAddresses": 1,
+    "roleAddresses": [
+      "hello"
+    ],
+    "learnedPattern": null,
+    "learnedFrom": null,
+    "catchAll": null,
+    "seconds": 17.4
+  },
+  {
+    "domain": "revrag.ai",
+    "mxProvider": "google-workspace",
+    "publishedAddresses": 1,
+    "roleAddresses": [
+      "hello"
+    ],
+    "learnedPattern": null,
+    "learnedFrom": null,
+    "catchAll": true,
+    "seconds": 3.3
+  },
+  {
+    "domain": "profound.me",
+    "mxProvider": "google-workspace",
+    "publishedAddresses": 3,
+    "roleAddresses": [
+      "help",
+      "legal"
+    ],
+    "learnedPattern": null,
+    "learnedFrom": null,
+    "catchAll": true,
+    "seconds": 3.3
+  },
+  {
+    "domain": "richpanel.com",
+    "mxProvider": "google-workspace",
+    "publishedAddresses": 4,
+    "roleAddresses": [
+      "dpo",
+      "privacy",
+      "sales",
+      "support"
+    ],
+    "learnedPattern": null,
+    "learnedFrom": null,
+    "catchAll": true,
+    "seconds": 13.6
+  },
+  {
+    "domain": "rocketlane.com",
+    "mxProvider": "google-workspace",
+    "publishedAddresses": 1,
+    "roleAddresses": [],
+    "learnedPattern": null,
+    "learnedFrom": null,
+    "catchAll": null,
+    "seconds": 9.8
+  },
+  {
+    "domain": "truefoundry.com",
+    "mxProvider": "google-workspace",
+    "publishedAddresses": 0,
+    "roleAddresses": [],
+    "learnedPattern": null,
+    "learnedFrom": null,
+    "catchAll": null,
+    "seconds": 11.1
+  },
+  {
+    "domain": "hevodata.com",
+    "mxProvider": "google-workspace",
+    "publishedAddresses": 3,
+    "roleAddresses": [
+      "careers",
+      "marketing",
+      "privacy"
+    ],
+    "learnedPattern": null,
+    "learnedFrom": null,
+    "catchAll": null,
+    "seconds": 5.3
+  },
+  {
+    "domain": "simplismart.ai",
+    "mxProvider": "google-workspace",
+    "publishedAddresses": 1,
+    "roleAddresses": [
+      "contact"
+    ],
+    "learnedPattern": null,
+    "learnedFrom": null,
+    "catchAll": true,
+    "seconds": 8.1
+  },
+  {
+    "domain": "scaler.com",
+    "mxProvider": "google-workspace",
+    "publishedAddresses": 4,
+    "roleAddresses": [
+      "hello",
+      "info",
+      "support"
+    ],
+    "learnedPattern": null,
+    "learnedFrom": null,
+    "catchAll": null,
+    "seconds": 76.2
+  },
+  {
+    "domain": "sprinto.com",
+    "mxProvider": "google-workspace",
+    "publishedAddresses": 0,
+    "roleAddresses": [],
+    "learnedPattern": null,
+    "learnedFrom": null,
+    "catchAll": true,
+    "seconds": 4.1
+  },
+  {
+    "domain": "cashfree.com",
+    "mxProvider": "google-workspace",
+    "publishedAddresses": 2,
+    "roleAddresses": [],
+    "learnedPattern": null,
+    "learnedFrom": null,
+    "catchAll": null,
+    "seconds": 13.6
+  },
+  {
+    "domain": "hasura.io",
+    "mxProvider": "google-workspace",
+    "publishedAddresses": 1,
+    "roleAddresses": [],
+    "learnedPattern": null,
+    "learnedFrom": null,
+    "catchAll": true,
+    "seconds": 9.9
+  },
+  {
+    "domain": "nanonets.com",
+    "mxProvider": "google-workspace",
+    "publishedAddresses": 2,
+    "roleAddresses": [
+      "dpo",
+      "info"
+    ],
+    "learnedPattern": null,
+    "learnedFrom": null,
+    "catchAll": true,
+    "seconds": 7.8
+  },
+  {
+    "domain": "emergent.sh",
+    "mxProvider": "google-workspace",
+    "publishedAddresses": 0,
+    "roleAddresses": [],
+    "learnedPattern": null,
+    "learnedFrom": null,
+    "catchAll": null,
+    "seconds": 4.2
+  },
+  {
+    "domain": "enterpret.com",
+    "mxProvider": "google-workspace",
+    "publishedAddresses": 3,
+    "roleAddresses": [
+      "privacy",
+      "support"
+    ],
+    "learnedPattern": null,
+    "learnedFrom": null,
+    "catchAll": null,
+    "seconds": 16.5
+  },
+  {
+    "domain": "cloudsek.com",
+    "mxProvider": "google-workspace",
+    "publishedAddresses": 2,
+    "roleAddresses": [
+      "info",
+      "sales"
+    ],
+    "learnedPattern": null,
+    "learnedFrom": null,
+    "catchAll": null,
+    "seconds": 16.3
+  }
+]
