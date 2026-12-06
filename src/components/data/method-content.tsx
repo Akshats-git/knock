@@ -124,7 +124,9 @@ export function MethodContent() {
             {s.smtpChecks
               ? "SMTP mailbox checks ran directly over port 25."
               : usedHunter
-                ? "Port 25 is blocked on the connection used, so the SMTP checks ran through Hunter's free plan instead: its domain search learned each company's address format, and its verifier asked the mail server about the best candidate."
+                ? credits && credits.searches === 0
+                  ? "Port 25 is blocked on the connection used, so the mailbox checks ran through Hunter's free-plan verifier instead. It asked each mail server about the best candidate, tried a second format only after a rejection, and skipped the other founders once a domain proved catch-all."
+                  : "Port 25 is blocked on the connection used, so the SMTP checks ran through Hunter's free plan instead: its domain search learned each company's address format, and its verifier asked the mail server about the best candidate."
                 : "SMTP mailbox checks need outbound port 25, which was blocked on the connection used, so no address was SMTP-verified in this run."}{" "}
             Nothing was ever sent to a founder.
           </p>

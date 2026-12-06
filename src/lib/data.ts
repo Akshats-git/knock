@@ -4,8 +4,8 @@ import contactsJson from "@/data/contacts.json";
 import hiringLeads from "@/data/hiring-leads.json";
 import type { ContactStatus, EmailStatus, Fact } from "./types";
 
-// Keep the original pipeline snapshot reproducible. A published source can resolve a guess,
-// while a later mailbox rejection or catch-all result retains its own status.
+// Keep the pipeline snapshot reproducible. A published source outranks a guess or a mailbox check,
+// and the check's result stays in the method text. A mailbox rejection keeps its own status.
 const publishedReviews = [
   ...contactReview.entries.filter(row => row.outcome === "published").map(row => ({ ...row, checkedAt: contactReview.checkedAt })),
   ...hiringLeads,
@@ -15,8 +15,12 @@ export const sampleContacts: ContactStatus[] = (contactsJson as ContactStatus[])
     return { ...contact, sourceUrl: contact.method.slice("published on ".length) };
   }
   const review = publishedReviews.find(r => r.personId === contact.personId);
-  if (!review || contact.status !== "pattern-guess") return contact;
-  return { ...contact, status: "source-confirmed", method: review.observation, sourceUrl: review.sourceUrl, checkedAt: review.checkedAt };
+  if (!review || contact.status === "not-found") return contact;
+  const mailbox =
+    contact.status === "smtp-verified" ? " Hunter's verifier also accepted the mailbox."
+    : contact.status === "catch-all" ? " The domain accepts any address, so a mailbox check cannot confirm it."
+    : "";
+  return { ...contact, status: "source-confirmed", method: review.observation + mailbox, sourceUrl: review.sourceUrl, checkedAt: review.checkedAt };
 });
 export const contacts: ContactStatus[] = [
   ...sampleContacts,
