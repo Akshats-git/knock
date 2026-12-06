@@ -6,6 +6,8 @@ Knock helps an engineering student in India find founders of startups they would
 
 **Flow:** landing page → create an account (or try the demo) → add your background (CV or sample student) → see founders ranked by common ground and company fit → review a grounded draft on the letter sheet → send a test to yourself → track replies on the pipeline board.
 
+[Methodology Google Doc](https://docs.google.com/document/d/1dRPNCUPBBfwPMyaHLLJ2ywPWh4rycjpurHEL3st0UZk/edit) · [Founder-email follow-up sample](src/data/contact-review.json)
+
 ## Run it
 
 ```bash
@@ -14,14 +16,14 @@ pnpm dev            # http://localhost:3000
 pnpm test           # matching, data and drafting-check tests
 ```
 
-It runs end to end with **no environment variables and no paid APIs**. Drafting and CV reading use an open-source model on your own machine through [Ollama](https://ollama.com):
+The demo runs without API keys. With no mail settings, the send step opens a preview. Drafting and CV reading use an open-source model on your own machine through [Ollama](https://ollama.com):
 
 ```bash
 ollama pull qwen2.5:7b   # about 4.7 GB, Apache-2.0
 ollama serve             # if it is not already running
 ```
 
-If Ollama is not running, drafts come from a deterministic template and CVs are read by built-in rules, so the flow never breaks. Without mail settings, "Send test to me" shows an exact preview. Optional settings (see `.env.example`):
+If Ollama is not running, drafts come from a deterministic template and CVs are read by built-in rules, so the flow never breaks. Optional settings (see `.env.example`):
 
 | Variable | Turns on |
 | --- | --- |
@@ -29,6 +31,8 @@ If Ollama is not running, drafts come from a deterministic template and CVs are 
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Real test sends, for example Gmail SMTP with an app password, or Brevo |
 | `SESSION_SECRET` | Signs the account and verified-address cookies. Required in production |
 | `APP_URL` | Base URL used in verification links |
+
+The browser regression can be run against the local app with `pnpm exec playwright test tests/profile-switch.spec.ts`. It checks profile replacement and attachment bytes while capturing test sends inside the browser.
 
 No database is needed: seed data ships in the repo, and user state lives in the browser.
 
@@ -51,6 +55,7 @@ No database is needed: seed data ships in the repo, and user state lives in the 
   - A live coach scores length, the hook, a single question, subject length, clichés and spam words, with separate rules for follow-ups.
 - **Review queue**: "Draft top 10" writes first drafts one at a time in the background; step through them with <kbd>J</kbd> / <kbd>K</kbd>, <kbd>E</kbd> to edit and <kbd>S</kbd> to send a test. <kbd>Ctrl</kbd>+<kbd>K</kbd> opens a command palette.
 - **Safe sending** (`src/app/api/send`, `src/lib/session.ts`):
+  - Changing the background flags existing drafts for review. CVs attach only when the user selects the displayed filename.
   - The user proves their address once through a signed link, which sets an http-only signed cookie.
   - `/api/send` always sends to that address and ignores any recipient in the request.
   - Sends are capped at 20 a day.
