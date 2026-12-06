@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { ExternalLink, PenLine, X } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { Modal } from "@/components/ui/modal";
 import { toast } from "sonner";
 import { Button, Chip, buttonCls } from "@/components/ui";
 import { Monogram } from "./monogram";
@@ -30,72 +30,46 @@ function FactRow({ f, highlight }: { f: Fact; highlight?: boolean }) {
 
 export function FounderDrawer({ row, onClose }: { row: Ranked | null; onClose: () => void }) {
   const reduce = useReducedMotion();
-  const closeRef = useRef<HTMLButtonElement>(null);
   const { state, setStage, update } = useStore();
 
-  useEffect(() => {
-    if (!row) return;
-    closeRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [row, onClose]);
-
+  if (!row) return null;
   return (
-    <AnimatePresence>
-      {row && (
-        <>
-          <motion.div
-            key="scrim"
-            className="fixed inset-0 z-40 bg-ink/25 backdrop-blur-[1px]"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
-            onClick={onClose}
-          />
-          <motion.aside
-            key="drawer"
-            role="dialog"
-            aria-modal="true"
-            aria-label={`${row.person.name}, ${row.company.name}`}
-            className="fixed inset-y-0 right-0 z-50 flex w-full max-w-[540px] flex-col bg-sheet shadow-[-1px_0_0_var(--rule),-32px_0_64px_-32px_rgba(58,13,34,0.3)]"
-            initial={reduce ? { opacity: 0 } : { x: "100%" }}
-            animate={reduce ? { opacity: 1 } : { x: 0 }}
-            exit={reduce ? { opacity: 0 } : { x: "100%" }}
-            transition={{ type: "tween", ease: [0.32, 0.72, 0, 1], duration: 0.28 }}
+    <Modal label={`${row.person.name}, ${row.company.name}`} className="justify-end" onClose={onClose}>
+      <motion.aside
+        className="flex w-full max-w-[540px] flex-col bg-sheet shadow-[-1px_0_0_var(--rule),-32px_0_64px_-32px_rgba(58,13,34,0.3)]"
+        initial={reduce ? { opacity: 0 } : { x: "100%" }}
+        animate={reduce ? { opacity: 1 } : { x: 0 }}
+        transition={{ type: "tween", ease: [0.32, 0.72, 0, 1], duration: 0.28 }}
+      >
+        <DrawerBody row={row} onClose={onClose} />
+        <div className="flex flex-wrap items-center gap-2 border-t border-rule-soft bg-paper/60 px-6 py-3.5">
+          <Link href={`/app/draft/${row.person.id}`} className={buttonCls("primary")}>
+            <PenLine size={15} /> Draft email
+          </Link>
+          {!state.pipeline[row.person.id] && (
+            <Button onClick={() => setStage(row.person.id, "shortlisted", "Shortlisted")}>Shortlist</Button>
+          )}
+          <Button
+            variant="ghost"
+            className="ml-auto"
+            onClick={() => {
+              const id = row.person.id;
+              update((s) => ({ ...s, dismissed: [...s.dismissed, id] }));
+              onClose();
+              toast(`${row.person.name} is hidden from your list.`, {
+                action: { label: "Undo", onClick: () => update((s) => ({ ...s, dismissed: s.dismissed.filter((x) => x !== id) })) },
+              });
+            }}
           >
-            <DrawerBody row={row} onClose={onClose} closeRef={closeRef} />
-            <div className="flex flex-wrap items-center gap-2 border-t border-rule-soft bg-paper/60 px-6 py-3.5">
-              <Link href={`/app/draft/${row.person.id}`} className={buttonCls("primary")}>
-                <PenLine size={15} /> Draft email
-              </Link>
-              {!state.pipeline[row.person.id] && (
-                <Button onClick={() => setStage(row.person.id, "shortlisted", "Shortlisted")}>Shortlist</Button>
-              )}
-              <Button
-                variant="ghost"
-                className="ml-auto"
-                onClick={() => {
-                  const id = row.person.id;
-                  update((s) => ({ ...s, dismissed: [...s.dismissed, id] }));
-                  onClose();
-                  toast(`${row.person.name} is hidden from your list.`, {
-                    action: { label: "Undo", onClick: () => update((s) => ({ ...s, dismissed: s.dismissed.filter((x) => x !== id) })) },
-                  });
-                }}
-              >
-                Not interested
-              </Button>
-            </div>
-          </motion.aside>
-        </>
-      )}
-    </AnimatePresence>
+            Not interested
+          </Button>
+        </div>
+      </motion.aside>
+    </Modal>
   );
 }
 
-function DrawerBody({ row, onClose, closeRef }: { row: Ranked; onClose: () => void; closeRef: React.RefObject<HTMLButtonElement | null> }) {
+function DrawerBody({ row, onClose }: { row: Ranked; onClose: () => void }) {
   const { person, company, common, fit, contact } = row;
   const personFacts = factsFor(`person:${person.id}`);
   const companyFacts = factsFor(`company:${company.id}`);
@@ -114,7 +88,7 @@ function DrawerBody({ row, onClose, closeRef }: { row: Ranked; onClose: () => vo
             </p>
           </div>
         </div>
-        <button ref={closeRef} onClick={onClose} className="rounded-full p-2 text-faded hover:bg-rule-soft hover:text-ink" aria-label="Close">
+        <button autoFocus onClick={onClose} className="rounded-full p-2 text-faded hover:bg-rule-soft hover:text-ink" aria-label="Close">
           <X size={18} />
         </button>
       </div>

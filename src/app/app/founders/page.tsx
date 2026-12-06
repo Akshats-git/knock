@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { ListChecks, Search, SlidersHorizontal } from "lucide-react";
 import { PageHeader } from "@/components/app-shell/page-header";
@@ -8,7 +9,7 @@ import { Button, buttonCls } from "@/components/ui";
 import CountUp from "@/components/reactbits/CountUp";
 import Magnet from "@/components/reactbits/Magnet";
 import { FounderDrawer } from "@/components/founders/founder-drawer";
-import { FilterBar, NO_FILTERS, activeCount, type Filters } from "@/components/founders/filters";
+import { FilterBar, NO_FILTERS, activeCount, filtersFromQuery, type Filters } from "@/components/founders/filters";
 import { FounderList, FounderTable, TableSkeleton } from "@/components/founders/founder-table";
 import { companies, contacts, facts, people } from "@/lib/data";
 import { rankFounders, type Ranked } from "@/lib/score";
@@ -17,7 +18,16 @@ import { useQueue } from "@/lib/queue";
 
 export default function FoundersPage() {
   const { state, ready, update } = useStore();
-  const [filters, setFilters] = useState<Filters>(NO_FILTERS);
+  const params = useSearchParams();
+  const filters = filtersFromQuery(params);
+  function setFilters(next: Filters) {
+    const url = new URL(location.href);
+    for (const [key, value] of Object.entries(next)) {
+      if (value) url.searchParams.set(key, value === true ? "1" : value);
+      else url.searchParams.delete(key);
+    }
+    window.history.replaceState(null, "", url);
+  }
   const [openId, setOpenId] = useState<string | null>(null);
   const [showFilters, setShowFilters] = useState(false);
   const { queue, start } = useQueue();
@@ -33,7 +43,7 @@ export default function FoundersPage() {
     if (q && !`${r.person.name} ${r.company.name} ${r.company.sectorTags.join(" ")}`.toLowerCase().includes(q)) return false;
     if (filters.sector && !r.company.sectorTags.includes(filters.sector)) return false;
     if (filters.stage && r.company.stage !== filters.stage) return false;
-    if (filters.city && !r.company.city.includes(filters.city)) return false;
+    if (filters.city && !r.company.city.split(" / ").includes(filters.city)) return false;
     if (filters.hiring && !r.company.hiring) return false;
     if (filters.connectedOnly && !r.common.signals.some((s) => s.kind !== "city")) return false;
     if (filters.email && r.contact?.status !== filters.email) return false;
@@ -107,12 +117,14 @@ export default function FoundersPage() {
 
         {rows.length === 0 ? (
           <div className="rounded-xl bg-sheet px-6 py-14 text-center shadow-panel">
-            <p className="text-[15px]">No founders match these filters.</p>
+            <p className="text-[15px]">{ranked.length ? "No founders match this search and these filters." : "All founders are hidden."}</p>
+            {(active > 0 || filters.q) && <Button className="mt-4" onClick={() => setFilters(NO_FILTERS)}>Clear search and filters</Button>}
+            {!ranked.length && state.dismissed.length > 0 && <Button className="mt-4" onClick={() => update(s => ({ ...s, dismissed: [] }))}>Show hidden founders</Button>}
           </div>
         ) : (
           <>
             <FounderTable rows={rows} rankOf={rankOf} stageOf={(id) => state.pipeline[id]?.stage} onOpen={setOpenId} />
-            <FounderList rows={rows} rankOf={rankOf} onOpen={setOpenId} />
+            <FounderList rows={rows} rankOf={rankOf} stageOf={(id) => state.pipeline[id]?.stage} onOpen={setOpenId} />
           </>
         )}
       </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { clsx } from "clsx";
 
 export function Modal({ label, onClose, children, className }: {
@@ -10,14 +10,16 @@ export function Modal({ label, onClose, children, className }: {
   className?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = ref.current!;
+    const trigger = document.activeElement;
     const previous = document.documentElement.style.overflow;
     dialog.showModal();
     document.documentElement.style.overflow = "hidden";
     return () => {
       dialog.close();
       document.documentElement.style.overflow = previous;
+      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus({ preventScroll: true });
     };
   }, []);
   return (

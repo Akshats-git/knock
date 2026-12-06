@@ -11,7 +11,19 @@ export const activeCount = (f: Filters) => Object.entries(f).filter(([k, v]) => 
 
 const SECTORS = [...new Set(companies.flatMap((c) => c.sectorTags))].sort();
 const STAGES = ["pre-seed", "seed", "series-a", "series-b", "later"] as const;
-const CITIES = [...new Set(companies.map((c) => c.city.split(" / ")[0]))].sort();
+const CITIES = [...new Set(companies.flatMap((c) => c.city.split(" / ")))].sort();
+
+export function filtersFromQuery(params: Pick<URLSearchParams, "get">): Filters {
+  const option = (key: string, values: readonly string[]) => {
+    const value = params.get(key) ?? "";
+    return values.includes(value) ? value : "";
+  };
+  return {
+    q: params.get("q") ?? "", city: option("city", CITIES), stage: option("stage", STAGES),
+    sector: option("sector", SECTORS), email: option("email", Object.keys(EMAIL_BADGE)) as Filters["email"],
+    hiring: params.get("hiring") === "1", connectedOnly: params.get("connectedOnly") === "1",
+  };
+}
 
 export function FilterBar({ filters, setFilters }: { filters: Filters; setFilters: (f: Filters) => void }) {
   return (

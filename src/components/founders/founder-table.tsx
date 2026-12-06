@@ -21,7 +21,7 @@ export function FitBar({ score }: { score: number }) {
 
 export function FounderTable({ rows, rankOf, stageOf, onOpen }: Props) {
   return (
-    <div className="hidden overflow-hidden rounded-xl bg-sheet shadow-panel md:block">
+    <div className="hidden overflow-hidden rounded-xl bg-sheet shadow-panel xl:block">
       <table className="w-full text-[13.5px]">
         <thead>
           <tr className="border-b border-rule-soft text-left text-[12px] text-faded">
@@ -83,9 +83,9 @@ export function FounderTable({ rows, rankOf, stageOf, onOpen }: Props) {
   );
 }
 
-export function FounderList({ rows, rankOf, onOpen }: Omit<Props, "stageOf">) {
+export function FounderList({ rows, rankOf, onOpen, stageOf }: Props) {
   return (
-    <ul className="divide-y divide-rule-soft overflow-hidden rounded-xl bg-sheet shadow-panel md:hidden">
+    <ul className="divide-y divide-rule-soft overflow-hidden rounded-xl bg-sheet shadow-panel xl:hidden">
       {rows.map((r) => {
         const top = r.common.signals[0];
         const badge = EMAIL_BADGE[r.contact?.status ?? "not-found"];
@@ -100,6 +100,7 @@ export function FounderList({ rows, rankOf, onOpen }: Omit<Props, "stageOf">) {
                 </span>
                 <span className="block truncate text-[13px] text-faded">{r.person.role.replace(/^Co-founder & /, "")}, {r.company.name}</span>
                 <span className="mt-2 flex flex-wrap gap-1.5">
+                  {stageOf(r.person.id) && <Chip>{STAGES.find(s => s.id === stageOf(r.person.id))?.label}</Chip>}
                   {top && <Chip tone={top.kind === "city" ? "plain" : "ink"}>{top.label}</Chip>}
                   <Chip tone={badge.tone === "plain" ? "outline" : badge.tone}>{badge.label}</Chip>
                 </span>
