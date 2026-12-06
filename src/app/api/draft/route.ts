@@ -2,7 +2,7 @@ import { z } from "zod";
 import { llmJSON } from "@/lib/llm";
 import { companyById, facts, personById } from "@/lib/data";
 import { commonGround } from "@/lib/score";
-import { CLICHES, SLOT_ORDER, aRole, buildPack, checkBody, fixNameCase, frameLetter, slotProblem, templateDraft, templateSlots, templateSubject, type SlotName } from "@/lib/draft";
+import { CLICHES, SLOT_ORDER, aRole, buildPack, checkBody, fixNameCase, frameLetter, relevantProject, slotProblem, templateDraft, templateSlots, templateSubject, type SlotName } from "@/lib/draft";
 import type { UserProfile } from "@/lib/types";
 
 export const maxDuration = 60;
@@ -47,12 +47,21 @@ export async function POST(req: Request) {
   if (!person || !company) return Response.json({ error: "Unknown founder" }, { status: 404 });
 
   const cg = commonGround(profile, person, company, facts);
-  const hook = hookLabel ? (cg.signals.find((s) => s.label === hookLabel) ?? null) : null;
   const fullPack = buildPack(profile, person, company, facts);
-  const pack = selected?.length ? fullPack.filter((p) => selected.includes(p.id) || (hook && hook.factIds.includes(p.id))) : fullPack;
+  const pack = selected ? fullPack.filter(p => selected.includes(p.id)) : fullPack;
+  const hook = cg.signals.find(s => s.label === hookLabel && s.factIds.length &&
+    s.factIds.every(id => pack.some(f => f.id === id)) &&
+    pack.some(f => f.who === "you" && (
+      s.kind === "hometown" ? f.id === "u:hometown" :
+      f.keys.some(k => k.toLowerCase() === s.label.replace(/^Ex-/, "").toLowerCase())
+    ))) ?? null;
+  const project = relevantProject(profile, company, pack);
+  const projectId = project ? `u:project:${profile.projects.indexOf(project)}` : null;
+  const writerFacts = pack.filter(f => !f.id.startsWith("u:project:") || f.id === projectId);
+  const writerProfile = { ...profile, headline: pack.some(f => f.id === "u:headline") ? profile.headline : "" };
   const first = person.name.split(" ")[0];
   const names = [profile.name, person.name, first, profile.name.split(" ")[0]];
-  const factsBlock = ["FACTS:", ...pack.map((p) => `- ${p.text}`)].join("\n");
+  const factsBlock = ["FACTS:", ...writerFacts.map((p) => `- ${p.text}`)].join("\n");
 
   let subject: string;
   let body: string;
@@ -62,15 +71,15 @@ export async function POST(req: Request) {
 
   if (kind === "first") {
     const hookTerm = hook ? hook.label.replace(/^(Ex-|From )/, "") : null;
-    const fallback = templateSlots({ user: profile, company, hook, ask, pack });
+    const fallback = templateSlots({ user: writerProfile, company, hook, ask, pack });
     const user = [
-      `STUDENT: ${profile.name}. ${profile.headline}`,
+      `STUDENT: ${profile.name}. ${writerProfile.headline}`,
       `FOUNDER: ${person.name}, ${person.role} at ${company.name}. ${company.name}: ${company.description}`,
       "",
       `Write these, each as ONE sentence. You are ${profile.name.split(" ")[0]} writing TO ${first}: every sentence except the ask uses "I" or "my", and calls ${first} "you". Never write ${first}'s name.`,
       `- hook: ${hook ? `open with what you share, for example "Like you, I ..." (${hook.detail.replace(/^You and \w+ both/, "you both").replace(/^You /, "you ")}). It must contain the words "${hookTerm}". Say only that you share it: you did not work or study together, so never write "we" or describe what ${first} did there.` : "introduce yourself in one line using your one-liner."}`,
       `- company: "I read that ${company.name} ..." or "I noticed ${company.name} ...", using a fact about ${company.name}.`,
-      `- built: "I built ..." using one project fact, with its full detail and its numbers exactly as written (15 to 35 words).`,
+      `- built: "I built ..." using the selected project ${project?.name ?? "(none; leave empty)"}, with its full detail and its numbers exactly as written (15 to 35 words).`,
       `- extra: "My work is mostly in ..." naming two or three of your skills that fit ${company.name}.`,
       `- ask: one question that ${ASK_SPEC[ask](company.name)}. 12 to 25 words, ends with "?".`,
       `- subject: 3 to 6 words, no clickbait.`,
@@ -83,11 +92,14 @@ export async function POST(req: Request) {
     if (llm) {
       source = "llm";
       model = llm.model;
-      const ctx = { pack, names, company: company.name, hookTerm, founder: person.name };
+      const ctx = { pack: writerFacts, names, company: company.name, hookTerm, founder: person.name };
       const slots = Object.fromEntries(
         SLOT_ORDER.map((k: SlotName) => {
           const text = fixNameCase(String(llm.data[k] ?? "").replace(/\s+/g, " ").trim(), pack);
-          const problem = slotProblem(k, text, ctx);
+          if (k === "built" && !project) return [k, ""];
+          const problem = k === "built" && project && !text.toLowerCase().includes(project.name.toLowerCase())
+            ? "does not name the selected project"
+            : slotProblem(k, text, ctx);
           if (problem) {
             if (fallback[k] || text) replaced.push({ slot: k, reason: problem });
             return [k, fallback[k]];
@@ -96,12 +108,12 @@ export async function POST(req: Request) {
         }),
       ) as Record<SlotName, string>;
       // A bare "Like you, I worked at X." says nothing about who is writing: add the one-liner.
-      if (hook && slots.hook && slots.hook.split(/\s+/).length < 12 && !/\bI'm\b/.test(slots.hook)) {
+      if (writerProfile.headline && hook && slots.hook && slots.hook.split(/\s+/).length < 12 && !/\bI'm\b/.test(slots.hook)) {
         slots.hook = `${slots.hook.replace(/[.;,]?$/, ".")} I'm ${aRole(profile.headline, hook.kind === "college" ? hook.label : undefined)}.`;
       }
       const subj = String(llm.data.subject ?? "").trim().replace(/^subject:\s*/i, "");
       const subjWords = subj.split(/\s+/).filter(Boolean).length;
-      subject = subjWords >= 2 && subjWords <= 6 && !/[!?]/.test(subj) ? subj : templateSubject(hook, profile, company);
+      subject = subjWords >= 2 && subjWords <= 6 && !/[!?]/.test(subj) ? subj : templateSubject(hook, profile, company, pack);
       body = frameLetter(first, SLOT_ORDER.map((k) => slots[k]).filter(Boolean).join(" "), profile.name);
       // If the model's sentences were almost all replaced, say so plainly.
       if (replaced.length >= 4) {
@@ -109,10 +121,10 @@ export async function POST(req: Request) {
         model = undefined;
       }
     } else {
-      ({ subject, body } = templateDraft({ user: profile, person, company, hook, ask, pack, kind }));
+      ({ subject, body } = templateDraft({ user: writerProfile, person, company, hook, ask, pack, kind }));
     }
   } else {
-    const tpl = templateDraft({ user: profile, person, company, hook, ask, pack, kind });
+    const tpl = templateDraft({ user: writerProfile, person, company, hook, ask, pack, kind });
     subject = tpl.subject;
     body = tpl.body;
     const user = [
@@ -134,7 +146,7 @@ export async function POST(req: Request) {
     const refersBack = /\b(note|email|message|wrote|following up|follow-up|follow up|last)\b/i.test(para);
     const paraOut = para && !refersBack ? `Following up on my note from last week. ${para}` : para;
     const words = para.split(/\s+/).filter(Boolean).length;
-    const checked = checkBody(para, pack, names);
+    const checked = checkBody(para, writerFacts, names);
     const bad = checked.find((s) => s.badNumbers.length || (s.needsCitation && !s.factIds.length));
     const problem = !llm
       ? null

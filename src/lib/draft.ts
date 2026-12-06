@@ -6,7 +6,7 @@ import type { Company, Fact, Person, UserProfile } from "./types";
 import { stateOf } from "./normalize";
 import type { Signal } from "./score";
 import type { AskMode } from "./store";
-import { DOMAIN_TAGS, SKILL_TAGS, skillLabel, tagLabel } from "./taxonomy";
+import { DOMAIN_TAGS, SKILL_TAGS, interestHasEvidence, skillLabel, tagLabel } from "./taxonomy";
 
 /** Numbers that come from the ask itself, not from a claim. */
 const ASK_NUMBERS = new Set(["15"]);
@@ -31,7 +31,7 @@ export function buildPack(user: UserProfile, person: Person, company: Company, f
   user.pastCompanies.forEach((c, i) => pack.push({ id: `u:employer:${i}`, who: "you", label: `Worked at ${c}`, text: `You worked or interned at ${c}.`, keys: [c] }));
   user.communities.forEach((c, i) => pack.push({ id: `u:community:${i}`, who: "you", label: c, text: `You are part of ${c}.`, keys: [c] }));
   if (user.hometown) pack.push({ id: "u:hometown", who: "you", label: `From ${user.hometown}`, text: `You are from ${user.hometown}.`, keys: [user.hometown] });
-  user.projects.filter((p) => p.name).forEach((p, i) =>
+  user.projects.forEach((p, i) => p.name &&
     pack.push({ id: `u:project:${i}`, who: "you", label: p.name, text: `You built ${p.name}: ${p.summary}.`, keys: [p.name, ...numbersIn(p.summary)] }),
   );
   if (user.headline) pack.push({ id: "u:headline", who: "you", label: "Your one-liner", text: user.headline, keys: headlineKeys(user) });
@@ -83,12 +83,27 @@ export function aRole(headline: string, dropCollege?: string) {
   return /^(a|an|the)\s/.test(h) ? h : `${/^[aeiou]/.test(h) ? "an" : "a"} ${h}`;
 }
 
+/** User order breaks ties when two projects have the same sector and stack overlap. */
+export function relevantProject(user: UserProfile, company: Company, pack?: PackFact[]) {
+  let best: UserProfile["projects"][number] | undefined;
+  let bestScore = -1;
+  for (const [index, project] of user.projects.entries()) {
+    if (!project.name || !project.summary || (pack && !pack.some(f => f.id === `u:project:${index}`))) continue;
+    const text = `${project.name} ${project.summary}`;
+    const sectors = company.sectorTags.filter(tag => interestHasEvidence(tag, text)).length;
+    const stack = company.stackTags.filter(tag => hasKey(text, tag) || hasKey(text, skillLabel(tag))).length;
+    const score = 2 * sectors + stack;
+    if (score > bestScore) { best = project; bestScore = score; }
+  }
+  return best;
+}
+
 /** Deterministic writer. Used when no LLM is configured or it fails. */
 export function templateDraft(opts: { user: UserProfile; person: Person; company: Company; hook: Signal | null; ask: AskMode; pack: PackFact[]; kind: "first" | "followup1" | "followup2" }) {
   const { user, person, company, hook, ask, pack, kind } = opts;
   const first = person.name.split(" ")[0];
   const me = user.name;
-  const project = user.projects.find((p) => p.name && p.summary);
+  const project = relevantProject(user, company, pack);
   const sector = sectorOf(company);
 
   if (kind !== "first") {
@@ -96,13 +111,13 @@ export function templateDraft(opts: { user: UserProfile; person: Person; company
       kind === "followup1"
         ? `Hi ${first},\n\nFollowing up on my note from last week in case it got buried. ${project ? `I built ${project.name}. I would be glad to show you a short demo.` : "I would still value a few minutes of your time."} ${askLine(ask, company, sector)}\n\nThanks,\n${me}`
         : `Hi ${first},\n\nOne last note from me, and then I will stop filling your inbox. ${lastAsk(ask, company)} Either way, thank you for reading.\n\nBest,\n${me}`;
-    return { subject: `Re: ${templateSubject(hook, user, company)}`, body };
+    return { subject: `Re: ${templateSubject(hook, user, company, pack)}`, body };
   }
 
   const slots = templateSlots({ user, company, hook, ask, pack });
   const lines = SLOT_ORDER.map((k) => slots[k]).filter(Boolean);
 
-  return { subject: templateSubject(hook, user, company), body: frameLetter(first, lines.join(" "), user.name) };
+  return { subject: templateSubject(hook, user, company, pack), body: frameLetter(first, lines.join(" "), user.name) };
 }
 
 /** The server owns the greeting and sign-off, so the model can never address the wrong person. */
@@ -193,7 +208,7 @@ export function templateSlots(opts: { user: UserProfile; company: Company; hook:
   else if (hook?.kind === "employer") hookLine = `Like you, I have worked at ${hook.label.replace(/^Ex-/, "")}; I'm ${aRole(user.headline)}.`;
   else if (hook?.kind === "community") hookLine = `Like you, I am part of ${hook.label}.`;
   else if (hook?.kind === "hometown") hookLine = `I'm ${aRole(user.headline)}. Like you, I'm ${hook.label.replace(/^From/, "from")}.`;
-  else hookLine = `I'm ${aRole(user.headline)}.`;
+  else hookLine = user.headline ? `I'm ${aRole(user.headline)}.` : "";
 
   let companyLine: string;
   const companyFact = pack.find((p) => p.who === "company" && /^Raised|^Hiring|^Open-sourced|^Grew/.test(p.label));
@@ -204,9 +219,9 @@ export function templateSlots(opts: { user: UserProfile; company: Company; hook:
     else companyLine = `I read that ${company.name} ${lc(v)}.`;
   } else companyLine = `I would like to learn more about your work.`;
 
-  const project = user.projects.find((p) => p.name && p.summary);
+  const project = relevantProject(user, company, pack);
   const built = project ? `Recently I built ${project.name}, ${project.summary.replace(/\.$/, "")}.` : "";
-  const top = user.skills.slice(0, 3).map(skillLabel);
+  const top = pack.find(f => f.id === "u:skills")?.keys.slice(0, 3) ?? [];
   const extra = top.length ? `Most of my work is in ${top.length > 1 ? top.slice(0, -1).join(", ") + " and " + top.at(-1) : top[0]}.` : "";
   return { hook: hookLine, company: companyLine, built, extra, ask: askLine(ask, company, sector) };
 }
@@ -223,8 +238,8 @@ function askLine(ask: AskMode, company: Pick<Company, "name">, sector: string) {
   return `I would like to build a small prototype for ${company.name} and send it over; would that be useful?`;
 }
 
-export function templateSubject(hook: Signal | null, user: UserProfile, company: Company) {
-  const p = user.projects.find((x) => x.name);
+export function templateSubject(hook: Signal | null, user: UserProfile, company: Company, pack?: PackFact[]) {
+  const p = relevantProject(user, company, pack);
   const options = [
     hook?.kind === "college" ? `${hook.label} student, keen on ${company.name}` : "",
     hook?.kind === "employer" ? `${hook.label}, keen on ${company.name}` : "",

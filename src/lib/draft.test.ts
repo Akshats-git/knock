@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildPack, checkBody, coach, slotProblem, templateDraft, templateSubject } from "./draft";
+import { buildPack, checkBody, coach, relevantProject, slotProblem, templateDraft, templateSubject } from "./draft";
 import { commonGround } from "./score";
 import { companies, facts, people } from "@/data/seed";
 import { SAMPLE_PROFILES } from "@/data/sample-profiles";
@@ -47,6 +47,19 @@ describe("model slots", () => {
 
 describe("templates", () => {
   const hook = commonGround(riya, pranay, signoz, facts).signals[0];
+  it("matches the project to the company and respects excluded projects in body and subject", () => {
+    const bolna = companies.find(c => c.id === "bolna")!;
+    expect(relevantProject(riya, signoz, pack)?.name).toBe("tracelite");
+    expect(relevantProject(riya, bolna, pack)?.name).toBe("Sruthi");
+    const opts = { user: riya, person: pranay, company: signoz, hook: null, ask: "internship" as const };
+    for (const kind of ["first", "followup1"] as const) {
+      expect(templateDraft({ ...opts, pack, kind }).body).toContain("tracelite");
+      const filtered = pack.filter(f => f.id !== "u:project:1");
+      expect(templateDraft({ ...opts, pack: filtered, kind }).body).toContain("Sruthi");
+      const empty = templateDraft({ ...opts, pack: [], kind });
+      expect(empty.subject + empty.body).not.toMatch(/tracelite|Sruthi/);
+    }
+  });
   it("follow-ups pass every coach check for every ask", () => {
     for (const ask of ["internship", "chat", "contribution"] as const)
       for (const kind of ["followup1", "followup2"] as const) {
