@@ -5,7 +5,7 @@ import Magnet from "@/components/reactbits/Magnet";
 import RotatingText from "@/components/reactbits/RotatingText";
 import SplitText from "@/components/reactbits/SplitText";
 import StarBorder from "@/components/reactbits/StarBorder";
-import { useDemo } from "@/components/auth/demo-button";
+import Link from "next/link";
 import { ClientOnly } from "@/components/ui";
 import type { SampleLetter } from "@/lib/landing";
 import { HeroLetter } from "./hero-letter";
@@ -13,7 +13,6 @@ import { HeroLetter } from "./hero-letter";
 const SHARED = ["went to your college.", "worked where you did.", "grew up in your city.", "ran your hackathon.", "might write back."];
 
 export function Hero({ letter }: { letter: SampleLetter }) {
-  const demo = useDemo();
   return (
     <section className="on-night relative overflow-hidden bg-night text-white">
       {/* Moving rose gradient: berry into pink and a warm peach, with grain. Static colour shows until WebGL starts. */}
@@ -49,8 +48,8 @@ export function Hero({ letter }: { letter: SampleLetter }) {
           </p>
           <div className="mt-9">
             <Magnet padding={60} magnetStrength={4}>
-              <StarBorder as="button" type="button" onClick={demo.open} disabled={demo.busy} theme="light" color="#ffc4a3" radius={999} backgroundColor="#ffffff" textColor="#b01d52" className="inline-flex h-12 items-center px-6 text-[15px] font-medium disabled:opacity-70">
-                {demo.busy ? "Opening the demo" : "Try the demo"}
+              <StarBorder as={Link} href="/sign-up" theme="light" color="#ffc4a3" radius={999} backgroundColor="#ffffff" textColor="#b01d52" className="inline-flex h-12 items-center px-6 text-[15px] font-medium">
+                Create your account
               </StarBorder>
             </Magnet>
           </div>

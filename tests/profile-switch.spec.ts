@@ -1,10 +1,11 @@
 import { expect, test } from "@playwright/test";
+import { signUp } from "./helpers";
 
 const base = process.env.KNOCK_TEST_URL || "http://localhost:3000";
 const draftPath = "/app/draft/pranay-prateek";
 
 test.use({ baseURL: base, serviceWorkers: "block" });
-test("switching backgrounds requires a new letter and drops the previous attachment", async ({ page, context }) => {
+test("changing the sender requires a new letter and drops the previous attachment", async ({ page, context }) => {
   test.setTimeout(180_000);
   const sends: Buffer[] = [];
   await context.route("**/api/session", route => route.fulfill({
@@ -16,11 +17,10 @@ test("switching backgrounds requires a new letter and drops the previous attachm
     await route.fulfill({ json: { ok: true, to: "reviewer@example.test", attached: bytes.includes("filename=") } });
   });
 
-  await page.goto("/");
+  await signUp(page);
+  await page.goto("/app/background");
   const button = (name: string) => page.getByRole("button", { name, exact: true }).filter({ visible: true }).first();
-  await button("Try the demo").click();
-  const confirm = button("Confirm and rank founders");
-  await expect(confirm).toBeEnabled();
+  const confirm = page.getByRole("button", { name: "Confirm and rank" });
 
   const cvPage = await context.newPage();
   await cvPage.setContent("<h1>Test Student</h1><p>IIT Madras</p><p>I use Python and TypeScript to build developer tools for software engineering teams in Chennai.</p>");
@@ -41,10 +41,12 @@ test("switching backgrounds requires a new letter and drops the previous attachm
   await expect.poll(() => sends.length).toBe(1);
   expect(sends[0].includes(pdf)).toBe(true);
 
-  await page.keyboard.press("Control+k");
-  await page.getByRole("combobox").fill("load sample student Riya");
-  await page.getByRole("option", { name: /Use the sample student Riya/ }).click();
-  await expect(page.getByRole("textbox", { name: "Name", exact: true })).toHaveValue("Riya Menon");
+  // A different sender: the letters already written are signed with the old name.
+  await page.goto("/app/background");
+  await page.getByRole("textbox", { name: "Name", exact: true }).fill("Riya Menon");
+  await button("Add a project").click();
+  await page.getByRole("textbox", { name: "Project name" }).last().fill("tracelite");
+  await page.getByRole("textbox", { name: "What it does" }).last().fill("a tiny OpenTelemetry exporter for Python scripts");
   await confirm.click();
   await page.waitForURL("**/app/founders");
   await page.goto(draftPath);

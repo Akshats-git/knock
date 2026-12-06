@@ -11,7 +11,6 @@ import { promisify } from "node:util";
 const scrypt = promisify(scryptCb) as (pw: string, salt: Buffer, len: number) => Promise<Buffer>;
 const PRIVATE = path.join(process.cwd(), "data", "private");
 const DIRECTORY = path.join(PRIVATE, "accounts");
-export const DEMO_EMAIL = "demo@knock.local";
 
 export interface Account { id: string; name: string; email: string; salt: string; hash: string; createdAt: string }
 
@@ -67,11 +66,3 @@ export async function checkPassword(email: string, password: string): Promise<Ac
   return got.length === want.length && timingSafeEqual(got, want) ? acct : null;
 }
 
-/** The shared demo account reviewers can use without making one. */
-export async function demoAccount(): Promise<Account> {
-  const made = await createAccount("Demo student", DEMO_EMAIL, randomBytes(24).toString("hex"));
-  if (made !== "exists") return made;
-  const account = await findAccount(DEMO_EMAIL);
-  if (!account) throw new Error("Demo account could not be loaded.");
-  return account;
-}

@@ -7,7 +7,6 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { Button, Field, inputCls } from "@/components/ui";
-import { DemoButton } from "./demo-button";
 
 type Mode = "sign-in" | "sign-up";
 
@@ -45,9 +44,6 @@ export function AuthForm({ mode }: { mode: Mode }) {
   return (
     <div className="w-full max-w-[380px]">
       <h1 className="display text-[40px]">{isUp ? "Create your account" : "Welcome back"}</h1>
-      <p className="mt-3 text-[15px] text-faded">
-        {isUp ? "Your background, drafts and pipeline are saved in this browser for your account." : "Sign in to pick up the drafts and pipeline saved in this browser."}
-      </p>
 
       <form onSubmit={submit} className="mt-9 space-y-4" noValidate>
         {isUp && (
@@ -73,10 +69,6 @@ export function AuthForm({ mode }: { mode: Mode }) {
         </Button>
       </form>
 
-      <div className="my-6 flex items-center gap-3 text-[12.5px] text-faded">
-        <span className="h-px flex-1 bg-rule" /> or <span className="h-px flex-1 bg-rule" />
-      </div>
-      <DemoButton size="lg" className="w-full">Try the demo</DemoButton>
 
       <p className="mt-8 text-[14px] text-faded">
         {isUp ? "Already have an account? " : "New to Knock? "}
