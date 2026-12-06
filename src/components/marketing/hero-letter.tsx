@@ -27,12 +27,12 @@ export function HeroLetter({ subject, paragraphs, notes, to, company }: SampleLe
         initial={reduce ? false : { opacity: 0, y: 24, rotate: -0.6 }}
         animate={{ opacity: 1, y: 0, rotate: -0.6 }}
         transition={{ duration: 0.9, ease: EASE }}
-        className="relative rounded-[4px] bg-[#e9eff7] text-[#0f1a3d] shadow-[0_40px_80px_-30px_rgba(0,0,0,0.65),0_0_0_1px_rgba(255,255,255,0.06)]"
+        className="relative rounded-[4px] bg-white text-ink shadow-[0_50px_100px_-30px_rgba(10,20,120,0.55)]"
       >
-        <div className="flex items-end justify-between gap-4 border-b border-[#0f1a3d]/10 px-6 pt-5 pb-4 sm:px-9">
+        <div className="flex items-end justify-between gap-4 border-b border-ink/8 px-6 pt-5 pb-4 sm:px-9">
           <div className="min-w-0 text-[13px] leading-6">
-            <div className="flex gap-3"><span className="w-14 shrink-0 text-[#5b6584]">To</span><span className="truncate font-medium">{to}, {company}</span></div>
-            <div className="flex gap-3"><span className="w-14 shrink-0 text-[#5b6584]">Subject</span><span className="truncate font-medium">{subject}</span></div>
+            <div className="flex gap-3"><span className="w-14 shrink-0 text-faded">To</span><span className="truncate font-medium">{to}, {company}</span></div>
+            <div className="flex gap-3"><span className="w-14 shrink-0 text-faded">Subject</span><span className="truncate font-medium">{subject}</span></div>
           </div>
         </div>
         <div className="ruled px-6 py-5 font-serif text-[15.5px] sm:px-9 sm:py-6 sm:text-[17px]" aria-label="Sample email">
@@ -52,7 +52,7 @@ export function HeroLetter({ subject, paragraphs, notes, to, company }: SampleLe
                         {s.text}
                         {s.marks.length > 0 && (
                           <motion.sup
-                            className="ml-0.5 inline-block font-sans text-[10.5px] font-semibold text-[#d6322a]"
+                            className="ml-0.5 inline-block font-sans text-[10.5px] font-semibold text-postmark"
                             initial={reduce ? false : { opacity: 0, y: 4, scale: 0.6 }}
                             animate={{ opacity: 1, y: 0, scale: 1 }}
                             transition={{ delay: at(i) + 0.3, duration: 0.3, ease: EASE }}
@@ -80,10 +80,10 @@ export function HeroLetter({ subject, paragraphs, notes, to, company }: SampleLe
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: at(firstWith(n.n)) + 0.45, duration: 0.35, ease: EASE }}
           >
-            <span className="tabular w-3 shrink-0 font-semibold text-[#f0574e]">{n.n}</span>
+            <span className="tabular w-3 shrink-0 font-semibold text-[#ffd2b8]">{n.n}</span>
             <span className="min-w-0 leading-snug">
-              <span className="text-night-text">{n.label}</span>
-              <span className="block text-night-faded">{n.source}</span>
+              <span className="text-white">{n.label}</span>
+              <span className="block text-white/70">{n.source}</span>
             </span>
           </motion.li>
         ))}
@@ -100,5 +100,5 @@ function PostmarkLater({ delay }: { delay: number }) {
     return () => clearTimeout(t);
   }, [delay]);
   if (!date) return null;
-  return <Postmark label="Sourced" date={date} replay="hero" size={92} className="pointer-events-none absolute -top-14 -right-1 z-10 text-[#d6322a] sm:-top-9 sm:-right-9" />;
+  return <Postmark label="Sourced" date={date} replay="hero" size={92} className="pointer-events-none absolute -top-14 -right-1 z-10 text-postmark sm:-top-9 sm:-right-9" />;
 }
