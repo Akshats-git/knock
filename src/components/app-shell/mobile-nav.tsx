@@ -29,7 +29,7 @@ export function MobileTabs() {
       {NAV.map(({ href, label, icon: Icon }) => {
         const active = isActive(path, href);
         return (
-          <Link key={href} href={href} aria-current={active ? "page" : undefined} className={clsx("flex flex-col items-center gap-1 pt-2.5 pb-2 text-[11px]", active ? "font-medium text-cobalt" : "text-faded")}>
+          <Link key={href} href={href} aria-current={active ? "page" : undefined} className={clsx("flex flex-col items-center gap-1 pt-2.5 pb-2 text-[11px]", active ? "font-medium text-rose" : "text-faded")}>
             <Icon size={19} strokeWidth={active ? 2 : 1.6} />
             {label}
           </Link>

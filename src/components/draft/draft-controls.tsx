@@ -8,8 +8,8 @@ import type { Signal } from "@/lib/score";
 
 export interface WriterStatus { running: boolean; ready: boolean; model: string }
 
-/** What the draft leads with and asks for, the regenerate action, and which writer is in use. */
-export function DraftControls({ signals, hook, setHook, ask, setAsk, busy, canWrite, hasDraft, edited, llm, onGenerate }: {
+/** What the draft leads with and asks for, and the rewrite action. */
+export function DraftControls({ signals, hook, setHook, ask, setAsk, busy, canWrite, hasDraft, edited, onGenerate }: {
   signals: Signal[];
   hook: string | null;
   setHook: (h: string | null) => void;
@@ -19,7 +19,6 @@ export function DraftControls({ signals, hook, setHook, ask, setAsk, busy, canWr
   canWrite: boolean;
   hasDraft: boolean;
   edited: boolean;
-  llm: WriterStatus | null;
   onGenerate: () => void;
 }) {
   return (
@@ -42,17 +41,6 @@ export function DraftControls({ signals, hook, setHook, ask, setAsk, busy, canWr
         {hasDraft ? "Rewrite draft" : "Write draft"}
       </Button>
       {edited && <p className="mt-2 text-[12px] text-faded">Your edits are kept as constraints when you rewrite.</p>}
-      {llm && (
-        <p className="mt-3 border-t border-rule-soft pt-3 text-[12px] leading-relaxed text-faded">
-          {llm.ready ? (
-            <>Written by {llm.model}, an open model running on this machine through Ollama.</>
-          ) : llm.running ? (
-            <>Ollama is running but {llm.model} is not pulled. Run <code className="rounded bg-rule-soft px-1">ollama pull {llm.model}</code>; until then drafts use the template.</>
-          ) : (
-            <>Ollama is not running, so drafts use the template. Start it with <code className="rounded bg-rule-soft px-1">ollama serve</code>.</>
-          )}
-        </p>
-      )}
     </section>
   );
 }

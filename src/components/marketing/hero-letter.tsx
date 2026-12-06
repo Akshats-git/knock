@@ -27,7 +27,7 @@ export function HeroLetter({ subject, paragraphs, notes, to, company }: SampleLe
         initial={reduce ? false : { opacity: 0, y: 24, rotate: -0.6 }}
         animate={{ opacity: 1, y: 0, rotate: -0.6 }}
         transition={{ duration: 0.9, ease: EASE }}
-        className="relative rounded-[4px] bg-white text-ink shadow-[0_50px_100px_-30px_rgba(10,20,120,0.55)]"
+        className="relative rounded-[4px] bg-white text-ink shadow-[0_50px_100px_-30px_rgba(90,15,50,0.5)]"
       >
         <div className="flex items-end justify-between gap-4 border-b border-ink/8 px-6 pt-5 pb-4 sm:px-9">
           <div className="min-w-0 text-[13px] leading-6">

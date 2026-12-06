@@ -12,7 +12,6 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             <div className="flex h-full items-center justify-center">{children}</div>
           </Sparks>
         </main>
-        <p className="text-[12.5px] text-faded">Accounts live on this machine. Test emails go only to an address you confirm.</p>
       </div>
       <AuthAside />
     </div>

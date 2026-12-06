@@ -10,7 +10,7 @@ const LINES = [
   "Would you be open to a 15-minute call about an internship?",
 ];
 
-/** Cobalt panel beside the auth form: a letter typing itself over drifting threads. */
+/** Berry panel beside the auth form: a letter typing itself over drifting threads. */
 export function AuthAside() {
   return (
     <aside className="on-night relative hidden overflow-hidden bg-night text-white lg:flex lg:flex-col lg:justify-center lg:gap-12 lg:p-16">
@@ -31,9 +31,9 @@ export function AuthAside() {
         background="#ffffff"
         borderRadius="16px"
         borderColor="transparent"
-        glareColor="#3355ff"
+        glareColor="#d42a66"
         glareOpacity={0.18}
-        className="relative max-w-[460px] rotate-[-1deg] shadow-[0_40px_80px_-30px_rgba(10,20,120,0.6)]"
+        className="relative max-w-[460px] rotate-[-1deg] shadow-[0_40px_80px_-30px_rgba(90,15,50,0.55)]"
       >
         <div className="w-full p-7 text-ink">
           <div className="mb-3 flex items-center justify-between text-[12.5px] text-faded">
@@ -50,7 +50,7 @@ export function AuthAside() {
             pauseDuration={1800}
             deletingSpeed={18}
             cursorCharacter="|"
-            cursorColor="#3355ff"
+            cursorColor="#d42a66"
             loop
           />
         </div>

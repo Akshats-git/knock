@@ -29,7 +29,6 @@ export function PipelineCard({ id, item, hook, onDragStart, onMove, onNotes }: {
   if (!p) return null;
   const c = companyById.get(p.companyId)!;
   const due = dueLabel(item);
-  const last = item.events.at(-1);
   return (
     <article draggable onDragStart={onDragStart} className="cursor-grab rounded-xl bg-sheet p-3 shadow-panel transition-shadow duration-150 hover:shadow-lift active:cursor-grabbing">
       <div className="flex items-start justify-between gap-2">
@@ -46,13 +45,8 @@ export function PipelineCard({ id, item, hook, onDragStart, onMove, onNotes }: {
       </div>
       <div className="mt-2 flex flex-wrap gap-1">
         {hook && <Chip>{hook}</Chip>}
-        {due && (
-          <Link href={`/app/draft/${id}`} className="flex min-w-0 max-w-full">
-            <Chip tone={due.overdue ? "red" : "amber"}>{due.text}</Chip>
-          </Link>
-        )}
+        {due && <Chip tone={due.overdue ? "red" : "amber"}>{due.text}</Chip>}
       </div>
-      {last && <p className="mt-2 text-[11.5px] text-faded">{last.what}, {new Date(last.at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</p>}
       <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
         <select
           value={item.stage}

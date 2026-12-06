@@ -32,21 +32,18 @@ export function Sidebar({ account, counts }: { account: Account; counts: Partial
               aria-current={active ? "page" : undefined}
               className={clsx(
                 "relative flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-[14px] transition-colors duration-150",
-                active ? "bg-cobalt-soft font-medium text-cobalt-deep dark:text-cobalt" : "text-faded hover:bg-rule-soft hover:text-ink",
+                active ? "bg-rose-soft font-medium text-rose-deep dark:text-rose" : "text-faded hover:bg-rule-soft hover:text-ink",
               )}
             >
-                            <Icon size={16} strokeWidth={1.75} />
+              <Icon size={16} strokeWidth={1.75} />
               {label}
               {n ? <span className="tabular ml-auto rounded-full bg-sheet px-1.5 text-[11.5px] text-faded shadow-[inset_0_0_0_1px_var(--rule)]">{n}</span> : null}
             </Link>
           );
         })}
       </nav>
-      <div className="mt-auto space-y-3">
-        <p className="mx-1 rounded-lg bg-highlight/70 px-2.5 py-2 text-[12px] leading-snug text-ink/80">Test mode. Emails go only to your own inbox.</p>
-        <div className="border-t border-rule pt-3">
-          <AccountMenu account={account} />
-        </div>
+      <div className="mt-auto border-t border-rule pt-3">
+        <AccountMenu account={account} />
       </div>
     </aside>
   );

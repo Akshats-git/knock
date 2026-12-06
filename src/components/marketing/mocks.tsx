@@ -44,7 +44,7 @@ export function ReadMock() {
       </div>
       <div className="flex items-center justify-between border-t border-rule-soft bg-paper/60 px-5 py-3">
         <span className="text-[12.5px] text-faded">Nothing is used until you confirm it.</span>
-        <span className="rounded-full bg-cobalt px-3.5 py-1.5 text-[12.5px] font-medium text-white">Confirm and rank</span>
+        <span className="rounded-full bg-rose px-3.5 py-1.5 text-[12.5px] font-medium text-white">Confirm and rank</span>
       </div>
     </div>
   );
@@ -66,10 +66,10 @@ export function RankMock({ rows }: { rows: { id: string; name: string; role: str
               <span className="block truncate text-[12px] text-faded">{r.role}, {r.company}</span>
             </span>
             <span className="hidden sm:block">
-              {r.connection ? <span className="rounded-full bg-cobalt-soft px-2.5 py-0.5 text-[12px] font-medium text-cobalt-deep">{r.connection}</span> : <span className="text-[12px] text-faded">Fit only</span>}
+              {r.connection ? <span className="rounded-full bg-rose-soft px-2.5 py-0.5 text-[12px] font-medium text-rose-deep">{r.connection}</span> : <span className="text-[12px] text-faded">Fit only</span>}
             </span>
             <span className="flex items-center gap-2">
-              <span className="h-1 w-12 overflow-hidden rounded-full bg-rule-soft"><span className="block h-full rounded-full bg-cobalt" style={{ width: `${r.fit}%` }} /></span>
+              <span className="h-1 w-12 overflow-hidden rounded-full bg-rule-soft"><span className="block h-full rounded-full bg-rose" style={{ width: `${r.fit}%` }} /></span>
               <span className="tabular w-6 text-right text-[12px] text-faded">{r.fit}</span>
             </span>
           </li>

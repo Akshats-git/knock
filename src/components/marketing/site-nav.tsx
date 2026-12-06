@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { Wordmark } from "@/components/brand/wordmark";
 import { buttonCls } from "@/components/ui";
 
-/** White text over the cobalt hero; turns into a white bar once the page scrolls past it. */
+/** White text over the berry hero; turns into a white bar once the page scrolls past it. */
 export function SiteNav() {
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
@@ -26,8 +26,7 @@ export function SiteNav() {
         <Wordmark />
         <nav className={clsx("hidden items-center gap-8 text-[14px] md:flex", scrolled ? "text-faded" : "text-white/80")} aria-label="Sections">
           <a href="#how" className={clsx("transition-colors", scrolled ? "hover:text-ink" : "hover:text-white")}>How it works</a>
-          <a href="#emails" className={clsx("transition-colors", scrolled ? "hover:text-ink" : "hover:text-white")}>Finding emails</a>
-          <Link href="/method" className={clsx("transition-colors", scrolled ? "hover:text-ink" : "hover:text-white")}>Data and method</Link>
+          <Link href="/method" className={clsx("transition-colors", scrolled ? "hover:text-ink" : "hover:text-white")}>Method</Link>
         </nav>
         <div className="flex items-center gap-2">
           <Link href="/sign-in" className={clsx("px-3 text-[14px] transition-colors", scrolled ? "text-faded hover:text-ink" : "text-white/80 hover:text-white")}>Sign in</Link>

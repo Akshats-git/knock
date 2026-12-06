@@ -9,11 +9,10 @@ import { Button, Chip, buttonCls } from "@/components/ui";
 import { Monogram } from "./monogram";
 import CountUp from "@/components/reactbits/CountUp";
 import DecryptedText from "@/components/reactbits/DecryptedText";
-import { EMAIL_BADGE, factsFor, fmtDate, host } from "@/lib/data";
+import { EMAIL_BADGE, factsFor, host } from "@/lib/data";
 import { monthsSince, type Ranked } from "@/lib/score";
 import { useStore } from "@/lib/store";
 import type { Fact } from "@/lib/types";
-import { tagLabel } from "@/lib/taxonomy";
 
 function FactRow({ f, highlight }: { f: Fact; highlight?: boolean }) {
   return (
@@ -23,7 +22,6 @@ function FactRow({ f, highlight }: { f: Fact; highlight?: boolean }) {
         <a href={f.sourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 underline decoration-rule underline-offset-2 hover:text-ink">
           {host(f.sourceUrl)} <ExternalLink size={11} />
         </a>
-        <span>checked {fmtDate(f.checkedAt)}</span>
       </div>
       <blockquote className="mt-1.5 border-l-2 border-rule pl-3 font-serif text-[14px] leading-snug italic text-faded">“{f.excerpt}”</blockquote>
     </li>
@@ -61,7 +59,7 @@ export function FounderDrawer({ row, onClose }: { row: Ranked | null; onClose: (
             role="dialog"
             aria-modal="true"
             aria-label={`${row.person.name}, ${row.company.name}`}
-            className="fixed inset-y-0 right-0 z-50 flex w-full max-w-[540px] flex-col bg-sheet shadow-[-1px_0_0_var(--rule),-32px_0_64px_-32px_rgba(15,26,61,0.35)]"
+            className="fixed inset-y-0 right-0 z-50 flex w-full max-w-[540px] flex-col bg-sheet shadow-[-1px_0_0_var(--rule),-32px_0_64px_-32px_rgba(58,13,34,0.3)]"
             initial={reduce ? { opacity: 0 } : { x: "100%" }}
             animate={reduce ? { opacity: 1 } : { x: 0 }}
             exit={reduce ? { opacity: 0 } : { x: "100%" }}
@@ -130,13 +128,12 @@ function DrawerBody({ row, onClose, closeRef }: { row: Ranked; onClose: () => vo
               { k: "Company fit", v: fit.score },
               { k: "Reachability", v: Math.round(row.reach * 100) },
             ].map((x) => (
-              <div key={x.k} className="rounded-xl bg-cobalt-soft/60 px-2 py-3">
-                <div className="display tabular text-[30px] text-cobalt-deep dark:text-cobalt"><CountUp to={x.v} duration={0.9} /></div>
+              <div key={x.k} className="rounded-xl bg-rose-soft/60 px-2 py-3">
+                <div className="display tabular text-[30px] text-rose-deep dark:text-rose"><CountUp to={x.v} duration={0.9} /></div>
                 <div className="text-[11.5px] text-faded">{x.k}</div>
               </div>
             ))}
           </div>
-          <p className="mt-2 text-[12px] text-faded">Rank score {row.total} = 0.5 × common ground + 0.4 × fit + 0.1 × reachability.</p>
           {common.signals.length > 0 ? (
             <ul className="mt-3 space-y-1.5">
               {common.signals.map((s) => (
@@ -167,11 +164,9 @@ function DrawerBody({ row, onClose, closeRef }: { row: Ranked; onClose: () => vo
           <h3 className="text-[14px] font-semibold">Email</h3>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <Chip tone={badge.tone}>{badge.label}</Chip>
-            {contact?.pattern && <span className="text-[13px] text-faded">format <DecryptedText text={`${contact.pattern}${company.domain}`} animateOn="view" sequential revealDirection="start" speed={35} className="font-medium text-ink" encryptedClassName="text-cobalt" /></span>}
+            {contact?.pattern && <span className="text-[13px] text-faded">format <DecryptedText text={`${contact.pattern}${company.domain}`} animateOn="view" sequential revealDirection="start" speed={35} className="font-medium text-ink" encryptedClassName="text-rose" /></span>}
           </div>
-          <p className="mt-1.5 text-[12.5px] text-faded">
-            {badge.help} {contact?.method && `Method: ${contact.method}.`} {contact?.mxProvider && `Mail runs on ${contact.mxProvider.replace("-", " ")}.`}
-          </p>
+          <p className="mt-1.5 text-[12.5px] text-faded">{badge.help}</p>
         </section>
 
         <section>
@@ -199,12 +194,7 @@ function DrawerBody({ row, onClose, closeRef }: { row: Ranked; onClose: () => vo
             {company.hiring && <Chip tone="green">Hiring</Chip>}
             {company.yc && <Chip>YC {company.yc}</Chip>}
             <Chip>{company.city}</Chip>
-            {company.remote && <Chip>Remote-friendly</Chip>}
-            {company.sectorTags.map((t) => (
-              <Chip key={t}>{tagLabel(t)}</Chip>
-            ))}
           </div>
-          <p className="mt-2 text-[12.5px] text-faded">Why it is in the list: {company.whySelected}</p>
           <ul className="mt-1 divide-y divide-rule-soft">
             {companyFacts.map((f) => (
               <FactRow key={f.id} f={f} />

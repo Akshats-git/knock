@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Check, Loader2, X } from "lucide-react";
-import { Button, Kbd } from "@/components/ui";
+import { Button } from "@/components/ui";
 import { personById } from "@/lib/data";
 import { useQueue } from "@/lib/queue";
 
@@ -42,7 +42,7 @@ export function QueuePanel() {
             </button>
           </div>
           <div className="mt-2 h-1 overflow-hidden rounded-full bg-rule-soft" aria-hidden>
-            <div className="h-full origin-left rounded-full bg-cobalt transition-transform duration-300" style={{ transform: `scaleX(${total ? finished / total : 0})` }} />
+            <div className="h-full origin-left rounded-full bg-rose transition-transform duration-300" style={{ transform: `scaleX(${total ? finished / total : 0})` }} />
           </div>
           <div className="mt-2.5 flex items-center gap-2">
             {first && (
@@ -57,9 +57,6 @@ export function QueuePanel() {
                 Stop
               </Button>
             )}
-            <span className="ml-auto hidden text-[11.5px] text-faded sm:inline">
-              <Kbd>J</Kbd> <Kbd>K</Kbd> to move
-            </span>
           </div>
         </motion.div>
       )}

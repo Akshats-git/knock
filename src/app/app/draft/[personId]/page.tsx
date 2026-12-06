@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ChevronLeft, ChevronRight, Copy, PenLine } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, PenLine } from "lucide-react";
 import { clsx } from "clsx";
 import { toast } from "sonner";
-import { Button, Chip, Kbd } from "@/components/ui";
+import { Button, Chip } from "@/components/ui";
 import { Postmark } from "@/components/brand/postmark";
 import { CoachCard } from "@/components/draft/coach-card";
 import { DraftControls, type WriterStatus } from "@/components/draft/draft-controls";
@@ -183,7 +183,6 @@ function DraftPage() {
             <Link href={nextId ? `/app/draft/${nextId}` : "#"} aria-disabled={!nextId} aria-label="Next draft" className={clsx("rounded-full p-1.5 hover:bg-rule-soft hover:text-ink", !nextId && "pointer-events-none opacity-40")}>
               <ChevronRight size={15} />
             </Link>
-            <span className="ml-1 hidden gap-1 sm:inline-flex"><Kbd>K</Kbd><Kbd>J</Kbd></span>
           </span>
         )}
       </div>
@@ -212,7 +211,7 @@ function DraftPage() {
                     setKind(k);
                     setEditing(false);
                   }}
-                  className={clsx("rounded-full px-3.5 py-1.5 text-[13px] transition-colors duration-150 disabled:opacity-40", kind === k ? "bg-cobalt font-medium text-white" : "text-faded hover:text-ink")}
+                  className={clsx("rounded-full px-3.5 py-1.5 text-[13px] transition-colors duration-150 disabled:opacity-40", kind === k ? "bg-rose font-medium text-white" : "text-faded hover:text-ink")}
                 >
                   {KIND_LABEL[k]}
                   {due && <span className="ml-1.5 text-[11.5px] opacity-70">due {new Date(due).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</span>}
@@ -228,7 +227,6 @@ function DraftPage() {
                 <span className="w-16 text-faded">To</span>
                 <span className="font-medium">{person.name}</span>
                 <Chip tone={badge.tone === "plain" ? "outline" : badge.tone} title={badge.help}>{badge.label}</Chip>
-                <span className="text-[12px] text-faded">address withheld in test mode</span>
               </div>
               <div className="mt-2 flex items-center gap-3">
                 <label htmlFor="subject" className="w-16 shrink-0 text-faded">Subject</label>
@@ -270,32 +268,20 @@ function DraftPage() {
                   {draft.source === "llm" ? `Written by ${draft.model} on this machine` : "Written from a template with your facts"}
                   {draft.source === "llm" && draft.replaced?.length ? `, ${draft.replaced.length} sentence${draft.replaced.length > 1 ? "s" : ""} from the template` : ""}
                 </span>
-                <span>{uncited ? <span className="font-medium text-postmark">{uncited} uncited sentence{uncited > 1 ? "s" : ""}</span> : <span className="text-verified">Every claim has a source</span>}</span>
-                <span className="ml-auto hidden items-center gap-1 sm:inline-flex">
-                  {editing ? <>Press <Kbd>Esc</Kbd> to finish</> : <><Kbd>E</Kbd> edit <span className="px-1" /> <Kbd>S</Kbd> send a test</>}
-                </span>
+                <span className="ml-auto">{uncited ? <span className="font-medium text-postmark">{uncited} uncited sentence{uncited > 1 ? "s" : ""}</span> : <span className="text-verified">Every claim has a source</span>}</span>
               </div>
             )}
           </div>
 
           {draft && (
-            <div className="mt-5 flex flex-wrap items-start gap-2">
+            <div className="mt-5 flex flex-wrap items-center gap-2">
               <SendTest personId={personId} subject={draft.subject} body={draft.body} kind={kind} disabled={busy} />
               <Button onClick={() => setEditing((v) => !v)}>
                 <PenLine size={15} /> {editing ? "Done editing" : "Edit"}
               </Button>
               <OpenInGmail subject={draft.subject} body={draft.body} />
-              <Button
-                variant="ghost"
-                onClick={async () => {
-                  await navigator.clipboard.writeText(`Subject: ${draft.subject}\n\n${draft.body}`);
-                  toast.success("Copied the subject and body.");
-                }}
-              >
-                <Copy size={15} /> Copy
-              </Button>
               {kind === "first" && !["sent", "replied", "call", "closed"].includes(state.pipeline[personId]?.stage ?? "") && (
-                <Button variant="ghost" onClick={() => { setStage(personId, "sent", "Marked as sent"); toast.success("Marked as sent. Follow-ups are due on day 4 and day 9."); }}>
+                <Button variant="ghost" className="ml-auto" onClick={() => { setStage(personId, "sent", "Marked as sent"); toast.success("Marked as sent. Follow-ups are due on day 4 and day 9."); }}>
                   Mark as sent
                 </Button>
               )}
@@ -315,7 +301,6 @@ function DraftPage() {
             canWrite={kind === "first" || Boolean(first)}
             hasDraft={Boolean(draft)}
             edited={Boolean(draft && draft.body !== draft.generatedBody)}
-            llm={llm}
             onGenerate={() => generate({ keepEdits: true })}
           />
           {coachRes && <CoachCard result={coachRes} />}

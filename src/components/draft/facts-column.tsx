@@ -13,8 +13,7 @@ export function FactsColumn({ pack, selected, setSelected, markers, hover, setHo
   ];
   return (
     <section>
-      <h2 className="text-[14px] font-semibold">Facts the writer may use</h2>
-      <p className="mt-0.5 text-[12px] text-faded">Untick a fact to keep it out of the next draft.</p>
+      <h2 className="text-[14px] font-semibold" title="Untick a fact to keep it out of the next draft.">Facts to use</h2>
       {groups.map((g) => {
         const items = pack.filter((p) => p.who === g.who);
         if (!items.length) return null;

@@ -2,10 +2,10 @@
 
 import ClickSpark from "@/components/reactbits/ClickSpark";
 
-/** A small burst of airmail colours wherever you click. */
+/** A small burst of rose and tangerine wherever you click. */
 export function Sparks({ children }: { children: React.ReactNode }) {
   return (
-    <ClickSpark sparkColor={["#3355ff", "#ff6a1a", "#ffcf3d", "#0e9f6a"]} sparkSize={10} sparkRadius={22} sparkCount={9} duration={450}>
+    <ClickSpark sparkColor={["#d42a66", "#e8641c", "#ffcf3d", "#f7a8c4"]} sparkSize={10} sparkRadius={22} sparkCount={9} duration={450}>
       {children}
     </ClickSpark>
   );

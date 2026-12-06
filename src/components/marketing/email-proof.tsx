@@ -8,10 +8,10 @@ import type { LandingStats } from "@/lib/landing";
 /** The honest version of the hardest part: how far the email search got, stage by stage. */
 export function EmailProof({ stats: s }: { stats: LandingStats }) {
   const stages = [
-    { n: s.domains, of: s.domains, what: "company domains with mail servers found", detail: `${s.google} on Google Workspace, ${s.microsoft} on Microsoft 365` },
-    { n: s.published, of: s.domains, what: "domains that publish an address on their own pages", detail: "Read with robots.txt respected, nothing scraped against a site's terms" },
-    { n: s.confirmed, of: s.founders, what: "founder addresses confirmed from a source", detail: "The format is published by the company itself" },
-    { n: s.guesses, of: null, what: "addresses left as labelled pattern guesses", detail: "Mailbox checks need port 25, which our connection blocks. The app says so on every one." },
+    { n: s.domains, of: s.domains, what: "company mail servers found" },
+    { n: s.published, of: s.domains, what: "domains that publish an address" },
+    { n: s.confirmed, of: s.founders, what: "founder addresses confirmed" },
+    { n: s.guesses, of: null, what: "left as labelled guesses" },
   ];
   return (
     <section id="emails" className="on-night relative scroll-mt-16 overflow-hidden bg-night text-white">
@@ -23,10 +23,10 @@ export function EmailProof({ stats: s }: { stats: LandingStats }) {
           <div>
             <h2 className="display text-[38px] sm:text-[52px]">Finding the address is the hard part.</h2>
             <p className="mt-6 max-w-[28rem] text-[16px] leading-[1.65] text-white/85">
-              Here is exactly how far the search got on all {s.founders} founders, in about {Math.round(s.secondsPerDomain)} seconds a domain. Every address carries its confidence into the app, and nothing is ever sent to a founder.
+              How far the search got on all {s.founders} founders. Every address carries its confidence into the app.
             </p>
-            <Link href="/method" className="mt-8 inline-flex h-11 items-center rounded-full bg-white px-5 text-[14.5px] font-medium text-cobalt-deep transition-transform duration-150 hover:scale-[1.03]">
-              Read the full method and costs
+            <Link href="/method" className="mt-8 inline-flex h-11 items-center rounded-full bg-white px-5 text-[14.5px] font-medium text-rose-deep transition-transform duration-150 hover:scale-[1.03]">
+              Read the method
             </Link>
           </div>
           <ol className="grid gap-3 sm:grid-cols-2">
@@ -37,7 +37,6 @@ export function EmailProof({ stats: s }: { stats: LandingStats }) {
                   {st.of !== null && <span className="text-white/60"> of {st.of}</span>}
                 </div>
                 <div className="mt-3 text-[15px] font-medium">{st.what}</div>
-                <p className="mt-1.5 text-[13px] leading-relaxed text-white/70">{st.detail}</p>
               </li>
             ))}
           </ol>

@@ -10,7 +10,7 @@ export function Chip({ children, tone = "plain", onRemove, title, className }: {
       className={clsx(
         "inline-flex max-w-full items-center gap-1 rounded-full px-2.5 py-[3px] text-[12.5px] leading-[18px] font-medium",
         tone === "plain" && "bg-rule-soft text-ink",
-        tone === "ink" && "bg-cobalt-soft text-cobalt-deep dark:text-cobalt",
+        tone === "ink" && "bg-rose-soft text-rose-deep dark:text-rose",
         tone === "green" && "bg-verified/10 text-verified",
         tone === "amber" && "bg-amber/12 text-amber",
         tone === "red" && "bg-postmark/10 text-postmark",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { ExternalLink } from "lucide-react";
 import { Chip } from "@/components/ui";
 import CountUp from "@/components/reactbits/CountUp";
@@ -21,11 +21,6 @@ export function MethodContent() {
   const [q, setQ] = useState("");
   const personFacts = facts.filter((f) => f.entity.startsWith("person:"));
   const withBg = people.filter((p) => facts.some((f) => f.entity === `person:${p.id}` && (f.type === "college" || f.type === "past_employer"))).length;
-  const sources = useMemo(() => {
-    const m = new Map<string, number>();
-    for (const f of facts) m.set(host(f.sourceUrl), (m.get(host(f.sourceUrl)) ?? 0) + 1);
-    return [...m.entries()].sort((a, b) => b[1] - a[1]);
-  }, []);
   const byStatus = contacts.reduce<Record<string, number>>((m, c) => ((m[c.status] = (m[c.status] ?? 0) + 1), m), {});
   const s = sample.summary as typeof sample.summary & { verifier?: string | null; freeCreditsUsed?: { searches: number; verifications: number }; verifierNote?: string | null };
   const usedHunter = s.verifier === "hunter";
@@ -47,7 +42,7 @@ export function MethodContent() {
             [withBg, "founders with a sourced college or employer", people.length],
           ].map(([v, l, of]) => (
             <div key={String(l)} className="bg-sheet px-5 py-4">
-              <div className="display tabular text-[34px] text-cobalt-deep dark:text-cobalt"><CountUp to={Number(v)} duration={1.2} />{of !== null && <span className="text-faded"> of {of}</span>}</div>
+              <div className="display tabular text-[34px] text-rose-deep dark:text-rose"><CountUp to={Number(v)} duration={1.2} />{of !== null && <span className="text-faded"> of {of}</span>}</div>
               <div className="text-[12.5px] text-faded">{l}</div>
             </div>
           ))}
@@ -179,16 +174,13 @@ export function MethodContent() {
 
         <section>
           <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 className="display text-[28px]">Every fact</h2>
-              <p className="mt-1 text-[13px] text-faded">Sources by site: {sources.slice(0, 6).map(([h, n]) => `${h} (${n})`).join(", ")}, and {Math.max(0, sources.length - 6)} more.</p>
-            </div>
+            <h2 className="display text-[28px]">Every fact</h2>
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Filter facts"
               aria-label="Filter facts"
-              className="h-9 w-full rounded-full bg-sheet px-4 text-[13.5px] shadow-[inset_0_0_0_1px_var(--rule)] outline-none focus:shadow-[inset_0_0_0_2px_var(--cobalt)] sm:w-64"
+              className="h-9 w-full rounded-full bg-sheet px-4 text-[13.5px] shadow-[inset_0_0_0_1px_var(--rule)] outline-none focus:shadow-[inset_0_0_0_2px_var(--rose)] sm:w-64"
             />
           </div>
           <ul className="mt-3 divide-y divide-rule-soft rounded-xl bg-sheet shadow-panel">

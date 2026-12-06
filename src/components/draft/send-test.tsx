@@ -93,11 +93,10 @@ export function SendTest({ personId, subject, body, kind, disabled }: { personId
 
   return (
     <div className="relative">
-      <Button variant="primary" onClick={send} disabled={disabled || phase === "sending" || !session}>
+      <Button variant="primary" onClick={send} disabled={disabled || phase === "sending" || !session} title={session?.email ? `Goes to ${session.email}` : undefined}>
         {phase === "sending" ? <Loader2 size={15} className="animate-spin motion-reduce:animate-none" /> : <Send size={15} />}
         Send test to me
       </Button>
-      {session?.email && <p className="mt-1 text-[11.5px] text-faded">Goes to {session.email}</p>}
 
       <AnimatePresence>
         {open && (

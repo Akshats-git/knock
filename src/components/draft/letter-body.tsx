@@ -42,7 +42,7 @@ export function LetterSkeleton({ model }: { model: string | null }) {
         <div key={i} className="h-3.5 animate-pulse rounded-full bg-ink/8 motion-reduce:animate-none" style={{ width: `${w}%` }} />
       ))}
       <p className="pt-2 text-[13px]">
-        <ShinyText text={model ? `Writing with ${model} on your machine. On a CPU this can take up to a minute.` : "Writing from your facts. Only sourced claims go in."} color="var(--ink-faded)" shineColor="var(--cobalt)" speed={2.2} />
+        <ShinyText text={model ? `Writing with ${model} on your machine. On a CPU this can take up to a minute.` : "Writing from your facts. Only sourced claims go in."} color="var(--ink-faded)" shineColor="var(--rose)" speed={2.2} />
       </p>
     </div>
   );

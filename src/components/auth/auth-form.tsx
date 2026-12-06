@@ -76,7 +76,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
       <div className="my-6 flex items-center gap-3 text-[12.5px] text-faded">
         <span className="h-px flex-1 bg-rule" /> or <span className="h-px flex-1 bg-rule" />
       </div>
-      <DemoButton size="lg" className="w-full">Explore with a sample student</DemoButton>
+      <DemoButton size="lg" className="w-full">Try the demo</DemoButton>
 
       <p className="mt-8 text-[14px] text-faded">
         {isUp ? "Already have an account? " : "New to Knock? "}
