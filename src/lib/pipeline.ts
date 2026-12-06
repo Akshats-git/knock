@@ -27,6 +27,18 @@ export function dueLabel(item: PipelineItem, today = new Date()) {
   return null;
 }
 
+export function outreachOutcome(item: PipelineItem) {
+  if (item.stage === "replied" || item.stage === "call") return { sent: true, replied: true };
+  if (item.stage !== "closed") return { sent: item.stage === "sent", replied: false };
+  for (const event of [...item.events].reverse()) {
+    // Older records stored only the human-readable transition.
+    if (event.stage === "replied" || event.stage === "call" || /^Moved to (Replied|Call booked)$/.test(event.what)) return { sent: true, replied: true };
+    if (event.stage === "sent" || /^(Moved to Sent|Marked as sent)$/.test(event.what)) return { sent: true, replied: false };
+    if (event.stage === "drafted" || event.stage === "shortlisted" || /^Moved to (Drafted|Shortlisted)$/.test(event.what)) return { sent: false, replied: false };
+  }
+  return { sent: Boolean(item.sentAt), replied: false };
+}
+
 export function pipelineCsv(rows: string[][]) {
   return rows.map(row => row.map(value => {
     // Notes and names should remain text when opened in a spreadsheet.

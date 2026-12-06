@@ -9,12 +9,9 @@ import { Button, buttonCls } from "@/components/ui";
 import { HookStats } from "@/components/pipeline/hook-stats";
 import { PipelineCard } from "@/components/pipeline/pipeline-card";
 import { companyById, contacts, facts, personById } from "@/lib/data";
-import { dueLabel, pipelineCsv } from "@/lib/pipeline";
+import { dueLabel, outreachOutcome, pipelineCsv } from "@/lib/pipeline";
 import { commonGround } from "@/lib/score";
 import { STAGES, useStore, type Stage } from "@/lib/store";
-
-const REPLIED: Stage[] = ["replied", "call", "closed"];
-const SENT: Stage[] = ["sent", ...REPLIED];
 
 export default function PipelinePage() {
   const { state, ready, setStage, update } = useStore();
@@ -40,14 +37,17 @@ export default function PipelinePage() {
 
   if (!ready) return null;
 
-  const sent = items.filter(([, v]) => SENT.includes(v.stage)).length;
-  const replied = items.filter(([, v]) => REPLIED.includes(v.stage)).length;
+  let sent = 0;
+  let replied = 0;
   const byHook = new Map<string, { sent: number; replied: number }>();
   for (const [id, v] of items) {
-    if (!SENT.includes(v.stage)) continue;
+    const outcome = outreachOutcome(v);
+    if (!outcome.sent) continue;
+    sent++;
+    if (outcome.replied) replied++;
     const h = hookOf.get(id) ?? "No recorded hook";
     const cur = byHook.get(h) ?? { sent: 0, replied: 0 };
-    byHook.set(h, { sent: cur.sent + 1, replied: cur.replied + (REPLIED.includes(v.stage) ? 1 : 0) });
+    byHook.set(h, { sent: cur.sent + 1, replied: cur.replied + Number(outcome.replied) });
   }
   const dueToday = items.filter(([, v]) => v.stage === "sent" && dueLabel(v)?.overdue).length;
 

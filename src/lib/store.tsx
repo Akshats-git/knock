@@ -39,7 +39,7 @@ export interface Draft {
 export interface PipelineItem {
   stage: Stage;
   notes: string;
-  events: { at: string; what: string }[];
+  events: { at: string; what: string; stage?: Stage }[];
   sentAt?: string;
   followupsSent?: { day4?: string; day9?: string };
   followups?: { day4?: string; day9?: string };
@@ -161,7 +161,7 @@ export function StoreProvider({ userId, userName, children }: { userId: string; 
     update((s) => {
       const prev = s.pipeline[personId] ?? { stage: "shortlisted", notes: "", events: [] };
       const at = new Date().toISOString();
-      const next: PipelineItem = { ...prev, stage, events: [...prev.events, { at, what: what ?? `Moved to ${STAGES.find((x) => x.id === stage)?.label}` }] };
+      const next: PipelineItem = { ...prev, stage, events: [...prev.events, { at, stage, what: what ?? `Moved to ${STAGES.find((x) => x.id === stage)?.label}` }] };
       if (stage === "sent" && !prev.sentAt) {
         next.sentAt = at;
         next.followups = followupDates(new Date(at));
