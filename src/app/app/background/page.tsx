@@ -31,9 +31,9 @@ function Background() {
   const set = useCallback((patch: Partial<UserProfile>) => {
     const revision = crypto.randomUUID();
     update((s) => {
-      const changedName = patch.name !== undefined && patch.name.trim() !== s.profile.name.trim();
+      const changedName = s.cvOwner && patch.name !== undefined && patch.name.trim() !== s.cvOwner;
       return { ...s, profile: { ...s.profile, ...patch }, confirmed: false, profileRevision: revision,
-        ...(changedName && { cvId: null, cvName: null }),
+        ...(changedName && { cvId: null, cvName: null, cvOwner: undefined }),
       };
     });
   }, [update]);
@@ -41,7 +41,7 @@ function Background() {
   const loadSample = useCallback((key: keyof typeof SAMPLE_PROFILES) => {
     upload.current++;
     const revision = crypto.randomUUID();
-    update((s) => ({ ...s, profile: { ...SAMPLE_PROFILES[key], email: s.profile.email }, profileSource: "sample", confirmed: false, cvName: null, cvId: null, profileRevision: revision }));
+    update((s) => ({ ...s, profile: { ...SAMPLE_PROFILES[key], email: s.profile.email }, profileSource: "sample", confirmed: false, cvName: null, cvId: null, cvOwner: undefined, profileRevision: revision }));
     void storeCv(userId, null).catch(() => {});
   }, [update, userId]);
 
@@ -65,7 +65,7 @@ function Background() {
       const cvId = await storeCv(userId, { id: revision, file }).then(() => revision, () => null);
       if (attempt !== upload.current) return;
       if (!cvId) toast.error("Your CV was parsed, but the attachment could not be saved.");
-      update((s) => ({ ...s, profile: { ...s.profile, ...json.profile, preferences: s.profile.preferences, email: s.profile.email }, profileSource: "cv", confirmed: false, cvName: cvId ? file.name : null, cvId, profileRevision: revision }));
+      update((s) => ({ ...s, profile: { ...s.profile, ...json.profile, preferences: s.profile.preferences, email: s.profile.email }, profileSource: "cv", confirmed: false, cvName: cvId ? file.name : null, cvId, cvOwner: undefined, profileRevision: revision }));
       toast.success(json.via === "rules" ? "CV read with the built-in rules. Check each group before you confirm." : "CV read. Check each group before you confirm.");
     } catch (e) {
       if (attempt === upload.current) toast.error((e as Error).message || "Could not read that CV.");
@@ -108,7 +108,7 @@ function Background() {
             source={state.profileSource}
             canConfirm={canConfirm}
             onConfirm={() => {
-              update((s) => ({ ...s, confirmed: true }));
+              update((s) => ({ ...s, confirmed: true, cvOwner: s.cvId ? s.profile.name.trim() : undefined }));
               router.push("/app/founders");
             }}
           />

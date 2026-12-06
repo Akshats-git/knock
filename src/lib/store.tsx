@@ -50,6 +50,7 @@ export interface KnockState {
   dismissed: string[];
   cvName: string | null;
   cvId: string | null;
+  cvOwner?: string; // Confirmed sender name. An uploaded CV can be corrected before first confirmation.
   profileRevision: string;
 }
 
