@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import { canonCollege, canonCompany, stateOf } from "./normalize";
 import { rankFounders, commonGround, companyFit, monthsSince } from "./score";
 import { companies, facts, people } from "@/data/seed";
-import { contacts } from "./data";
+import { contacts, sampleContacts } from "./data";
 import review from "@/data/contact-review.json";
+import hiringLeads from "@/data/hiring-leads.json";
+import snapshot from "@/data/contacts.json";
 import { SAMPLE_PROFILES } from "@/data/sample-profiles";
 import type { ContactStatus } from "./types";
 
@@ -89,6 +91,17 @@ it("keeps the source review traceable without promoting role inboxes", () => {
     } else {
       expect(contact.sourceUrl).not.toBe(entry.sourceUrl);
     }
+  }
+});
+
+it("ranks founders discovered through hiring leads and preserves the measured contact sample", () => {
+  expect(sampleContacts.map(c => c.personId)).toEqual(snapshot.map(c => c.personId));
+  expect(new Set(contacts.map(c => c.personId)).size).toBe(contacts.length);
+  const ranked = rankFounders(SAMPLE_PROFILES.riya, people, companies, facts, contacts);
+  for (const lead of hiringLeads) {
+    const match = ranked.find(row => row.person.id === lead.personId)!;
+    expect(match.contact).toMatchObject({ status: "source-confirmed", sourceUrl: lead.sourceUrl });
+    expect(facts.some(f => f.entity === `company:${match.company.id}` && f.type === "hiring" && f.sourceUrl === lead.hiringSourceUrl)).toBe(true);
   }
 });
 

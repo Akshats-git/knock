@@ -4,8 +4,9 @@ import { useState } from "react";
 import { ExternalLink } from "lucide-react";
 import { Chip } from "@/components/ui";
 import CountUp from "@/components/reactbits/CountUp";
-import { EMAIL_BADGE, companies, contacts, facts, fmtDate, host, people, personById, companyById } from "@/lib/data";
+import { EMAIL_BADGE, companies, sampleContacts, facts, fmtDate, host, people, personById, companyById } from "@/lib/data";
 import review from "@/data/contact-review.json";
+import hiringLeads from "@/data/hiring-leads.json";
 import sample from "@/data/email-sample.json";
 import type { Company, EmailStatus } from "@/lib/types";
 
@@ -22,7 +23,7 @@ export function MethodContent() {
   const [q, setQ] = useState("");
   const personFacts = facts.filter((f) => f.entity.startsWith("person:"));
   const withBg = people.filter((p) => facts.some((f) => f.entity === `person:${p.id}` && (f.type === "college" || f.type === "past_employer"))).length;
-  const byStatus = contacts.reduce<Record<string, number>>((m, c) => ((m[c.status] = (m[c.status] ?? 0) + 1), m), {});
+  const byStatus = sampleContacts.reduce<Record<string, number>>((m, c) => ((m[c.status] = (m[c.status] ?? 0) + 1), m), {});
   const s = sample.summary as typeof sample.summary & { verifier?: string | null; freeCreditsUsed?: { searches: number; verifications: number }; verifierNote?: string | null };
   const usedHunter = s.verifier === "hunter";
   const credits = s.freeCreditsUsed;
@@ -55,13 +56,25 @@ export function MethodContent() {
             <p>
               The YC directory helped identify companies. Of the {facts.length} sourced facts, {facts.filter(f => /^(www\.)?ycombinator\.com$/.test(new URL(f.sourceUrl).hostname)).length} cite YC pages. Company descriptions are written in our own words.
               Founder facts come from the company&apos;s own pages, founders&apos; own profiles and blogs, and press coverage (TechCrunch, Inc42, YourStory, Entrepreneur India and others).
-              No LinkedIn, Wellfound or GitHub data. Unknown values stay empty rather than guessed: team size is blank for most companies because no source stated it.
+              Wellfound and LinkedIn supplied two hiring leads. Each role and founder was checked against the employer or its investor. Team size stays blank when the source gives no figure.
             </p>
             <p className="text-faded">
               Seed v2: on {fmtDate("2026-12-06")} every fact was re-checked against its live page and each excerpt replaced with the sentence as it appears there. Facts no reachable source supported were removed rather than kept, and where a source describes a team, a fact is attributed to one founder only if the sentence names that founder.
               {` ${personFacts.length}`} founder facts and {facts.length - personFacts.length} company facts in total.
             </p>
           </div>
+          <ul className="mt-4 space-y-3 text-[14px] leading-relaxed">
+            {hiringLeads.map(lead => {
+              const person = personById.get(lead.personId)!;
+              const company = companyById.get(person.companyId)!;
+              return <li key={lead.personId}>
+                <strong>{company.name}.</strong> {lead.hiringObservation} {lead.observation} Mailbox acceptance is unknown.{" "}
+                <a className="underline" href={lead.discoveryUrl}>{lead.channel} lead</a>{" · "}
+                <a className="underline" href={lead.hiringSourceUrl}>Employer listing</a>{" · "}
+                <a className="underline" href={lead.sourceUrl}>Contact evidence</a>
+              </li>;
+            })}
+          </ul>
         </section>
 
         <section>
@@ -106,7 +119,7 @@ export function MethodContent() {
         <section>
           <h2 className="display text-[28px]">Founder email sample, measured</h2>
           <p className="mt-1 max-w-3xl text-[13px] text-faded">
-            The waterfall ran on every founder in the list on {fmtDate(s.runDate)}: MX lookup, then addresses published on the company&apos;s own pages (robots.txt respected), then
+            The waterfall ran on the {s.founders} founders in the {fmtDate(s.runDate)} sample: MX lookup, then addresses published on the company&apos;s own pages (robots.txt respected), then
             format learning and candidate generation.{" "}
             {s.smtpChecks
               ? "SMTP mailbox checks ran directly over port 25."

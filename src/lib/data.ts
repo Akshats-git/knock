@@ -1,18 +1,30 @@
 import { companies, facts, people } from "@/data/seed";
 import contactReview from "@/data/contact-review.json";
 import contactsJson from "@/data/contacts.json";
+import hiringLeads from "@/data/hiring-leads.json";
 import type { ContactStatus, EmailStatus, Fact } from "./types";
 
 // Keep the original pipeline snapshot reproducible. A published source can resolve a guess,
 // while a later mailbox rejection or catch-all result retains its own status.
-export const contacts: ContactStatus[] = (contactsJson as ContactStatus[]).map(contact => {
+const publishedReviews = [
+  ...contactReview.entries.filter(row => row.outcome === "published").map(row => ({ ...row, checkedAt: contactReview.checkedAt })),
+  ...hiringLeads,
+];
+export const sampleContacts: ContactStatus[] = (contactsJson as ContactStatus[]).map(contact => {
   if (contact.status === "source-confirmed" && contact.method.startsWith("published on https://")) {
     return { ...contact, sourceUrl: contact.method.slice("published on ".length) };
   }
-  const review = contactReview.entries.find(r => r.personId === contact.personId && r.outcome === "published");
+  const review = publishedReviews.find(r => r.personId === contact.personId);
   if (!review || contact.status !== "pattern-guess") return contact;
-  return { ...contact, status: "source-confirmed", method: review.observation, sourceUrl: review.sourceUrl, checkedAt: contactReview.checkedAt };
+  return { ...contact, status: "source-confirmed", method: review.observation, sourceUrl: review.sourceUrl, checkedAt: review.checkedAt };
 });
+export const contacts: ContactStatus[] = [
+  ...sampleContacts,
+  ...hiringLeads.filter(lead => !sampleContacts.some(contact => contact.personId === lead.personId)).map((lead): ContactStatus => ({
+    personId: lead.personId, status: "source-confirmed", method: lead.observation, sourceUrl: lead.sourceUrl,
+    pattern: null, mxProvider: null, checkedAt: lead.checkedAt,
+  })),
+];
 export { companies, facts, people };
 
 export const factsFor = (entity: Fact["entity"]) => facts.filter((f) => f.entity === entity);

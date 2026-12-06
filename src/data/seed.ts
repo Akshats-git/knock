@@ -163,6 +163,22 @@ export const companies: Company[] = [
     whySelected: "Brand-new team with founders from Swiggy, Cleartrip and Delhivery; early-hire upside.",
     rubric: r(4, null, 5, 3, 4, 5),
   },
+  {
+    id: "richpanel", name: "Richpanel", domain: "richpanel.com", city: "Bengaluru", remote: false, stage: "seed", teamSize: 20,
+    sectorTags: ["ai-agents", "b2b-saas"], stackTags: ["vue", "nodejs", "typescript"],
+    hiring: true, yc: null, lastFunding: null,
+    description: "Customer support software that lets retailers test AI agents on support tickets and hand difficult cases to people.",
+    whySelected: "I would like to build the tests that decide when a support agent can act on a customer's request.",
+    rubric: r(5, 5, 3, 4, 3, 5),
+  },
+  {
+    id: "rocketlane", name: "Rocketlane", domain: "rocketlane.com", city: "Chennai", remote: false, stage: "series-b", teamSize: null,
+    sectorTags: ["b2b-saas", "productivity"], stackTags: ["react", "java", "typescript"],
+    hiring: true, yc: null, lastFunding: { date: "2024-06", round: "Series B", amount: "$24M" },
+    description: "A shared workspace for services teams and their customers to manage onboarding and project delivery.",
+    whySelected: "The Chennai role describes owning a feature across React and Java, the kind of full-stack work I would want to learn.",
+    rubric: r(5, null, 3, 4, 5, 5),
+  },
 ];
 
 export const people: Person[] = [
@@ -202,6 +218,8 @@ export const people: Person[] = [
   { id: "ashutosh-singh", companyId: "revrag", name: "Ashutosh Singh", role: "Co-founder & CEO", colleges: [], pastCompanies: [], hometown: null, communities: [] },
   { id: "anuj-rathi", companyId: "profound", name: "Anuj Rathi", role: "Co-founder & CEO", colleges: [], pastCompanies: ["Swiggy", "Jupiter", "Cleartrip"], hometown: null, communities: [] },
   { id: "prashant-parashar", companyId: "profound", name: "Prashant Parashar", role: "Co-founder & CTO", colleges: [], pastCompanies: ["Delhivery", "Snapdeal", "Ola"], hometown: null, communities: [] },
+  { id: "amit-rg", companyId: "richpanel", name: "Amit RG", role: "Co-founder", colleges: [], pastCompanies: [], hometown: null, communities: [] },
+  { id: "srikrishnan-ganesan", companyId: "rocketlane", name: "Srikrishnan Ganesan", role: "Co-founder & CEO", colleges: ["IIM Bangalore"], pastCompanies: ["Freshworks"], hometown: null, communities: [] },
 ];
 
 // ---------- Facts: person ----------
@@ -351,5 +369,19 @@ f("company:neysa", "funding", "Raised $30M in October 2024 after a $20M seed", N
 f("company:gnani", "funding", "Raised ₹68 crore led by Aavishkaar Capital", GNANI, "Gnani.ai Raises INR 68 Cr Funding Led by Aavishkaar Capital");
 f("company:revrag", "funding", "Raised a $2.5M seed for AI relationship managers in lending apps", "https://dealroom.co/news/162269-revrag-ai-raises-2-5m-seed-to-put-ai-relationship-managers-inside-lender/", "RevRag.AI raises $2.5M seed to put AI relationship managers inside lenders' apps");
 f("company:profound", "funding", "Raised a $1.5M seed; angels include Razorpay CEO Harshil Mathur", "https://india.entrepreneur.com/business-news/former-swiggy-and-zomato-leaders-launch-profound", "The seed round saw participation from technology founders and entrepreneurs including Sriharsha Majety, CEO of Swiggy; … Harshil Mathur, CEO of Razorpay");
+
+// Append new facts so citations in existing students' saved drafts retain their IDs.
+f("person:amit-rg", "role", "Co-founder of Richpanel", "https://surge.peakxv.com/companies/richpanel", "Richpanel was founded in January 2019 by Amit RG and GDJ Dorai");
+f("company:richpanel", "hiring", "Lists a lead backend engineering role in Bengaluru", "https://www.richpanel.com/careers", "Lead Backend Engineer Location Bengaluru, IN Department Engineering");
+f("company:richpanel", "team_size", "The engineering listing describes a team of 20", "https://www.richpanel.com/careers/distinguished-full-stack-engineer", "Team of 20 people.");
+f("company:richpanel", "funding", "Seed funding from Surge", "https://inc42.com/company/richpanel/funding/", "Seed - Richpanel | Surge");
+f("company:richpanel", "product", "Lets customer experience teams test their agents before deployment", "https://www.richpanel.com/company/about", "Your CX team authors the test cases. Every regression is visible, and every change can be checked before it reaches customers.");
+
+const ROCKETLANE_INTERVIEW = "https://blog.rocketlane.com/press/ai-in-psa";
+f("person:srikrishnan-ganesan", "role", "Co-founder and CEO of Rocketlane", "https://blog.rocketlane.com/press/customer-onboarding-innovator-rocketlane-closes-18-million-series-a-funding-round", "Rocketlane CEO & Co-founder, Srikrishnan Ganesan");
+f("person:srikrishnan-ganesan", "college", "IIM Bangalore", ROCKETLANE_INTERVIEW, "IIM Bangalore from 2005 to 2007");
+f("person:srikrishnan-ganesan", "past_employer", "Freshworks", ROCKETLANE_INTERVIEW, "Inspired by the success and impact I saw at Freshworks, I started Rocketlane in 2020");
+f("company:rocketlane", "hiring", "Lists an on-site Lead - Fullstack engineering role in Chennai", "https://careers.kula.ai/rocketlane/51310-lead-fullstack?jobs=true", "Lead - Fullstack … Work type: Full time · Department: Engineering · Workplace: On-Site … Chennai, Tamil Nadu, India");
+f("company:rocketlane", "funding", "Announced a $24 million Series B in June 2024", "https://www.rocketlane.com/blogs/series-b", "we are thrilled to announce our Series B funding of $24 million");
 
 export { facts };

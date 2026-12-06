@@ -40,10 +40,10 @@ No database is needed: seed data ships in the repo, and user state lives in the 
 
 ## How it works
 
-- **Data** (`src/data/seed.ts`): 18 hand-picked companies, 36 founders and 105 facts. Each fact has a source URL, a verbatim excerpt and a checked date.
+- **Data** (`src/data/seed.ts`): 20 hand-picked companies, 38 founders and 115 facts. Each fact has a source URL, an excerpt and a checked date.
   - On 6 Dec every excerpt was re-checked against its live page. Facts that no reachable source supported were removed.
   - A fact is attributed to one founder only if the sentence names that founder, never from a team's combined history.
-  - The YC directory helped identify companies, and 20 of the 105 facts cite a YC company, founder or jobs page. Company descriptions are written in our own words. No LinkedIn, Wellfound or GitHub data.
+  - The YC directory helped identify companies, and 20 facts cite YC pages. A Wellfound lead surfaced Richpanel and a LinkedIn lead surfaced Rocketlane. The [hiring lead review](src/data/hiring-leads.json) pairs each discovery link with the employer listing and a founder-authored contact source. Richpanel’s own board corroborated senior Bengaluru roles. The internship stayed unconfirmed.
   - Unknown values stay null, and the selection rubric leaves unknown criteria out instead of guessing them.
 - **Matching** (`src/lib/score.ts`, `src/lib/normalize.ts`): alias tables merge spellings such as "IITM" and "Indian Institute of Technology Madras", or "Flipkart Internet Pvt Ltd" and "Flipkart". Rank = 0.5 × common ground + 0.4 × company fit + 0.1 × reachability.
   - Common ground: same college 40, past employer 35, community 30, hometown or home state 20, city 10; the highest signal counts in full and each extra signal adds 5.
@@ -62,7 +62,7 @@ No database is needed: seed data ships in the repo, and user state lives in the 
   - "Open in Gmail" prefills compose from the user's own mailbox, with their own address as the recipient in test mode.
 - **Email finding** (`pipeline/`): an offline Python waterfall: MX lookup, then addresses published on the company's own pages (robots.txt respected), then format learning and candidate generation, then a catch-all probe and an SMTP RCPT check when port 25 or a Reacher backend is available. Where port 25 is blocked, `--hunter` uses Hunter's free plan for the format and the SMTP check, within a credit cap.
   - Addresses are written to a gitignored file; the app ships only status and method.
-  - The original run found 2 published addresses among 36 founders. A follow-up reviewed six guesses across six companies and found 3 more published direct addresses. All six domains had MX records. The current total is 5 source-confirmed and 31 guesses, with zero founder mailboxes SMTP-verified. The Data page links each follow-up source and records the cost assumptions.
+  - The original run and six-case follow-up found 5 published addresses among 36 founders. In a separate review, both new founders published a work address for feedback. The current pool has 7 published addresses and 31 guesses. Zero founder mailboxes have been SMTP-verified. Apollo, Lusha and Claude-assisted enrichment are evaluated in the methodology Doc. The running app requires none of them.
 
 ## Repo map
 

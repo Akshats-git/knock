@@ -1,0 +1,22 @@
+[
+  {
+    "personId": "amit-rg",
+    "channel": "Wellfound",
+    "discoveryUrl": "https://wellfound.com/jobs/5154559-full-stack-developer-intern",
+    "hiringSourceUrl": "https://www.richpanel.com/careers",
+    "hiringObservation": "The company lists senior engineering roles in Bengaluru. Its careers page did not corroborate the internship.",
+    "sourceUrl": "https://www.richpanel.com/learn/best-help-desk-software-ecommerce-2026",
+    "observation": "Richpanel names Amit RG as the founder and author and publishes his work address for corrections to the article.",
+    "checkedAt": "2026-12-06"
+  },
+  {
+    "personId": "srikrishnan-ganesan",
+    "channel": "LinkedIn",
+    "discoveryUrl": "https://in.linkedin.com/jobs/view/lead-fullstack-at-rocketlane-4495822036",
+    "hiringSourceUrl": "https://careers.kula.ai/rocketlane/51310-lead-fullstack?jobs=true",
+    "hiringObservation": "Rocketlane’s own job board identifies an on-site lead engineering position in Chennai.",
+    "sourceUrl": "https://blog.rocketlane.com/blogs/customer-onboarding-tips-part-vi-on-flexibility-challenges-and-effort",
+    "observation": "A Rocketlane article by co-founder Srikrishnan Ganesan publishes his work address for reader feedback. The article is historical.",
+    "checkedAt": "2026-12-06"
+  }
+]
