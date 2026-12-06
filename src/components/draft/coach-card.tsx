@@ -1,6 +1,7 @@
 import { clsx } from "clsx";
 import { Check, X } from "lucide-react";
 import type { coach } from "@/lib/draft";
+import CountUp from "@/components/reactbits/CountUp";
 
 export function CoachCard({ result }: { result: ReturnType<typeof coach> }) {
   const tone = result.score >= 90 ? "text-verified" : result.score >= 70 ? "text-ink" : "text-postmark";
@@ -8,7 +9,7 @@ export function CoachCard({ result }: { result: ReturnType<typeof coach> }) {
     <section className="rounded-xl bg-sheet p-4 shadow-panel">
       <div className="flex items-baseline justify-between">
         <h2 className="text-[14px] font-semibold">Coach</h2>
-        <span className={clsx("display tabular text-[34px] leading-none", tone)}>{result.score}</span>
+        <span className={clsx("display tabular text-[34px] leading-none", tone)}><CountUp to={result.score} duration={0.8} /></span>
       </div>
       <ul className="mt-3 space-y-2">
         {result.checks.map((c) => (

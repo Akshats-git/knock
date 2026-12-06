@@ -2,6 +2,7 @@
 
 import { clsx } from "clsx";
 import type { checkBody } from "@/lib/draft";
+import ShinyText from "@/components/reactbits/ShinyText";
 
 /** The letter text with each checked sentence wrapped: citation numbers, red underline when uncited, linked highlight on hover. */
 export function AnnotatedBody({ body, checked, markers, hover, setHover }: { body: string; checked: ReturnType<typeof checkBody>; markers: Map<string, number>; hover: string[]; setHover: (ids: string[]) => void }) {
@@ -40,8 +41,8 @@ export function LetterSkeleton({ model }: { model: string | null }) {
       {[40, 95, 88, 92, 70, 85, 30].map((w, i) => (
         <div key={i} className="h-3.5 animate-pulse rounded-full bg-ink/8 motion-reduce:animate-none" style={{ width: `${w}%` }} />
       ))}
-      <p className="pt-2 text-[12.5px] text-faded">
-        {model ? `Writing with ${model} on your machine. On a CPU this can take up to a minute.` : "Writing from your facts. Only sourced claims go in."}
+      <p className="pt-2 text-[13px]">
+        <ShinyText text={model ? `Writing with ${model} on your machine. On a CPU this can take up to a minute.` : "Writing from your facts. Only sourced claims go in."} color="var(--ink-faded)" shineColor="var(--cobalt)" speed={2.2} />
       </p>
     </div>
   );

@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { ExternalLink } from "lucide-react";
 import { Chip } from "@/components/ui";
+import CountUp from "@/components/reactbits/CountUp";
 import { EMAIL_BADGE, companies, contacts, facts, fmtDate, host, people, personById, companyById } from "@/lib/data";
 import sample from "@/data/email-sample.json";
 import type { Company, EmailStatus } from "@/lib/types";
@@ -40,13 +41,13 @@ export function MethodContent() {
       <div className="space-y-14 px-4 md:px-10">
         <section className="grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-rule-soft shadow-panel sm:grid-cols-4">
           {[
-            [companies.length, "companies, chosen by hand"],
-            [people.length, "founders"],
-            [facts.length, "facts, each with a source link"],
-            [`${withBg} of ${people.length}`, "founders with a sourced college or employer"],
-          ].map(([v, l]) => (
+            [companies.length, "companies, chosen by hand", null],
+            [people.length, "founders", null],
+            [facts.length, "facts, each with a source link", null],
+            [withBg, "founders with a sourced college or employer", people.length],
+          ].map(([v, l, of]) => (
             <div key={String(l)} className="bg-sheet px-5 py-4">
-              <div className="display tabular text-[34px]">{v}</div>
+              <div className="display tabular text-[34px] text-cobalt-deep dark:text-cobalt"><CountUp to={Number(v)} duration={1.2} />{of !== null && <span className="text-faded"> of {of}</span>}</div>
               <div className="text-[12.5px] text-faded">{l}</div>
             </div>
           ))}
@@ -187,7 +188,7 @@ export function MethodContent() {
               onChange={(e) => setQ(e.target.value)}
               placeholder="Filter facts"
               aria-label="Filter facts"
-              className="h-9 w-full rounded-full bg-sheet px-4 text-[13.5px] shadow-[inset_0_0_0_1px_var(--rule)] outline-none focus:shadow-[inset_0_0_0_2px_var(--ink)] sm:w-64"
+              className="h-9 w-full rounded-full bg-sheet px-4 text-[13.5px] shadow-[inset_0_0_0_1px_var(--rule)] outline-none focus:shadow-[inset_0_0_0_2px_var(--cobalt)] sm:w-64"
             />
           </div>
           <ul className="mt-3 divide-y divide-rule-soft rounded-xl bg-sheet shadow-panel">

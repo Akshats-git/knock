@@ -5,6 +5,9 @@ import { useMemo, useState } from "react";
 import { ListChecks, Search, SlidersHorizontal } from "lucide-react";
 import { PageHeader } from "@/components/app-shell/page-header";
 import { Button, buttonCls } from "@/components/ui";
+import CountUp from "@/components/reactbits/CountUp";
+import Magnet from "@/components/reactbits/Magnet";
+import SpotlightCard from "@/components/reactbits/SpotlightCard";
 import { FounderDrawer } from "@/components/founders/founder-drawer";
 import { FilterBar, NO_FILTERS, activeCount, type Filters } from "@/components/founders/filters";
 import { FounderList, FounderTable, TableSkeleton } from "@/components/founders/founder-table";
@@ -45,13 +48,13 @@ export default function FoundersPage() {
     return (
       <div className="mx-auto max-w-[1280px]">
         <PageHeader title="Founders" />
-        <div className="mx-4 rounded-xl bg-sheet px-6 py-16 text-center shadow-panel md:mx-10">
+        <SpotlightCard theme="light" spotlightColor="rgba(51, 85, 255, 0.16)" className="mx-4 rounded-2xl bg-sheet px-6 py-16 text-center shadow-panel md:mx-10">
           <p className="display mx-auto max-w-[24ch] text-[26px]">Confirm your background, and founders are ranked by what you share.</p>
           <div className="mt-7 flex flex-wrap justify-center gap-2">
             <Link href="/app/background" className={buttonCls("primary")}>Add your background</Link>
             <Link href="/app/background?sample=riya" className={buttonCls("secondary")}>Use a sample student</Link>
           </div>
-        </div>
+        </SpotlightCard>
       </div>
     );
 
@@ -62,7 +65,7 @@ export default function FoundersPage() {
   return (
     <div className="mx-auto max-w-[1280px] pb-16">
       <PageHeader
-        title={`${ranked.length} founders, ranked for you`}
+        title={<><CountUp to={ranked.length} duration={1.1} /> founders, ranked for you</>}
         sub={
           <>
             {connected} share a college, an employer, a community or a hometown with you. Open a row to see why it ranks there.
@@ -76,9 +79,11 @@ export default function FoundersPage() {
         }
       >
         {next.length > 0 && (
-          <Button variant="primary" onClick={() => start(next)} disabled={queue.running} title="Writes a first draft for each, one at a time. Then review them with J and K.">
-            <ListChecks size={15} /> Draft the top {next.length}
-          </Button>
+          <Magnet padding={40} magnetStrength={5}>
+            <Button variant="primary" onClick={() => start(next)} disabled={queue.running} title="Writes a first draft for each, one at a time. Then review them with J and K.">
+              <ListChecks size={15} /> Draft the top {next.length}
+            </Button>
+          </Magnet>
         )}
       </PageHeader>
 
@@ -91,7 +96,7 @@ export default function FoundersPage() {
               onChange={(e) => setFilters({ ...filters, q: e.target.value })}
               placeholder="Search founders or companies"
               aria-label="Search founders or companies"
-              className="h-9 w-full rounded-full bg-sheet pr-3 pl-9 text-[13.5px] shadow-[inset_0_0_0_1px_var(--rule)] outline-none placeholder:text-faded/70 focus:shadow-[inset_0_0_0_2px_var(--ink)]"
+              className="h-9 w-full rounded-full bg-sheet pr-3 pl-9 text-[13.5px] shadow-[inset_0_0_0_1px_var(--rule)] outline-none placeholder:text-faded/70 focus:shadow-[inset_0_0_0_2px_var(--cobalt)]"
             />
           </label>
           <div className="lg:hidden">

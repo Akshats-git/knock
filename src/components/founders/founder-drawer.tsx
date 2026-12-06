@@ -7,6 +7,8 @@ import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { Button, Chip, buttonCls } from "@/components/ui";
 import { Monogram } from "./monogram";
+import CountUp from "@/components/reactbits/CountUp";
+import DecryptedText from "@/components/reactbits/DecryptedText";
 import { EMAIL_BADGE, factsFor, fmtDate, host } from "@/lib/data";
 import { monthsSince, type Ranked } from "@/lib/score";
 import { useStore } from "@/lib/store";
@@ -47,7 +49,7 @@ export function FounderDrawer({ row, onClose }: { row: Ranked | null; onClose: (
         <>
           <motion.div
             key="scrim"
-            className="fixed inset-0 z-40 bg-night/30 backdrop-blur-[1px]"
+            className="fixed inset-0 z-40 bg-ink/25 backdrop-blur-[1px]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -128,8 +130,8 @@ function DrawerBody({ row, onClose, closeRef }: { row: Ranked; onClose: () => vo
               { k: "Company fit", v: fit.score },
               { k: "Reachability", v: Math.round(row.reach * 100) },
             ].map((x) => (
-              <div key={x.k} className="rounded-lg bg-paper px-2 py-3">
-                <div className="display tabular text-[28px]">{x.v}</div>
+              <div key={x.k} className="rounded-xl bg-cobalt-soft/60 px-2 py-3">
+                <div className="display tabular text-[30px] text-cobalt-deep dark:text-cobalt"><CountUp to={x.v} duration={0.9} /></div>
                 <div className="text-[11.5px] text-faded">{x.k}</div>
               </div>
             ))}
@@ -165,7 +167,7 @@ function DrawerBody({ row, onClose, closeRef }: { row: Ranked; onClose: () => vo
           <h3 className="text-[14px] font-semibold">Email</h3>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <Chip tone={badge.tone}>{badge.label}</Chip>
-            {contact?.pattern && <span className="text-[13px] text-faded">format {contact.pattern}{company.domain}</span>}
+            {contact?.pattern && <span className="text-[13px] text-faded">format <DecryptedText text={`${contact.pattern}${company.domain}`} animateOn="view" sequential revealDirection="start" speed={35} className="font-medium text-ink" encryptedClassName="text-cobalt" /></span>}
           </div>
           <p className="mt-1.5 text-[12.5px] text-faded">
             {badge.help} {contact?.method && `Method: ${contact.method}.`} {contact?.mxProvider && `Mail runs on ${contact.mxProvider.replace("-", " ")}.`}
