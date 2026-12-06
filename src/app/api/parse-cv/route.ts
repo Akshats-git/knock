@@ -1,6 +1,6 @@
 import { extractText, getDocumentProxy } from "unpdf";
 import { z } from "zod";
-import { groqJSON } from "@/lib/llm";
+import { extractModel, llmJSON } from "@/lib/llm";
 import { canonCity, canonCollege, canonCompany, findCityMentions, findKnownColleges, findKnownCompanies } from "@/lib/normalize";
 import { DOMAIN_TAGS, SKILL_TAGS, toSkillTag } from "@/lib/taxonomy";
 
@@ -18,6 +18,19 @@ const Extracted = z.object({
   currentCity: z.string().catch(""),
   projects: z.array(z.object({ name: z.string(), summary: z.string() })).catch([]),
 });
+
+const str = { type: "string" };
+const strs = { type: "array", items: str };
+const CV_SCHEMA = {
+  type: "object",
+  properties: {
+    name: str, headline: str, colleges: strs, pastCompanies: strs, skills: strs,
+    interests: { type: "array", items: { type: "string", enum: [...DOMAIN_TAGS] } },
+    communities: strs, hometown: str, currentCity: str,
+    projects: { type: "array", items: { type: "object", properties: { name: str, summary: str }, required: ["name", "summary"] } },
+  },
+  required: ["name", "headline", "colleges", "pastCompanies", "skills", "interests", "communities", "hometown", "currentCity", "projects"],
+};
 
 const SYSTEM = `You extract facts from a student's CV into JSON. Only include what the CV states; never guess.
 Return exactly these keys:
@@ -44,7 +57,7 @@ export async function POST(req: Request) {
   if (text.trim().length < 80)
     return Response.json({ error: "This PDF has almost no text, which usually means it is a scanned image. Fill the fields by hand instead." }, { status: 422 });
 
-  const llm = await groqJSON<unknown>({ system: SYSTEM, user: text.slice(0, 12000), model: process.env.GROQ_EXTRACT_MODEL || "llama-3.1-8b-instant", temperature: 0 });
+  const llm = await llmJSON<unknown>({ system: SYSTEM, user: text.slice(0, 8000), schema: CV_SCHEMA, model: extractModel(), temperature: 0 });
   const raw = llm ? Extracted.parse(llm.data) : heuristic(text);
 
   const profile = {

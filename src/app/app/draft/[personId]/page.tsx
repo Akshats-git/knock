@@ -47,6 +47,10 @@ function DraftPage() {
   const [editing, setEditing] = useState(false);
   const [hover, setHover] = useState<string[]>([]);
   const initialised = useRef(false);
+  const [llm, setLlm] = useState<{ running: boolean; ready: boolean; model: string } | null>(null);
+  useEffect(() => {
+    fetch("/api/session").then((r) => r.json()).then((j) => setLlm(j.llm)).catch(() => {});
+  }, []);
 
   // Defaults: lead with the strongest shared ground, every fact ticked.
   useEffect(() => {
@@ -184,6 +188,17 @@ function DraftPage() {
               {draft ? "Regenerate" : "Write draft"}
             </Button>
             {draft && draft.body !== draft.generatedBody && <p className="mt-1.5 text-[12px] text-faded">Your edits are kept as constraints when you regenerate.</p>}
+            {llm && (
+              <p className="mt-2 text-[12px] text-faded">
+                {llm.ready ? (
+                  <>Writer: {llm.model}, an open model running on this machine through Ollama.</>
+                ) : llm.running ? (
+                  <>Ollama is running but {llm.model} is not pulled. Run <code className="rounded bg-rule-soft px-1">ollama pull {llm.model}</code>; until then drafts use the template.</>
+                ) : (
+                  <>Ollama is not running, so drafts use the template. Start it with <code className="rounded bg-rule-soft px-1">ollama serve</code>.</>
+                )}
+              </p>
+            )}
           </section>
 
           {coachRes && (
@@ -260,7 +275,7 @@ function DraftPage() {
 
             <div className="relative min-h-[360px] px-5 py-5 sm:px-8 sm:py-6">
               {!draft || busy ? (
-                <LetterSkeleton />
+                <LetterSkeleton model={llm?.ready ? llm.model : null} />
               ) : editing ? (
                 <textarea
                   autoFocus
@@ -283,7 +298,7 @@ function DraftPage() {
 
             {draft && !busy && (
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-rule-soft px-5 py-2 text-[12px] text-faded sm:px-8">
-                <span>{draft.source === "llm" ? `Written by ${draft.model}` : "Written from a template with your facts"}</span>
+                <span>{draft.source === "llm" ? `Written by ${draft.model}, locally through Ollama` : "Written from a template with your facts"}</span>
                 <span>{uncited ? <span className="text-postmark">{uncited} uncited sentence{uncited > 1 ? "s" : ""}</span> : "Every claim has a source"}</span>
                 <span className="ml-auto hidden sm:inline">
                   {editing ? <>Press <Kbd>Esc</Kbd> to finish</> : <>Press <Kbd>E</Kbd> or double-click to edit</>}
@@ -427,13 +442,15 @@ function FactsColumn({ pack, selected, setSelected, markers, hover, setHover }: 
   );
 }
 
-function LetterSkeleton() {
+function LetterSkeleton({ model }: { model: string | null }) {
   return (
     <div className="space-y-3" aria-busy="true" aria-label="Writing draft">
       {[40, 95, 88, 92, 70, 85, 30].map((w, i) => (
         <div key={i} className="h-3.5 animate-pulse rounded bg-rule-soft motion-reduce:animate-none" style={{ width: `${w}%` }} />
       ))}
-      <p className="pt-2 text-[12.5px] text-faded">Writing from your facts. Only sourced claims go in.</p>
+      <p className="pt-2 text-[12.5px] text-faded">
+        {model ? `Writing with ${model} on your machine. On a CPU this can take up to a minute.` : "Writing from your facts. Only sourced claims go in."}
+      </p>
     </div>
   );
 }

@@ -14,18 +14,23 @@ pnpm dev            # http://localhost:3000
 pnpm test           # matching engine tests
 ```
 
-It runs end to end with **no environment variables**. Drafts come from a deterministic template, and "Send test to me" shows an exact preview. Add keys to turn on the rest (see `.env.example`):
+It runs end to end with **no environment variables and no paid APIs**. Drafting and CV reading use an open-source model on your own machine through [Ollama](https://ollama.com):
+
+```bash
+ollama pull qwen2.5:3b   # about 1.9 GB, Apache-2.0
+ollama serve             # if it is not already running
+```
+
+If Ollama is not running, drafts come from a deterministic template and CVs are read by built-in rules, so the flow never breaks. Without mail settings, "Send test to me" shows an exact preview. Optional settings (see `.env.example`):
 
 | Variable | Turns on |
 | --- | --- |
-| `GROQ_API_KEY` | LLM drafting (llama-3.3-70b-versatile, falling back to openai/gpt-oss-120b) and LLM CV extraction (llama-3.1-8b-instant) |
+| `OLLAMA_MODEL` | Which local model writes drafts (default `qwen2.5:3b`; `llama3.1:8b` or `qwen2.5:7b` write better if you have the RAM) |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Real test sends, for example Gmail SMTP with an app password, or Brevo |
 | `SESSION_SECRET` | Signs the verified-address cookie. Required in production |
 | `APP_URL` | Base URL used in verification links |
 
-### Deploy to Vercel
-
-Import the repo in Vercel, add the variables above, and deploy. No database is needed: seed data ships in the repo, and user state lives in the browser.
+No database is needed: seed data ships in the repo, and user state lives in the browser.
 
 ## How it works
 
@@ -33,7 +38,7 @@ Import the repo in Vercel, add the variables above, and deploy. No database is n
 - **Matching** (`src/lib/score.ts`, `src/lib/normalize.ts`): alias tables merge spellings such as "IITM" and "Indian Institute of Technology Madras", or "Flipkart Internet Pvt Ltd" and "Flipkart". Rank = 0.5 × common ground + 0.4 × company fit + 0.1 × reachability.
   - Common ground: same college 40, past employer 35, community 30, hometown or home state 20, city 10; the highest signal counts in full and each extra signal adds 5.
   - **Only sourced facts can create a connection.**
-- **Grounded drafts** (`src/lib/draft.ts`, `src/app/api/draft`): the writer gets only a facts pack. Every sentence is checked on the server and in the editor:
+- **Grounded drafts** (`src/lib/draft.ts`, `src/app/api/draft`, `src/lib/llm.ts`): the local model gets only a facts pack, and Ollama constrains its output to a JSON schema. Every sentence is checked on the server and in the editor:
   - Each sentence is cited automatically by the facts it mentions, plus the LLM's own claims.
   - Uncited sentences get a red wavy underline.
   - Any number not in a cited fact is flagged; if the LLM invents one, the server falls back to the template.

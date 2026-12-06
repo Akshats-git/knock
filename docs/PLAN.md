@@ -5,15 +5,15 @@ rank them by shared ground, and send each a short email where every claim has a 
 
 ## Architecture
 
-- **Next.js 16 on Vercel.** UI and API routes in one app.
+- **Next.js 16, run locally.** UI and API routes in one app.
 - **Seed data in the repo** (`data/*.json`): companies, people, facts with source URL,
   excerpt and checked date. Email *addresses* never enter git; only status and method do.
   Private addresses live in `data/private/contacts.json` (gitignored) or the `KNOCK_CONTACTS` env var.
 - **User state in the browser** (localStorage + IndexedDB for the CV). Nothing personal is stored server-side.
 - **Send-to-self enforced on the server**: the user verifies their address once through a signed
   link; a signed, http-only cookie holds that address and `/api/send` only ever sends there.
-- **LLM**: Groq open-weight models from server routes, with deterministic templates when Groq
-  is missing or rate-limited.
+- **LLM**: open-source models run locally through Ollama (default qwen2.5:3b), with deterministic templates when Ollama
+  is not running or the model is not pulled.
 - **Offline pipeline** (`pipeline/`, Python): MX lookup, published-address check, pattern
   generation, catch-all probe and SMTP check (needs port 25), writes contact statuses.
 

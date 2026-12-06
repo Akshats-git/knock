@@ -1,36 +1,68 @@
 import "server-only";
 
-/** Groq (OpenAI-compatible) with JSON output. Returns null on any failure so callers fall back to templates. */
-export async function groqJSON<T>(opts: { system: string; user: string; model?: string; temperature?: number; maxTokens?: number }): Promise<{ data: T; model: string } | null> {
-  const key = process.env.GROQ_API_KEY;
-  if (!key) return null;
-  const models = opts.model ? [opts.model] : [process.env.GROQ_DRAFT_MODEL || "llama-3.3-70b-versatile", "openai/gpt-oss-120b"];
-  for (const model of models) {
-    try {
-      const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model,
-          temperature: opts.temperature ?? 0.4,
-          max_tokens: opts.maxTokens ?? 1200,
-          response_format: { type: "json_object" },
-          messages: [
-            { role: "system", content: opts.system },
-            { role: "user", content: opts.user },
-          ],
-        }),
-        signal: AbortSignal.timeout(25_000),
-      });
-      if (!res.ok) continue; // 429 or model error: try next model, then fall back
-      const json = await res.json();
-      const text: string = json.choices?.[0]?.message?.content ?? "";
-      return { data: JSON.parse(text) as T, model };
-    } catch {
-      continue;
-    }
+/**
+ * Local open-source models through Ollama. No hosted API, no key, no cost.
+ * Returns null on any failure (Ollama not running, model not pulled, timeout,
+ * bad JSON) so callers fall back to the deterministic template.
+ */
+const BASE = () => (process.env.OLLAMA_URL || "http://localhost:11434").replace(/\/$/, "");
+export const draftModel = () => process.env.OLLAMA_MODEL || "qwen2.5:3b";
+export const extractModel = () => process.env.OLLAMA_EXTRACT_MODEL || draftModel();
+
+let cache: { at: number; models: string[]; up: boolean } | null = null;
+
+/** Which models the local Ollama has pulled. Cached for 30 s. */
+async function pulledModels(): Promise<string[]> {
+  if (cache && Date.now() - cache.at < 30_000) return cache.models;
+  try {
+    const res = await fetch(`${BASE()}/api/tags`, { signal: AbortSignal.timeout(1500) });
+    const json = (await res.json()) as { models?: { name: string }[] };
+    cache = { at: Date.now(), models: (json.models ?? []).map((m) => m.name), up: true };
+  } catch {
+    cache = { at: Date.now(), models: [], up: false };
   }
-  return null;
+  return cache.models;
 }
 
-export const llmEnabled = () => Boolean(process.env.GROQ_API_KEY);
+const hasModel = (models: string[], m: string) => models.some((x) => x === m || x === `${m}:latest`);
+
+export async function llmStatus() {
+  const models = await pulledModels();
+  const model = draftModel();
+  return { running: cache?.up ?? false, ready: hasModel(models, model), model };
+}
+
+export async function llmJSON<T>(opts: {
+  system: string;
+  user: string;
+  schema: object; // JSON schema; Ollama constrains the output to it
+  model?: string;
+  temperature?: number;
+}): Promise<{ data: T; model: string } | null> {
+  const model = opts.model ?? draftModel();
+  if (!hasModel(await pulledModels(), model)) return null;
+  try {
+    const res = await fetch(`${BASE()}/api/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model,
+        stream: false,
+        format: opts.schema,
+        keep_alive: "15m",
+        options: { temperature: opts.temperature ?? 0.4, num_ctx: 4096 },
+        messages: [
+          { role: "system", content: opts.system },
+          { role: "user", content: opts.user },
+        ],
+      }),
+      // Small models on a CPU can take a while; the template is the fallback.
+      signal: AbortSignal.timeout(Number(process.env.OLLAMA_TIMEOUT_MS || 120_000)),
+    });
+    if (!res.ok) return null;
+    const json = (await res.json()) as { message?: { content?: string } };
+    return { data: JSON.parse(json.message?.content ?? "") as T, model };
+  } catch {
+    return null;
+  }
+}

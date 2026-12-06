@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { groqJSON } from "@/lib/llm";
+import { llmJSON } from "@/lib/llm";
 import { companyById, facts, personById } from "@/lib/data";
 import { commonGround } from "@/lib/score";
 import { ASK_LABEL, CLICHES, buildPack, checkBody, templateDraft } from "@/lib/draft";
@@ -23,6 +23,16 @@ const Out = z.object({
   body: z.string(),
   claims: z.array(z.object({ sentence: z.string(), factIds: z.array(z.string()) })).catch([]),
 });
+
+const DRAFT_SCHEMA = {
+  type: "object",
+  properties: {
+    subject: { type: "string" },
+    body: { type: "string" },
+    claims: { type: "array", items: { type: "object", properties: { sentence: { type: "string" }, factIds: { type: "array", items: { type: "string" } } }, required: ["sentence", "factIds"] } },
+  },
+  required: ["subject", "body", "claims"],
+};
 
 const SYSTEM = `You write short cold emails from an engineering student in India to a startup founder.
 Hard rules:
@@ -62,7 +72,7 @@ export async function POST(req: Request) {
     ...pack.map((p) => `[${p.id}] ${p.text}`),
   ].filter(Boolean).join("\n");
 
-  const llm = await groqJSON<unknown>({ system: SYSTEM, user: userMsg, temperature: 0.5 });
+  const llm = await llmJSON<unknown>({ system: SYSTEM, user: userMsg, schema: DRAFT_SCHEMA, temperature: 0.5 });
   let subject: string, body: string, claims: { sentence: string; factIds: string[] }[] = [], source: "llm" | "template" = "template";
   const llmOut = llm ? Out.safeParse(llm.data) : null;
   if (llmOut?.success) {
