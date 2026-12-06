@@ -2,7 +2,7 @@ import { z } from "zod";
 import { llmJSON } from "@/lib/llm";
 import { companyById, facts, personById } from "@/lib/data";
 import { commonGround } from "@/lib/score";
-import { CLICHES, SLOT_ORDER, buildPack, checkBody, frameLetter, slotProblem, templateDraft, templateSlots, templateSubject, type SlotName } from "@/lib/draft";
+import { CLICHES, SLOT_ORDER, aRole, buildPack, checkBody, fixNameCase, frameLetter, slotProblem, templateDraft, templateSlots, templateSubject, type SlotName } from "@/lib/draft";
 import type { UserProfile } from "@/lib/types";
 
 export const maxDuration = 60;
@@ -68,10 +68,10 @@ export async function POST(req: Request) {
       `FOUNDER: ${person.name}, ${person.role} at ${company.name}. ${company.name}: ${company.description}`,
       "",
       `Write these, each as ONE sentence. You are ${profile.name.split(" ")[0]} writing TO ${first}: every sentence except the ask uses "I" or "my", and calls ${first} "you". Never write ${first}'s name.`,
-      `- hook: ${hook ? `open with what you share, for example "Like you, I ..." (${hook.detail.replace(/^You and \w+ both/, "you both").replace(/^You /, "you ")}). It must contain the words "${hookTerm}".` : "introduce yourself in one line using your one-liner."}`,
+      `- hook: ${hook ? `open with what you share, for example "Like you, I ..." (${hook.detail.replace(/^You and \w+ both/, "you both").replace(/^You /, "you ")}). It must contain the words "${hookTerm}". Say only that you share it: you did not work or study together, so never write "we" or describe what ${first} did there.` : "introduce yourself in one line using your one-liner."}`,
       `- company: "I read that ${company.name} ..." or "I noticed ${company.name} ...", using a fact about ${company.name}.`,
       `- built: "I built ..." using one project fact, with its full detail and its numbers exactly as written (15 to 35 words).`,
-      `- extra: "My work is mostly in ..." naming two or three of your skills that fit ${company.name}. Or "" if nothing fits.`,
+      `- extra: "My work is mostly in ..." naming two or three of your skills that fit ${company.name}.`,
       `- ask: one question that ${ASK_SPEC[ask](company.name)}. 12 to 25 words, ends with "?".`,
       `- subject: 3 to 6 words, no clickbait.`,
       edits ? `\nThe student edited an earlier version. Reuse their sentences where they fit:\n${edits}` : "",
@@ -86,7 +86,7 @@ export async function POST(req: Request) {
       const ctx = { pack, names, company: company.name, hookTerm, founder: person.name };
       const slots = Object.fromEntries(
         SLOT_ORDER.map((k: SlotName) => {
-          const text = String(llm.data[k] ?? "").replace(/\s+/g, " ").trim();
+          const text = fixNameCase(String(llm.data[k] ?? "").replace(/\s+/g, " ").trim(), pack);
           const problem = slotProblem(k, text, ctx);
           if (problem) {
             if (fallback[k] || text) replaced.push({ slot: k, reason: problem });
@@ -95,6 +95,10 @@ export async function POST(req: Request) {
           return [k, text];
         }),
       ) as Record<SlotName, string>;
+      // A bare "Like you, I worked at X." says nothing about who is writing: add the one-liner.
+      if (hook && slots.hook && slots.hook.split(/\s+/).length < 12 && !/\bI'm\b/.test(slots.hook)) {
+        slots.hook = `${slots.hook.replace(/[.;,]?$/, ".")} I'm ${aRole(profile.headline, hook.kind === "college" ? hook.label : undefined)}.`;
+      }
       const subj = String(llm.data.subject ?? "").trim().replace(/^subject:\s*/i, "");
       const subjWords = subj.split(/\s+/).filter(Boolean).length;
       subject = subjWords >= 2 && subjWords <= 6 && !/[!?]/.test(subj) ? subj : templateSubject(hook, profile, company);

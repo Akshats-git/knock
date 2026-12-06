@@ -55,7 +55,7 @@ export function numbersIn(s: string): string[] {
 const lc = (s: string) => (/^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
 
 /** "Final-year CS student at IIT Madras who builds X" -> "a final-year CS student who builds X" (drops the college if the hook names it). */
-function aRole(headline: string, dropCollege?: string) {
+export function aRole(headline: string, dropCollege?: string) {
   let h = (headline || "an engineering student").replace(/\.$/, "").trim();
   if (dropCollege) h = h.replace(new RegExp(`\\s+(at|from)\\s+${dropCollege.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i"), "");
   h = lc(h);
@@ -93,11 +93,11 @@ export function frameLetter(founderFirst: string, inner: string, studentName: st
  * Why a model-written slot sentence is unusable, or null if it passes.
  * A failing slot is replaced by the template's sentence for that slot.
  */
-const MIN_WORDS: Record<SlotName, number> = { hook: 8, company: 8, built: 12, extra: 8, ask: 8 };
+const MIN_WORDS: Record<SlotName, number> = { hook: 5, company: 8, built: 12, extra: 8, ask: 8 };
 
 export function slotProblem(name: SlotName, text: string, ctx: { pack: PackFact[]; names: string[]; company: string; hookTerm: string | null; founder: string }): string | null {
   const t = text.trim();
-  if (!t) return name === "extra" ? null : "empty";
+  if (!t) return "left empty";
   const words = t.split(/\s+/).length;
   if (words > 45) return "too long";
   if (words < MIN_WORDS[name]) return "too short";
@@ -117,6 +117,11 @@ export function slotProblem(name: SlotName, text: string, ctx: { pack: PackFact[
   } else if (qs > 0) return "question outside the ask";
   if (name === "hook" && ctx.hookTerm && !lower.includes(ctx.hookTerm.toLowerCase())) return "hook missing";
   // "Like you, I studied at X and worked at Y" would claim Y is shared too. The hook may name only the shared item.
+  if (name === "hook") {
+    const projectKeys = ctx.pack.filter((p) => p.id.startsWith("u:project")).flatMap((p) => p.keys);
+    if (/\b(we|us|our|together|both|collaborat\w*|alongside|same team)\b/i.test(t)) return "invents a shared experience";
+    if (projectKeys.some((k) => k && lower.includes(k.toLowerCase())) || /\d/.test(t)) return "repeats the project line";
+  }
   if (name === "hook" && ctx.hookTerm) {
     const background = ctx.pack.filter((p) => p.who === "you" && /^u:(college|employer|community|hometown)/.test(p.id)).flatMap((p) => p.keys);
     const extra = background.find((k) => k && lower.includes(k.toLowerCase()) && (!ctx.hookTerm || k.toLowerCase() !== ctx.hookTerm.toLowerCase()));
@@ -134,6 +139,12 @@ export function slotProblem(name: SlotName, text: string, ctx: { pack: PackFact[
     if (s.needsCitation && s.factIds.length === 0) return "no source";
   }
   return null;
+}
+
+/** Small models re-case names ("LedgerLine"); restore the spelling from the facts. */
+export function fixNameCase(text: string, pack: PackFact[]): string {
+  const keys = [...new Set(pack.flatMap((p) => p.keys).filter((k) => k && k.length > 3))];
+  return keys.reduce((t, k) => t.replace(new RegExp(`\\b${k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "gi"), k), text);
 }
 
 export const SLOT_ORDER = ["hook", "company", "built", "extra", "ask"] as const;

@@ -6,7 +6,7 @@ import "server-only";
  * bad JSON) so callers fall back to the deterministic template.
  */
 const BASE = () => (process.env.OLLAMA_URL || "http://localhost:11434").replace(/\/$/, "");
-export const draftModel = () => process.env.OLLAMA_MODEL || "qwen2.5:3b";
+export const draftModel = () => process.env.OLLAMA_MODEL || "qwen2.5:7b";
 export const extractModel = () => process.env.OLLAMA_EXTRACT_MODEL || draftModel();
 
 let cache: { at: number; models: string[]; up: boolean } | null = null;

@@ -17,7 +17,7 @@ pnpm test           # matching engine tests
 It runs end to end with **no environment variables and no paid APIs**. Drafting and CV reading use an open-source model on your own machine through [Ollama](https://ollama.com):
 
 ```bash
-ollama pull qwen2.5:3b   # about 1.9 GB, Apache-2.0
+ollama pull qwen2.5:7b   # about 4.7 GB, Apache-2.0
 ollama serve             # if it is not already running
 ```
 
@@ -25,7 +25,7 @@ If Ollama is not running, drafts come from a deterministic template and CVs are 
 
 | Variable | Turns on |
 | --- | --- |
-| `OLLAMA_MODEL` | Which local model writes drafts (default `qwen2.5:3b`; `llama3.1:8b` or `qwen2.5:7b` write better if you have the RAM) |
+| `OLLAMA_MODEL` | Which local model writes drafts (default `qwen2.5:7b`; `qwen2.5:3b` is faster on machines with less memory) |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Real test sends, for example Gmail SMTP with an app password, or Brevo |
 | `SESSION_SECRET` | Signs the verified-address cookie. Required in production |
 | `APP_URL` | Base URL used in verification links |
