@@ -195,11 +195,22 @@ class HunterStop(Exception):
 
 def hunter_get(path: str, params: dict) -> dict:
     key = os.environ.get("HUNTER_API_KEY", "")
-    r = requests.get(f"{HUNTER}/{path}", params={**params, "api_key": key}, timeout=30)
-    if r.status_code in (401, 403):
+    # Hunter: 401 = bad key, 403 = rate limit (back off and retry), 429 = usage limit reached.
+    for wait in (2, 5, 15, None):
+        r = requests.get(f"{HUNTER}/{path}", params={**params, "api_key": key}, timeout=30)
+        if r.status_code != 403 or wait is None:
+            break
+        time.sleep(wait)
+    if r.status_code == 401:
         raise HunterStop("Hunter rejected the API key")
-    if r.status_code in (402, 429):
-        raise HunterStop("Hunter quota or rate limit reached")
+    if r.status_code in (402, 403, 429):
+        raise HunterStop(f"Hunter quota or rate limit reached (HTTP {r.status_code})")
+    if r.status_code >= 400:
+        try:
+            detail = r.json().get("errors", [{}])[0].get("details", "")
+        except ValueError:
+            detail = ""
+        raise HunterStop(f"Hunter returned HTTP {r.status_code}: {detail}")
     if r.status_code == 202:  # verification still running on Hunter's side; ask once more
         time.sleep(3)
         r = requests.get(f"{HUNTER}/{path}", params={**params, "api_key": key}, timeout=30)
@@ -313,7 +324,7 @@ def main() -> None:
                     if res == "catch-all":
                         chosen, pattern, status = c, pat, "catch-all"
                         method = "Hunter verifier: domain accepts any address"
-                        domains[-1]["catchAll"] = True
+                        domains[-1]["catchAll"] = catch_all = True  # skip checks for the domain's other founders
                         break
                     if res == "rejected":
                         status, method = "not-found", "Hunter verifier rejected the candidates tried"
