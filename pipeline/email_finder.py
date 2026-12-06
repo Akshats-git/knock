@@ -18,7 +18,7 @@ Never: LinkedIn, Wellfound, GitHub commit emails, or any site whose terms forbid
 
 Usage:
   python email_finder.py out/founders.json [--reacher http://localhost:8080] [--smtp]
-  HUNTER_API_KEY=... python email_finder.py out/founders.json --hunter [--max-verifications 45] [--write-app]
+  HUNTER_API_KEY=... python email_finder.py out/founders.json --hunter [--no-domain-search] [--max-verifications 45] [--write-app]
 """
 from __future__ import annotations
 
@@ -228,6 +228,8 @@ def main() -> None:
     ap.add_argument("--smtp", action="store_true", help="Direct SMTP checks (needs outbound port 25)")
     ap.add_argument("--hunter", action="store_true", help="Use Hunter's free plan (HUNTER_API_KEY) for format and verification")
     ap.add_argument("--max-verifications", type=int, default=45, help="Hunter verification credits to spend at most (free plan: check your dashboard)")
+    ap.add_argument("--no-domain-search", action="store_true",
+                    help="Skip Hunter Domain Search (1 credit per domain) and spend the free credits on verifications only")
     ap.add_argument("--write-app", action="store_true", help="Also write the results into the app (src/data, data/private)")
     args = ap.parse_args()
     if args.hunter and not os.environ.get("HUNTER_API_KEY"):
@@ -253,7 +255,7 @@ def main() -> None:
         learned = learn_format(addrs, group)
         learned_from = "published address" if learned else None
         catch_all = None
-        if hunter_on and not learned and mx_hosts and not can_smtp:
+        if hunter_on and not args.no_domain_search and not learned and mx_hosts and not can_smtp:
             try:
                 learned = hunter_pattern(domain)
                 credits["searches"] += 1

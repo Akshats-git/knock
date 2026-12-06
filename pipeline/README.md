@@ -16,8 +16,13 @@ The key is read from the environment only and is never written to any output.
 
 ```bash
 export HUNTER_API_KEY=...        # hunter.io > API; free plan
-pipeline/.venv/bin/python pipeline/email_finder.py pipeline/out/founders.json --hunter --max-verifications 45 --write-app
+pipeline/.venv/bin/python pipeline/email_finder.py pipeline/out/founders.json --hunter --no-domain-search --max-verifications 90 --write-app
 ```
+
+The free plan has 50 credits a month. A verification costs 0.5 credits and a Domain Search costs 1, so
+`--no-domain-search` spends the whole allowance on checks: about 100, enough for the 53 current guesses
+and a second candidate where Hunter rejects the first. Without the flag, about 28 domain searches would
+use more than half the credits before any address is checked.
 
 `--write-app` copies the results into the app (`src/data/contacts.json`, `src/data/email-sample.json`)
 and the addresses into `data/private/contacts.json` (gitignored), so the Data page shows the new run.
@@ -33,3 +38,9 @@ The December 5 snapshot remains in `out/`. The December 6 follow-up records six 
 it identifies an individual, then look up the company domain’s MX record. A grievance or support address stays a role inbox
 even if the page names a founder. MX records establish domain routing only. The app merges published evidence into unresolved
 guesses and keeps the original measurements intact. The follow-up used zero verifier credits and did not send founder mail.
+
+## Batch added 6 December
+
+`out-2026-12-06/` holds the run for the 22 founders at 11 companies added on 6 December (no SMTP, no Hunter).
+All 22 came back as first-name guesses; eight of the 11 sites publish some address, but none named a founder.
+Their statuses were appended to `src/data/contacts.json`; the 5 December files in `out/` are unchanged.
