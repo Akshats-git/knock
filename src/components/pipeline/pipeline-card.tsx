@@ -8,29 +8,16 @@ import { Monogram } from "@/components/founders/monogram";
 import { companyById, personById } from "@/lib/data";
 import { STAGES, type PipelineItem, type Stage } from "@/lib/store";
 
-export function dueLabel(v: PipelineItem): { text: string; overdue: boolean; which: "day4" | "day9" } | null {
-  if (v.stage !== "sent" || !v.followups) return null;
-  const now = Date.now();
-  for (const which of ["day4", "day9"] as const) {
-    const at = v.followups[which];
-    if (!at) continue;
-    const t = new Date(at).getTime();
-    const days = Math.ceil((t - now) / 86400000);
-    if (which === "day9" || days >= -2) {
-      return { text: days <= 0 ? `${which === "day4" ? "Day 4" : "Day 9"} follow-up due` : `${which === "day4" ? "Day 4" : "Day 9"} follow-up in ${days} day${days > 1 ? "s" : ""}`, overdue: days <= 0, which };
-    }
-  }
-  return null;
-}
+import { dueLabel } from "@/lib/pipeline";
 
-export function PipelineCard({ id, item, hook, onDragStart, onMove, onNotes }: { id: string; item: PipelineItem; hook?: string; onDragStart: () => void; onMove: (s: Stage) => void; onNotes: (n: string) => void }) {
+export function PipelineCard({ id, item, hook, onDragStart, onDragEnd, onMove, onNotes }: { id: string; item: PipelineItem; hook?: string; onDragStart: () => void; onDragEnd: () => void; onMove: (s: Stage) => void; onNotes: (n: string) => void }) {
   const p = personById.get(id);
   const [open, setOpen] = useState(false);
   if (!p) return null;
   const c = companyById.get(p.companyId)!;
   const due = dueLabel(item);
   return (
-    <article draggable onDragStart={onDragStart} className="cursor-grab rounded-xl bg-sheet p-3 shadow-panel transition-shadow duration-150 hover:shadow-lift active:cursor-grabbing">
+    <article draggable onDragStart={onDragStart} onDragEnd={onDragEnd} className="cursor-grab rounded-xl bg-sheet p-3 shadow-panel transition-shadow duration-150 hover:shadow-lift active:cursor-grabbing">
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2.5">
           <Monogram name={p.name} size={30} />
@@ -45,7 +32,7 @@ export function PipelineCard({ id, item, hook, onDragStart, onMove, onNotes }: {
       </div>
       <div className="mt-2 flex flex-wrap gap-1">
         {hook && <Chip>{hook}</Chip>}
-        {due && <Chip tone={due.overdue ? "red" : "amber"}>{due.text}</Chip>}
+        {due && <Link href={`/app/draft/${id}?kind=${due.which === "day4" ? "followup1" : "followup2"}`}><Chip tone={due.overdue ? "red" : "amber"}>{due.text}</Chip></Link>}
       </div>
       <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
         <select

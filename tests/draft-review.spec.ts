@@ -37,3 +37,22 @@ test("a rewrite preserves edits until accepted and restores the saved controls o
   await expect(button("What I built")).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByText("A line I wrote by hand.", { exact: true })).toHaveCount(0);
 });
+
+test("opens a reminder in its follow-up tab and advances it after marking it sent", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.route("**/api/draft", route => route.fulfill({ json: {
+    subject: "A follow-up", body: "Checking in.", factIds: [], claims: [], source: "template",
+  } }));
+  await page.request.post("/api/auth/demo");
+  await page.goto("/app/background?sample=riya");
+  await page.getByRole("button", { name: "Confirm and rank founders" }).click();
+  await page.waitForURL("**/app/founders");
+  await page.goto("/app/draft/pranay-prateek");
+  await page.getByRole("button", { name: "Mark as sent", exact: true }).click();
+  await page.getByRole("link", { name: "Pipeline", exact: true }).click();
+  await page.getByRole("link", { name: "Day 4 follow-up in 4 days" }).click();
+  await expect(page.getByRole("tab", { name: /Day 4/ })).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("button", { name: "Mark follow-up as sent" }).click();
+  await page.getByRole("link", { name: "Pipeline", exact: true }).click();
+  await expect(page.getByRole("link", { name: "Day 9 follow-up in 9 days" })).toBeVisible();
+});

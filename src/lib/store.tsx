@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { UserProfile } from "./types";
 import { EMPTY_PROFILE, SAMPLE_PROFILES } from "@/data/sample-profiles";
+import { followupDates } from "./pipeline";
 import { toast } from "sonner";
 
 export type AskMode = "internship" | "chat" | "contribution";
@@ -40,6 +41,7 @@ export interface PipelineItem {
   notes: string;
   events: { at: string; what: string }[];
   sentAt?: string;
+  followupsSent?: { day4?: string; day9?: string };
   followups?: { day4?: string; day9?: string };
 }
 
@@ -162,8 +164,11 @@ export function StoreProvider({ userId, userName, children }: { userId: string; 
       const next: PipelineItem = { ...prev, stage, events: [...prev.events, { at, what: what ?? `Moved to ${STAGES.find((x) => x.id === stage)?.label}` }] };
       if (stage === "sent" && !prev.sentAt) {
         next.sentAt = at;
-        const d = (n: number) => new Date(Date.now() + n * 86400000).toISOString();
-        next.followups = { day4: d(4), day9: d(9) };
+        next.followups = followupDates(new Date(at));
+      } else if (stage === "drafted" || stage === "shortlisted") {
+        delete next.sentAt;
+        delete next.followups;
+        delete next.followupsSent;
       }
       return { ...s, pipeline: { ...s.pipeline, [personId]: next } };
     });

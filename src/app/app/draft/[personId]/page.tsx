@@ -346,6 +346,17 @@ function DraftPage({ kind, setKind, mail }: { kind: Kind; setKind: (k: Kind) => 
                 <PenLine size={15} /> {editing ? "Done editing" : "Edit"}
               </Button>
               <OpenInGmail subject={draft.subject} body={draft.body} email={mail.session?.email ?? null} />
+              {kind !== "first" && state.pipeline[personId]?.stage === "sent" && (
+                <Button variant="ghost" disabled={Boolean(state.pipeline[personId].followupsSent?.[kind === "followup1" ? "day4" : "day9"])} onClick={() => {
+                  const when = kind === "followup1" ? "day4" : "day9";
+                  const at = new Date().toISOString();
+                  update(s => {
+                    const item = s.pipeline[personId];
+                    if (item?.stage !== "sent" || item.followupsSent?.[when]) return s;
+                    return { ...s, pipeline: { ...s.pipeline, [personId]: { ...item, followupsSent: { ...item.followupsSent, [when]: at }, events: [...item.events, { at, what: `${KIND_LABEL[kind]} sent` }] } } };
+                  });
+                }}>{state.pipeline[personId].followupsSent?.[kind === "followup1" ? "day4" : "day9"] ? "Follow-up marked as sent" : "Mark follow-up as sent"}</Button>
+              )}
               {kind === "first" && !["sent", "replied", "call", "closed"].includes(state.pipeline[personId]?.stage ?? "") && (
                 <Button variant="ghost" className="ml-auto" onClick={() => { setStage(personId, "sent", "Marked as sent"); toast.success("Marked as sent. Follow-ups are due on day 4 and day 9."); }}>
                   Mark as sent

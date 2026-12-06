@@ -7,8 +7,9 @@ import { clsx } from "clsx";
 import { PageHeader } from "@/components/app-shell/page-header";
 import { Button, buttonCls } from "@/components/ui";
 import { HookStats } from "@/components/pipeline/hook-stats";
-import { PipelineCard, dueLabel } from "@/components/pipeline/pipeline-card";
+import { PipelineCard } from "@/components/pipeline/pipeline-card";
 import { companyById, contacts, facts, personById } from "@/lib/data";
+import { dueLabel, pipelineCsv } from "@/lib/pipeline";
 import { commonGround } from "@/lib/score";
 import { STAGES, useStore, type Stage } from "@/lib/store";
 
@@ -19,7 +20,7 @@ export default function PipelinePage() {
   const { state, ready, setStage, update } = useStore();
   const [dragging, setDragging] = useState<string | null>(null);
   const [over, setOver] = useState<Stage | null>(null);
-  const items = Object.entries(state.pipeline);
+  const items = useMemo(() => Object.entries(state.pipeline).filter(([id]) => personById.has(id)), [state.pipeline]);
 
   const hookOf = useMemo(() => {
     const m = new Map<string, string>();
@@ -27,11 +28,15 @@ export default function PipelinePage() {
       const d = state.drafts[id];
       const p = personById.get(id);
       if (!p || !d) continue;
-      const sig = commonGround(state.profile, p, companyById.get(p.companyId)!, facts).signals.find((s) => s.label === d?.hook);
+      if (d.profileRevision !== state.profileRevision && d.hook) {
+        m.set(id, d.hook);
+        continue;
+      }
+      const sig = commonGround(state.profile, p, companyById.get(p.companyId)!, facts).signals.find((s) => s.label === d.hook);
       m.set(id, sig ? { college: "Alumni", employer: "Ex-colleague", community: "Community", hometown: "Hometown", city: "City" }[sig.kind] : "What I built");
     }
     return m;
-  }, [items, state.drafts, state.profile]);
+  }, [items, state.drafts, state.profile, state.profileRevision]);
 
   if (!ready) return null;
 
@@ -40,23 +45,24 @@ export default function PipelinePage() {
   const byHook = new Map<string, { sent: number; replied: number }>();
   for (const [id, v] of items) {
     if (!SENT.includes(v.stage)) continue;
-    const h = hookOf.get(id) ?? "What I built";
+    const h = hookOf.get(id) ?? "No recorded hook";
     const cur = byHook.get(h) ?? { sent: 0, replied: 0 };
     byHook.set(h, { sent: cur.sent + 1, replied: cur.replied + (REPLIED.includes(v.stage) ? 1 : 0) });
   }
   const dueToday = items.filter(([, v]) => v.stage === "sent" && dueLabel(v)?.overdue).length;
 
   function exportCsv() {
-    const rows = [["founder", "company", "stage", "hook", "sent_at", "day4_followup", "day9_followup", "notes", "email_status"]];
+    const rows = [["founder", "company", "stage", "hook", "sent_at", "day4_followup", "day9_followup", "notes", "email_status", "day4_sent_at", "day9_sent_at"]];
     for (const [id, v] of items) {
       const p = personById.get(id)!;
-      rows.push([p.name, companyById.get(p.companyId)!.name, v.stage, hookOf.get(id) ?? "", v.sentAt ?? "", v.followups?.day4 ?? "", v.followups?.day9 ?? "", v.notes, contacts.find((c) => c.personId === id)?.status ?? ""]);
+      rows.push([p.name, companyById.get(p.companyId)!.name, v.stage, hookOf.get(id) ?? "", v.sentAt ?? "", v.followups?.day4 ?? "", v.followups?.day9 ?? "", v.notes, contacts.find((c) => c.personId === id)?.status ?? "", v.followupsSent?.day4 ?? "", v.followupsSent?.day9 ?? ""]);
     }
-    const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+    const csv = pipelineCsv(rows);
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
     a.download = "knock-pipeline.csv";
     a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
   return (
@@ -91,7 +97,8 @@ export default function PipelinePage() {
                     setOver(col.id);
                   }}
                   onDragLeave={() => setOver(null)}
-                  onDrop={() => {
+                  onDrop={(e) => {
+                    e.preventDefault();
                     if (dragging && state.pipeline[dragging]?.stage !== col.id) setStage(dragging, col.id);
                     setDragging(null);
                     setOver(null);
@@ -110,6 +117,7 @@ export default function PipelinePage() {
                         item={v}
                         hook={hookOf.get(id)}
                         onDragStart={() => setDragging(id)}
+                        onDragEnd={() => { setDragging(null); setOver(null); }}
                         onMove={(s) => setStage(id, s)}
                         onNotes={(notes) => update((st) => ({ ...st, pipeline: { ...st.pipeline, [id]: { ...st.pipeline[id], notes } } }))}
                       />
