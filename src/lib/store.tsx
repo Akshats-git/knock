@@ -51,7 +51,9 @@ export interface KnockState {
 }
 
 const INITIAL: KnockState = { profile: EMPTY_PROFILE, profileSource: "none", confirmed: false, drafts: {}, pipeline: {}, dismissed: [], cvName: null };
-const KEY = "knock:v1";
+const LEGACY_KEY = "knock:v1";
+/** Set by the provider so the CV store below is per account too. */
+let activeUser = "anon";
 
 interface Ctx {
   state: KnockState;
@@ -62,22 +64,32 @@ interface Ctx {
 }
 const StoreCtx = createContext<Ctx | null>(null);
 
-export function StoreProvider({ children }: { children: React.ReactNode }) {
+export function StoreProvider({ userId, userName, children }: { userId: string; userName: string; children: React.ReactNode }) {
+  const KEY = `${LEGACY_KEY}:${userId}`;
   const [state, setState] = useState<KnockState>(INITIAL);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    activeUser = userId;
     try {
-      const raw = localStorage.getItem(KEY);
+      let raw = localStorage.getItem(KEY);
+      // Work saved before accounts existed moves to the first account that signs in on this browser.
+      const legacy = localStorage.getItem(LEGACY_KEY);
+      if (!raw && legacy) {
+        raw = legacy;
+        localStorage.setItem(KEY, legacy);
+        localStorage.removeItem(LEGACY_KEY);
+      }
       // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate from storage once on mount
       if (raw) setState({ ...INITIAL, ...JSON.parse(raw) });
+      else setState({ ...INITIAL, profile: { ...INITIAL.profile, name: userName } }); // a new account starts with its own name filled in
     } catch {}
     setReady(true);
-  }, []);
+  }, [KEY, userId, userName]);
 
   useEffect(() => {
     if (ready) localStorage.setItem(KEY, JSON.stringify(state));
-  }, [state, ready]);
+  }, [state, ready, KEY]);
 
   const update = useCallback((fn: (s: KnockState) => KnockState) => setState(fn), []);
   const setStage = useCallback((personId: string, stage: Stage, what?: string) => {
@@ -119,7 +131,7 @@ export async function saveCv(file: Blob) {
   const db = await idb();
   await new Promise<void>((res, rej) => {
     const tx = db.transaction("files", "readwrite");
-    tx.objectStore("files").put(file, "cv");
+    tx.objectStore("files").put(file, `cv:${activeUser}`);
     tx.oncomplete = () => res();
     tx.onerror = () => rej(tx.error);
   });
@@ -127,7 +139,7 @@ export async function saveCv(file: Blob) {
 export async function loadCv(): Promise<Blob | null> {
   const db = await idb();
   return new Promise((res) => {
-    const r = db.transaction("files").objectStore("files").get("cv");
+    const r = db.transaction("files").objectStore("files").get(`cv:${activeUser}`);
     r.onsuccess = () => res((r.result as Blob) ?? null);
     r.onerror = () => res(null);
   });

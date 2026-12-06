@@ -1,29 +1,10 @@
 import "server-only";
-import { SignJWT, jwtVerify } from "jose";
+import { ACCOUNT_COOKIE, readAccountToken, readToken, signToken, tokenReady } from "./token";
+
+export { readToken, signToken };
 import { cookies } from "next/headers";
 
 const COOKIE = "knock_session";
-
-function secret() {
-  const s = process.env.SESSION_SECRET || (process.env.NODE_ENV !== "production" ? "knock-dev-secret-change-me-in-production" : "");
-  return s ? new TextEncoder().encode(s) : null;
-}
-
-export async function signToken(payload: Record<string, string>, ttl: string) {
-  const key = secret();
-  if (!key) throw new Error("SESSION_SECRET is not set");
-  return new SignJWT(payload).setProtectedHeader({ alg: "HS256" }).setIssuedAt().setExpirationTime(ttl).sign(key);
-}
-
-export async function readToken<T extends Record<string, unknown>>(token: string): Promise<T | null> {
-  const key = secret();
-  if (!key) return null;
-  try {
-    return (await jwtVerify(token, key)).payload as T;
-  } catch {
-    return null;
-  }
-}
 
 /** The verified address of the person using this browser, or null. */
 export async function sessionEmail(): Promise<string | null> {
@@ -43,6 +24,22 @@ export async function clearSession() {
 }
 
 /** False in production when SESSION_SECRET is missing: links could not be signed. */
-export const sessionReady = () => secret() !== null;
+export const sessionReady = tokenReady;
 
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/** The signed-in account (sign-in, not the test-send address), or null. */
+export async function currentAccount() {
+  return readAccountToken((await cookies()).get(ACCOUNT_COOKIE)?.value);
+}
+
+export async function setAccount(a: { uid: string; email: string; name: string }) {
+  const token = await signToken({ ...a, purpose: "account" }, "30d");
+  (await cookies()).set(ACCOUNT_COOKIE, token, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 30 });
+}
+
+export async function clearAccount() {
+  const jar = await cookies();
+  jar.delete(ACCOUNT_COOKIE);
+  jar.delete(COOKIE);
+}

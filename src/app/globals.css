@@ -1,37 +1,55 @@
 @import "tailwindcss";
 
-/* Inland letter palette: pale blue paper, fountain-pen ink, postmark red. */
-:root {
-  --paper: #e9eff6;
+/*
+ * Knock: inland letters in fountain-pen ink.
+ * ink is a blue-black, not a grey-black; red belongs to postmarks and citation marks only.
+ */
+:root,
+:root.dark .force-light {
+  --paper: #f5f6f8;
   --sheet: #ffffff;
-  --ink: #1c2b4b;
-  --ink-faded: #5a6a86;
-  --rule: #c7d3e3;
-  --rule-soft: #dde5ef;
-  --postmark: #c2272d;
-  --verified: #2f7a57;
-  --amber: #9a6512;
-  --highlight: #fff4c2;
+  --inland: #e7eef6;
+  --ink: #0f1a3d;
+  --ink-faded: #5b6584;
+  --rule: #dde2eb;
+  --rule-soft: #edf0f5;
+  --postmark: #d6322a;
+  --verified: #1f7a4d;
+  --amber: #9a5d07;
+  --marigold: #f3b33d;
+  --highlight: #fcebbd;
+  --night: #0f1a3d;
+  --night-2: #16234d;
+  --night-text: #e7eef6;
+  --night-faded: #9aa6c4;
+  --night-rule: #24315c;
+  --shadow-panel: 0 1px 2px rgba(15, 26, 61, 0.04), 0 0 0 1px var(--rule);
+  --shadow-lift: 0 1px 2px rgba(15, 26, 61, 0.05), 0 12px 32px -12px rgba(15, 26, 61, 0.18), 0 0 0 1px var(--rule);
   color-scheme: light;
 }
 
 :root.dark {
-  --paper: #121a2b;
-  --sheet: #18233a;
-  --ink: #e6ecf5;
-  --ink-faded: #9aa9c2;
-  --rule: #2c3b58;
-  --rule-soft: #233149;
-  --postmark: #e0484e;
-  --verified: #4cae80;
-  --amber: #d9a441;
-  --highlight: #3a3418;
+  --paper: #0a1229;
+  --sheet: #101a39;
+  --inland: #15214a;
+  --ink: #e7eef6;
+  --ink-faded: #97a3c2;
+  --rule: #223058;
+  --rule-soft: #18244a;
+  --postmark: #f0574e;
+  --verified: #4fbf86;
+  --amber: #e2a94b;
+  --marigold: #f3b33d;
+  --highlight: #433513;
+  --shadow-panel: 0 0 0 1px var(--rule);
+  --shadow-lift: 0 16px 40px -16px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--rule);
   color-scheme: dark;
 }
 
 @theme inline {
   --color-paper: var(--paper);
   --color-sheet: var(--sheet);
+  --color-inland: var(--inland);
   --color-ink: var(--ink);
   --color-faded: var(--ink-faded);
   --color-rule: var(--rule);
@@ -39,16 +57,25 @@
   --color-postmark: var(--postmark);
   --color-verified: var(--verified);
   --color-amber: var(--amber);
+  --color-marigold: var(--marigold);
   --color-highlight: var(--highlight);
+  --color-night: var(--night);
+  --color-night-2: var(--night-2);
+  --color-night-text: var(--night-text);
+  --color-night-faded: var(--night-faded);
+  --color-night-rule: var(--night-rule);
   --font-sans: var(--font-ui);
   --font-serif: var(--font-letter);
   --text-xs: 12px;
   --text-sm: 13px;
   --text-base: 14px;
-  --text-letter: 16px;
-  --text-lg: 20px;
-  --text-xl: 28px;
+  --text-letter: 16.5px;
+  --text-lg: 18px;
+  --text-xl: 26px;
   --text-2xl: 40px;
+  --shadow-panel: var(--shadow-panel);
+  --shadow-lift: var(--shadow-lift);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html {
@@ -60,20 +87,31 @@ body {
   font-family: var(--font-ui), system-ui, sans-serif;
   font-size: 14px;
   line-height: 1.5;
-  font-feature-settings: "tnum" 0;
+  -webkit-font-smoothing: antialiased;
 }
 
 .tabular {
   font-variant-numeric: tabular-nums;
 }
 
+/* Display serif: Newsreader at its large optical size, set tight. */
+.display {
+  font-family: var(--font-letter), Georgia, serif;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  letter-spacing: -0.022em;
+  line-height: 1.02;
+}
+
 :focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: 6px;
+}
+.on-night :focus-visible {
+  outline-color: var(--night-text);
 }
 
-/* The palette's input sits in its own focused dialog; a ring there would be clipped by the dialog edge. */
 [cmdk-input]:focus-visible {
   outline: none;
 }
@@ -83,35 +121,42 @@ body {
   color: var(--ink);
 }
 
-/* The letter sheet: faint ruled lines under serif text. */
+/* The letter: inland-letter paper with faint ruled lines. */
 .ruled {
-  background-color: var(--sheet);
   background-image: repeating-linear-gradient(
     to bottom,
     transparent 0,
-    transparent calc(1.75rem - 1px),
-    var(--rule-soft) calc(1.75rem - 1px),
-    var(--rule-soft) 1.75rem
+    transparent calc(1.8rem - 1px),
+    color-mix(in srgb, var(--ink) 9%, transparent) calc(1.8rem - 1px),
+    color-mix(in srgb, var(--ink) 9%, transparent) 1.8rem
   );
-  background-position: 0 0.35rem;
-  line-height: 1.75rem;
+  background-position: 0 0.4rem;
+  line-height: 1.8rem;
 }
 
-/* Teacher's correction: uncited sentence. */
+/* An uncited sentence gets the teacher's red wavy line. */
 .uncited {
   text-decoration: underline wavy var(--postmark);
   text-decoration-thickness: 1.5px;
   text-underline-offset: 4px;
 }
 
-.airmail-edge {
-  background-image: repeating-linear-gradient(
-    -45deg,
-    var(--postmark) 0 10px,
-    transparent 10px 20px,
-    var(--ink) 20px 30px,
-    transparent 30px 40px
-  );
+/* Perforated edge, as on an inland letter's fold. */
+.perforation {
+  background-image: radial-gradient(circle at 50% 50%, var(--paper) 2.5px, transparent 3px);
+  background-size: 12px 8px;
+  background-repeat: repeat-x;
+}
+
+/* Film grain for the night sections, drawn once as an SVG. */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.09;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -120,5 +165,6 @@ body {
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

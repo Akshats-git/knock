@@ -1,26 +1,21 @@
 import type { Metadata } from "next";
-import { Newsreader, Schibsted_Grotesk } from "next/font/google";
+import { Geist, Newsreader } from "next/font/google";
 import { Toaster } from "sonner";
 import "./globals.css";
 
-const ui = Schibsted_Grotesk({ variable: "--font-ui", subsets: ["latin"] });
-const letter = Newsreader({
-  variable: "--font-letter",
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-});
+const ui = Geist({ variable: "--font-ui", subsets: ["latin"] });
+const letter = Newsreader({ variable: "--font-letter", subsets: ["latin"], style: ["normal", "italic"], axes: ["opsz"] });
 
 export const metadata: Metadata = {
-  title: "Knock: write to founders who might reply",
-  description:
-    "Find founders of Indian startups you share ground with, and write each a short, true, sourced email.",
+  title: "Knock: write to founders who might write back",
+  description: "Find founders of Indian startups you share ground with, and write each a short, true, sourced email.",
 };
 
-const themeScript = `try{var t=localStorage.getItem('knock:theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}`;
+const themeScript = `try{var t=localStorage.getItem('knock:theme');if(t==='dark')document.documentElement.classList.add('dark')}catch(e){}`;
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${ui.variable} ${letter.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang="en" className={`${ui.variable} ${letter.variable} h-full`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

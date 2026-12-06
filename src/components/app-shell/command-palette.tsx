@@ -9,9 +9,10 @@ import { rankFounders } from "@/lib/score";
 import { useStore } from "@/lib/store";
 import { useQueue } from "@/lib/queue";
 import { SAMPLE_PROFILES } from "@/data/sample-profiles";
+import { isDark, setTheme } from "./theme";
 
 const item =
-  "flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-[13.5px] text-ink data-[selected=true]:bg-rule-soft data-[disabled=true]:opacity-50";
+  "flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13.5px] text-ink data-[selected=true]:bg-rule-soft data-[disabled=true]:opacity-50";
 const group = "px-1 py-1 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-[11.5px] [&_[cmdk-group-heading]]:text-faded";
 
 /** Cmd/Ctrl+K: jump to a founder's draft, a page, or run an action. */
@@ -52,12 +53,12 @@ export function CommandPalette() {
       open={open}
       onOpenChange={setOpen}
       label="Command menu"
-      overlayClassName="fixed inset-0 z-50 bg-ink/25"
-      contentClassName="fixed top-[12vh] left-1/2 z-50 w-[min(560px,calc(100vw-2rem))] -translate-x-1/2 overflow-hidden rounded-xl bg-sheet shadow-[0_0_0_1px_var(--rule),0_24px_60px_-20px_rgba(28,43,75,0.45)]"
+      overlayClassName="fixed inset-0 z-50 bg-night/40 backdrop-blur-[2px]"
+      contentClassName="fixed top-[12vh] left-1/2 z-50 w-[min(560px,calc(100vw-2rem))] -translate-x-1/2 overflow-hidden rounded-2xl bg-sheet shadow-lift"
     >
       <div className="flex items-center gap-2 border-b border-rule px-3">
         <Search size={15} className="shrink-0 text-faded" />
-        <Command.Input placeholder="Search founders, companies or actions" className="h-11 w-full bg-transparent text-[14px] outline-none focus-visible:outline-none placeholder:text-faded/70" />
+        <Command.Input placeholder="Search founders, companies or actions" className="h-12 w-full bg-transparent text-[15px] outline-none focus-visible:outline-none placeholder:text-faded/70" />
       </div>
       <Command.List className="max-h-[min(60vh,420px)] overflow-y-auto p-1">
         <Command.Empty className="px-3 py-6 text-center text-[13px] text-faded">No match.</Command.Empty>
@@ -108,10 +109,7 @@ export function CommandPalette() {
             value="toggle dark theme"
             onSelect={() =>
               run(() => {
-                const dark = !document.documentElement.classList.contains("dark");
-                document.documentElement.classList.toggle("dark", dark);
-                localStorage.setItem("knock:theme", dark ? "dark" : "light");
-                window.dispatchEvent(new Event("knock:theme"));
+                setTheme(!isDark());
               })
             }
             className={item}
@@ -122,7 +120,7 @@ export function CommandPalette() {
 
         <Command.Group heading="Go to" className={group}>
           {[
-            ["/app/background", "Your background", UserRound],
+            ["/app/background", "Background", UserRound],
             ["/app/founders", "Founders", Users],
             ["/app/pipeline", "Pipeline", KanbanSquare],
             ["/app/data", "Data and method", Database],

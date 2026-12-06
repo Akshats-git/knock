@@ -5,7 +5,8 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ExternalLink, PenLine, X } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
-import { Button, Chip } from "./ui";
+import { Button, Chip, buttonCls } from "@/components/ui";
+import { Monogram } from "./monogram";
 import { EMAIL_BADGE, factsFor, fmtDate, host } from "@/lib/data";
 import { monthsSince, type Ranked } from "@/lib/score";
 import { useStore } from "@/lib/store";
@@ -14,7 +15,7 @@ import { tagLabel } from "@/lib/taxonomy";
 
 function FactRow({ f, highlight }: { f: Fact; highlight?: boolean }) {
   return (
-    <li className={highlight ? "-mx-2 rounded-md bg-highlight px-2 py-2" : "py-2"}>
+    <li className={highlight ? "-mx-3 rounded-lg bg-highlight/70 px-3 py-3" : "py-3"}>
       <div className="text-[14px]">{f.value}</div>
       <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[12px] text-faded">
         <a href={f.sourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 underline decoration-rule underline-offset-2 hover:text-ink">
@@ -22,7 +23,7 @@ function FactRow({ f, highlight }: { f: Fact; highlight?: boolean }) {
         </a>
         <span>checked {fmtDate(f.checkedAt)}</span>
       </div>
-      <blockquote className="mt-1 border-l-2 border-rule pl-2 font-serif text-[13px] italic text-faded">“{f.excerpt}”</blockquote>
+      <blockquote className="mt-1.5 border-l-2 border-rule pl-3 font-serif text-[14px] leading-snug italic text-faded">“{f.excerpt}”</blockquote>
     </li>
   );
 }
@@ -46,7 +47,7 @@ export function FounderDrawer({ row, onClose }: { row: Ranked | null; onClose: (
         <>
           <motion.div
             key="scrim"
-            className="fixed inset-0 z-40 bg-ink/20"
+            className="fixed inset-0 z-40 bg-night/30 backdrop-blur-[1px]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -58,18 +59,16 @@ export function FounderDrawer({ row, onClose }: { row: Ranked | null; onClose: (
             role="dialog"
             aria-modal="true"
             aria-label={`${row.person.name}, ${row.company.name}`}
-            className="fixed inset-y-0 right-0 z-50 flex w-full max-w-[520px] flex-col bg-sheet shadow-[-1px_0_0_var(--rule),-24px_0_48px_-24px_rgba(28,43,75,0.25)]"
+            className="fixed inset-y-0 right-0 z-50 flex w-full max-w-[540px] flex-col bg-sheet shadow-[-1px_0_0_var(--rule),-32px_0_64px_-32px_rgba(15,26,61,0.35)]"
             initial={reduce ? { opacity: 0 } : { x: "100%" }}
             animate={reduce ? { opacity: 1 } : { x: 0 }}
             exit={reduce ? { opacity: 0 } : { x: "100%" }}
             transition={{ type: "tween", ease: [0.32, 0.72, 0, 1], duration: 0.28 }}
           >
             <DrawerBody row={row} onClose={onClose} closeRef={closeRef} />
-            <div className="flex flex-wrap items-center gap-2 border-t border-rule px-5 py-3">
-              <Link href={`/app/draft/${row.person.id}`} className="contents">
-                <Button variant="primary">
-                  <PenLine size={15} /> Draft email
-                </Button>
+            <div className="flex flex-wrap items-center gap-2 border-t border-rule-soft bg-paper/60 px-6 py-3.5">
+              <Link href={`/app/draft/${row.person.id}`} className={buttonCls("primary")}>
+                <PenLine size={15} /> Draft email
               </Link>
               {!state.pipeline[row.person.id] && (
                 <Button onClick={() => setStage(row.person.id, "shortlisted", "Shortlisted")}>Shortlist</Button>
@@ -105,29 +104,32 @@ function DrawerBody({ row, onClose, closeRef }: { row: Ranked; onClose: () => vo
 
   return (
     <div className="flex-1 overflow-y-auto">
-      <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-rule bg-sheet px-5 py-4">
-        <div>
-          <h2 className="text-lg font-semibold tracking-tight">{person.name}</h2>
-          <p className="text-faded">
-            {person.role}, {company.name}
-          </p>
+      <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-rule-soft bg-sheet/95 px-6 py-5 backdrop-blur">
+        <div className="flex min-w-0 items-center gap-3.5">
+          <Monogram name={person.name} size={44} />
+          <div className="min-w-0">
+            <h2 className="display truncate text-[26px]">{person.name}</h2>
+            <p className="truncate text-[13.5px] text-faded">
+              {person.role}, {company.name}
+            </p>
+          </div>
         </div>
-        <button ref={closeRef} onClick={onClose} className="rounded-md p-1.5 text-faded hover:bg-rule-soft hover:text-ink" aria-label="Close">
+        <button ref={closeRef} onClick={onClose} className="rounded-full p-2 text-faded hover:bg-rule-soft hover:text-ink" aria-label="Close">
           <X size={18} />
         </button>
       </div>
 
-      <div className="space-y-7 px-5 py-5">
+      <div className="space-y-9 px-6 py-6">
         <section>
-          <h3 className="text-[13px] font-semibold">Why they rank here</h3>
+          <h3 className="text-[14px] font-semibold">Why they rank here</h3>
           <div className="mt-2 grid grid-cols-3 gap-2 text-center">
             {[
               { k: "Common ground", v: common.score },
               { k: "Company fit", v: fit.score },
               { k: "Reachability", v: Math.round(row.reach * 100) },
             ].map((x) => (
-              <div key={x.k} className="rounded-md bg-paper px-2 py-2">
-                <div className="tabular text-lg font-semibold">{x.v}</div>
+              <div key={x.k} className="rounded-lg bg-paper px-2 py-3">
+                <div className="display tabular text-[28px]">{x.v}</div>
                 <div className="text-[11.5px] text-faded">{x.k}</div>
               </div>
             ))}
@@ -160,7 +162,7 @@ function DrawerBody({ row, onClose, closeRef }: { row: Ranked; onClose: () => vo
         </section>
 
         <section>
-          <h3 className="text-[13px] font-semibold">Email</h3>
+          <h3 className="text-[14px] font-semibold">Email</h3>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <Chip tone={badge.tone}>{badge.label}</Chip>
             {contact?.pattern && <span className="text-[13px] text-faded">format {contact.pattern}{company.domain}</span>}
@@ -171,7 +173,7 @@ function DrawerBody({ row, onClose, closeRef }: { row: Ranked; onClose: () => vo
         </section>
 
         <section>
-          <h3 className="text-[13px] font-semibold">About {person.name.split(" ")[0]}</h3>
+          <h3 className="text-[14px] font-semibold">About {person.name.split(" ")[0]}</h3>
           {personFacts.length ? (
             <ul className="mt-1 divide-y divide-rule-soft">
               {personFacts.map((f) => (
@@ -184,7 +186,7 @@ function DrawerBody({ row, onClose, closeRef }: { row: Ranked; onClose: () => vo
         </section>
 
         <section>
-          <h3 className="text-[13px] font-semibold">{company.name}</h3>
+          <h3 className="text-[14px] font-semibold">{company.name}</h3>
           <p className="mt-1 text-[14px]">{company.description}</p>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {company.lastFunding && (

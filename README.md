@@ -4,7 +4,7 @@ Write to founders who might write back.
 
 Knock helps an engineering student in India find founders of startups they would actually join, ranks those founders by what the student shares with them, and drafts a short email where every claim links to its source.
 
-**Flow:** add your background (CV or sample student) → see founders ranked by common ground and company fit → review a grounded draft on the letter sheet → send a test to yourself → track replies on the pipeline board.
+**Flow:** landing page → create an account (or try the demo) → add your background (CV or sample student) → see founders ranked by common ground and company fit → review a grounded draft on the letter sheet → send a test to yourself → track replies on the pipeline board.
 
 ## Run it
 
@@ -27,10 +27,12 @@ If Ollama is not running, drafts come from a deterministic template and CVs are 
 | --- | --- |
 | `OLLAMA_MODEL` | Which local model writes drafts (default `qwen2.5:7b`; `qwen2.5:3b` is faster on machines with less memory) |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Real test sends, for example Gmail SMTP with an app password, or Brevo |
-| `SESSION_SECRET` | Signs the verified-address cookie. Required in production |
+| `SESSION_SECRET` | Signs the account and verified-address cookies. Required in production |
 | `APP_URL` | Base URL used in verification links |
 
 No database is needed: seed data ships in the repo, and user state lives in the browser.
+
+**Accounts** (`src/lib/accounts.ts`, `src/app/api/auth`, `src/proxy.ts`): sign up with name, email and password, or press "Try the demo" to use a shared demo account with a sample student loaded. Accounts are stored in `data/private/accounts.json` (gitignored) with scrypt-hashed passwords, and the session is a signed http-only cookie. `/app` requires an account. Each account keeps its own background, drafts and pipeline in the browser. A hosted version would move accounts and state to Postgres.
 
 ## How it works
 
@@ -60,8 +62,13 @@ No database is needed: seed data ships in the repo, and user state lives in the 
 ## Repo map
 
 ```
-src/app/            landing, /app/{background,founders,draft/[id],pipeline,data}, API routes
-src/lib/            types, normalisation, scoring, drafting checks, store, session, mailer
+src/app/(marketing) landing page and public /method page
+src/app/(auth)      /sign-in and /sign-up
+src/app/app/        /app/{background,founders,draft/[id],pipeline,data}
+src/app/api/        auth, draft, CV parsing, verification and test-send routes
+src/components/     ui/ primitives, brand/, marketing/, auth/, app-shell/, and one folder per app screen
+src/lib/            types, normalisation, scoring, drafting checks, store, accounts, session, mailer
+src/proxy.ts        sends signed-out visitors from /app to /sign-in
 src/data/           seed facts, sample students, email statuses and sample summary
 pipeline/           email-finding waterfall (Python)
 scripts/            seed export, screenshot walkthrough
