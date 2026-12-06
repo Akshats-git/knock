@@ -1,20 +1,60 @@
-/** The night panel beside the auth form: one real sentence from the sample letter, with its source. */
+"use client";
+
+import TextType from "@/components/reactbits/TextType";
+import Threads from "@/components/reactbits/Threads";
+import GlareHover from "@/components/reactbits/GlareHover";
+
+const LINES = [
+  "I am a final-year student at IIT Madras, where you studied too.",
+  "I built tracelite, a tiny OpenTelemetry exporter for Python scripts.",
+  "Would you be open to a 15-minute call about an internship?",
+];
+
+/** Cobalt panel beside the auth form: a letter typing itself over drifting threads. */
 export function AuthAside() {
   return (
-    <aside className="on-night grain relative hidden overflow-hidden bg-night text-night-text lg:flex lg:flex-col lg:justify-center lg:gap-14 lg:p-16">
-      <div aria-hidden className="pointer-events-none absolute -right-40 -bottom-40 h-[700px] w-[700px] rounded-full bg-[radial-gradient(closest-side,rgba(231,238,246,0.09),transparent)]" />
-      <p className="display relative max-w-[16ch] text-[40px] xl:text-[48px]">Every line you send is one you can back up.</p>
-      <figure className="relative">
-        <div className="max-w-[440px] rotate-[-0.8deg] rounded-[4px] bg-[#e9eff7] p-7 text-[#0f1a3d] shadow-[0_40px_80px_-30px_rgba(0,0,0,0.7)]">
-          <p className="ruled font-serif text-[18px]">
-            I am a final-year student at IIT Madras, where you studied too.<sup className="ml-0.5 font-sans text-[10.5px] font-semibold text-[#d6322a]">1</sup> I built tracelite, a tiny OpenTelemetry exporter for Python scripts.<sup className="ml-0.5 font-sans text-[10.5px] font-semibold text-[#d6322a]">2</sup>
-          </p>
+    <aside className="on-night relative hidden overflow-hidden bg-night text-white lg:flex lg:flex-col lg:justify-center lg:gap-12 lg:p-16">
+      <div className="absolute inset-0 opacity-60">
+        <Threads
+          color="#ffffff"
+          amplitude={1.4}
+          distance={0.25}
+          lineCount={22}
+          enableMouseInteraction
+        />
+      </div>
+      <p className="display relative max-w-[16ch] text-[40px] xl:text-[50px]">
+        Every line you send is one you can back up.
+      </p>
+      <GlareHover
+        width="100%"
+        background="#ffffff"
+        borderRadius="16px"
+        borderColor="transparent"
+        glareColor="#3355ff"
+        glareOpacity={0.18}
+        className="relative max-w-[460px] rotate-[-1deg] shadow-[0_40px_80px_-30px_rgba(10,20,120,0.6)]"
+      >
+        <div className="w-full p-7 text-ink">
+          <div className="mb-3 flex items-center justify-between text-[12.5px] text-faded">
+            <span>To Pranay Prateek, SigNoz</span>
+            <span className="rounded-full bg-[#fff1e8] px-2 py-0.5 font-medium text-postmark">
+              Sourced
+            </span>
+          </div>
+          <TextType
+            as="p"
+            text={LINES}
+            className="min-h-[5.4rem] font-serif text-[19px] leading-[1.8rem]"
+            typingSpeed={38}
+            pauseDuration={1800}
+            deletingSpeed={18}
+            cursorCharacter="|"
+            cursorColor="#3355ff"
+            loop
+          />
         </div>
-        <figcaption className="mt-6 space-y-1.5 text-[13px]">
-          <div className="flex gap-2.5"><span className="font-semibold text-[#f0574e]">1</span><span className="text-night-faded">The founder&apos;s education, quoted from a public profile</span></div>
-          <div className="flex gap-2.5"><span className="font-semibold text-[#f0574e]">2</span><span className="text-night-faded">From your CV</span></div>
-        </figcaption>
-      </figure>
+      </GlareHover>
     </aside>
   );
 }
