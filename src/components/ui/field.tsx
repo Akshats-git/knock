@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Chip } from "./chip";
 
 export const inputCls =
-  "w-full rounded-lg bg-sheet px-3 h-10 text-[14px] shadow-[0_0_0_1px_var(--rule)] outline-none transition-shadow duration-150 hover:shadow-[0_0_0_1px_var(--ink-faded)] focus:shadow-[0_0_0_2px_var(--ink)] placeholder:text-faded/60";
+  "w-full rounded-lg bg-sheet px-3 h-10 text-[14px] shadow-[0_0_0_1px_var(--rule)] outline-none transition-shadow duration-150 hover:shadow-[0_0_0_1px_var(--ink-faded)] focus:shadow-[0_0_0_2px_var(--cobalt)] placeholder:text-faded/60";
 
 export function Field({ label, hint, error, children }: { label: string; hint?: string; error?: string; children: React.ReactNode }) {
   return (
