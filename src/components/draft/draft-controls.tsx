@@ -9,7 +9,7 @@ import type { Signal } from "@/lib/score";
 export interface WriterStatus { running: boolean; ready: boolean; model: string }
 
 /** What the draft leads with and asks for, and the rewrite action. */
-export function DraftControls({ signals, hook, setHook, ask, setAsk, busy, canWrite, hasDraft, edited, onGenerate }: {
+export function DraftControls({ signals, hook, setHook, ask, setAsk, busy, canWrite, hasDraft, onGenerate }: {
   signals: Signal[];
   hook: string | null;
   setHook: (h: string | null) => void;
@@ -18,7 +18,6 @@ export function DraftControls({ signals, hook, setHook, ask, setAsk, busy, canWr
   busy: boolean;
   canWrite: boolean;
   hasDraft: boolean;
-  edited: boolean;
   onGenerate: () => void;
 }) {
   return (
@@ -40,7 +39,6 @@ export function DraftControls({ signals, hook, setHook, ask, setAsk, busy, canWr
         {busy ? <Loader2 size={15} className="animate-spin motion-reduce:animate-none" /> : <RefreshCw size={15} />}
         {hasDraft ? "Rewrite draft" : "Write draft"}
       </Button>
-      {edited && <p className="mt-2 text-[12px] text-faded">You can review a rewrite before replacing your edits.</p>}
     </section>
   );
 }

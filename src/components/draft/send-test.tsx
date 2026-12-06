@@ -135,12 +135,12 @@ export function SendTest({ personId, subject, body, kind, disabled, session, ses
               <div className="pr-4">
                 <MailCheck size={18} className="text-verified" />
                 <p className="mt-2 font-medium">Check {email}</p>
-                <p className="mt-1 text-[13px] text-faded">Open the link we sent. It brings you back here, and test sends will go only to that address.</p>
+                <p className="mt-1 text-[13px] text-faded">Open the link we sent to confirm it.</p>
               </div>
             ) : (
               <form onSubmit={startVerify} className="pr-4">
                 <p className="font-medium">Where should test emails go?</p>
-                <p className="mt-1 text-[13px] text-faded">We send a one-time link to prove the address is yours. Test emails can only ever go there.</p>
+                <p className="mt-1 text-[13px] text-faded">Test emails only ever go to this address.</p>
                 <input ref={inputRef} type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@gmail.com" className={`${inputCls} mt-3`} aria-label="Your email" />
                 {verifyError && <p role="alert" className="mt-2 text-postmark">{verifyError}</p>}
                 <Button variant="primary" className="mt-2 w-full" disabled={phase === "linking"}>
@@ -162,7 +162,7 @@ function PreviewDialog({ subject, body, onClose }: { subject: string; body: stri
     <Modal label="Test send preview" className="items-end justify-center p-4 sm:items-center" onClose={onClose}>
       <div className="max-h-full w-full max-w-lg overflow-y-auto rounded-2xl bg-sheet p-6 shadow-lift">
         <p className="display text-[24px]">Preview of the test email</p>
-        <p className="mt-1 text-[13px] text-faded">This deployment has no mail server configured, so nothing was sent. With SMTP set, this exact email goes to your confirmed address only.</p>
+        <p className="mt-1 text-[13px] text-faded">No mail server is set up, so nothing was sent.</p>
         <div className="mt-4 rounded-lg bg-inland p-4 text-[13px]">
           <div><span className="text-faded">Subject:</span> {subject}</div>
           <pre className="mt-3 font-serif text-[15px] leading-relaxed whitespace-pre-wrap break-words">{body}</pre>

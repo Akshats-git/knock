@@ -377,7 +377,6 @@ function DraftPage({ kind, setKind, mail }: { kind: Kind; setKind: (k: Kind) => 
             busy={busy || queued}
             canWrite={!rewrite && (kind === "first" || Boolean(first))}
             hasDraft={Boolean(draft)}
-            edited={Boolean(draft && draft.body !== draft.generatedBody)}
             onGenerate={() => generate({ keepEdits: true })}
           />
           {coachRes && <CoachCard result={coachRes} />}
