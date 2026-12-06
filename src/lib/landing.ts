@@ -38,8 +38,6 @@ export function sampleRanking(n = 5) {
     .map((r) => ({ id: r.person.id, name: r.person.name, role: r.person.role.replace(/^Co-founder & /, ""), company: r.company.name, connection: r.common.signals[0]?.label ?? null, fit: r.fit.score }));
 }
 
-/** Company names for the landing marquee, in alphabetical order. */
-export const companyNames = () => [...new Set(companies.map((c) => c.name))].sort((a, b) => a.localeCompare(b));
 
 export function landingStats() {
   const s = sample.summary;
