@@ -2,7 +2,7 @@ import { z } from "zod";
 import { llmJSON } from "@/lib/llm";
 import { companyById, facts, personById } from "@/lib/data";
 import { commonGround } from "@/lib/score";
-import { ASK_LABEL, CLICHES, buildPack, checkBody, templateDraft } from "@/lib/draft";
+import { CLICHES, SLOT_ORDER, buildPack, checkBody, frameLetter, slotProblem, templateDraft, templateSlots, templateSubject, type SlotName } from "@/lib/draft";
 import type { UserProfile } from "@/lib/types";
 
 export const maxDuration = 60;
@@ -18,33 +18,25 @@ const Req = z.object({
   firstEmail: z.string().optional(), // for follow-ups
 });
 
-const Out = z.object({
-  subject: z.string(),
-  body: z.string(),
-  claims: z.array(z.object({ sentence: z.string(), factIds: z.array(z.string()) })).catch([]),
-});
-
-const DRAFT_SCHEMA = {
+const str = { type: "string" };
+// Small local models are far more reliable filling named slots than writing a whole email.
+const SLOT_SCHEMA = {
   type: "object",
-  properties: {
-    subject: { type: "string" },
-    body: { type: "string" },
-    claims: { type: "array", items: { type: "object", properties: { sentence: { type: "string" }, factIds: { type: "array", items: { type: "string" } } }, required: ["sentence", "factIds"] } },
-  },
-  required: ["subject", "body", "claims"],
+  properties: { subject: str, hook: str, company: str, built: str, extra: str, ask: str },
+  required: ["subject", "hook", "company", "built", "extra", "ask"],
 };
+const FOLLOWUP_SCHEMA = { type: "object", properties: { paragraph: str }, required: ["paragraph"] };
 
-const SYSTEM = `You write short cold emails from an engineering student in India to a startup founder.
-Hard rules:
-- Use ONLY the facts in FACTS. Every sentence that states a fact must be backed by one or more fact ids. Never invent numbers, names, dates, or achievements.
-- 70 to 130 words in the body, excluding greeting and sign-off. Plain, specific, warm, not salesy.
-- Open with the HOOK in the first or second sentence if one is given.
-- Include one sentence on what the student built, using a project fact.
-- End with exactly one specific question matching ASK. No other question marks.
-- Subject: under 7 words, no clickbait.
-- Never use: ${CLICHES.slice(0, 10).join("; ")}.
-- Greeting "Hi <first name>," and sign-off "Thanks,\\n<student full name>".
-Return JSON: {"subject": string, "body": string (use \\n for line breaks), "claims": [{"sentence": string (exact sentence from body), "factIds": string[]}]}`;
+const SYSTEM = `You help an engineering student in India write a short cold email to a startup founder.
+Write as the student ("I"), speaking to the founder ("you"). Plain, specific, warm. No greeting and no sign-off: those are added for you.
+Use ONLY the FACTS given. Never invent achievements, numbers, dates or names. Copy names exactly as written in FACTS.
+Never use: ${[...CLICHES.slice(0, 8), "excited", "passionate", "innovative"].join("; ")}.`;
+
+const ASK_SPEC = {
+  internship: (c: string) => `ask if they would be open to a 15-minute call about an engineering internship at ${c}`,
+  chat: () => `ask for 15 minutes of their time to learn how they think about their field`,
+  contribution: (c: string) => `offer to build a small prototype for ${c}'s product and ask if that would be useful`,
+};
 
 export async function POST(req: Request) {
   const parsed = Req.safeParse(await req.json());
@@ -58,45 +50,97 @@ export async function POST(req: Request) {
   const hook = hookLabel ? (cg.signals.find((s) => s.label === hookLabel) ?? null) : null;
   const fullPack = buildPack(profile, person, company, facts);
   const pack = selected?.length ? fullPack.filter((p) => selected.includes(p.id) || (hook && hook.factIds.includes(p.id))) : fullPack;
-  const names = [profile.name, person.name, person.name.split(" ")[0], profile.name.split(" ")[0]];
+  const first = person.name.split(" ")[0];
+  const names = [profile.name, person.name, first, profile.name.split(" ")[0]];
+  const factsBlock = ["FACTS:", ...pack.map((p) => `- ${p.text}`)].join("\n");
 
-  const userMsg = [
-    `STUDENT: ${profile.name}`,
-    `FOUNDER: ${person.name}, ${person.role}, ${company.name}`,
-    `COMPANY: ${company.name}: ${company.description}`,
-    `HOOK: ${hook ? hook.detail + ` (fact ids: ${hook.factIds.join(", ") || "none"})` : "none; lead with what the student built"}`,
-    `ASK: ${ASK_LABEL[ask]}${ask === "contribution" ? " (offer to build a small prototype for their product)" : ""}`,
-    kind !== "first" ? `THIS IS A ${kind === "followup1" ? "DAY-4" : "DAY-9, FINAL"} FOLLOW-UP to this first email; 40-70 words, no new claims beyond FACTS, reference the first email briefly:\n${firstEmail ?? ""}` : "",
-    edits ? `The student edited the previous draft. Keep every sentence they wrote unless it breaks a rule:\n${edits}` : "",
-    "FACTS:",
-    ...pack.map((p) => `[${p.id}] ${p.text}`),
-  ].filter(Boolean).join("\n");
+  let subject: string;
+  let body: string;
+  let source: "llm" | "template" = "template";
+  let model: string | undefined;
+  const replaced: { slot: string; reason: string }[] = [];
 
-  const llm = await llmJSON<unknown>({ system: SYSTEM, user: userMsg, schema: DRAFT_SCHEMA, temperature: 0.5 });
-  let subject: string, body: string, claims: { sentence: string; factIds: string[] }[] = [], source: "llm" | "template" = "template";
-  const llmOut = llm ? Out.safeParse(llm.data) : null;
-  if (llmOut?.success) {
-    ({ subject, body, claims } = llmOut.data);
-    source = "llm";
+  if (kind === "first") {
+    const hookTerm = hook ? hook.label.replace(/^(Ex-|From )/, "") : null;
+    const fallback = templateSlots({ user: profile, company, hook, ask, pack });
+    const user = [
+      `STUDENT: ${profile.name}. ${profile.headline}`,
+      `FOUNDER: ${person.name}, ${person.role} at ${company.name}. ${company.name}: ${company.description}`,
+      "",
+      `Write these, each as ONE sentence. You are ${profile.name.split(" ")[0]} writing TO ${first}: every sentence except the ask uses "I" or "my", and calls ${first} "you". Never write ${first}'s name.`,
+      `- hook: ${hook ? `open with what you share, for example "Like you, I ..." (${hook.detail.replace(/^You and \w+ both/, "you both").replace(/^You /, "you ")}). It must contain the words "${hookTerm}".` : "introduce yourself in one line using your one-liner."}`,
+      `- company: "I read that ${company.name} ..." or "I noticed ${company.name} ...", using a fact about ${company.name}.`,
+      `- built: "I built ..." using one project fact, with its full detail and its numbers exactly as written (15 to 35 words).`,
+      `- extra: "My work is mostly in ..." naming two or three of your skills that fit ${company.name}. Or "" if nothing fits.`,
+      `- ask: one question that ${ASK_SPEC[ask](company.name)}. 12 to 25 words, ends with "?".`,
+      `- subject: 3 to 6 words, no clickbait.`,
+      edits ? `\nThe student edited an earlier version. Reuse their sentences where they fit:\n${edits}` : "",
+      "",
+      factsBlock,
+    ].join("\n");
+
+    const llm = await llmJSON<Record<string, string>>({ system: SYSTEM, user, schema: SLOT_SCHEMA, temperature: 0.4 });
+    if (llm) {
+      source = "llm";
+      model = llm.model;
+      const ctx = { pack, names, company: company.name, hookTerm, founder: person.name };
+      const slots = Object.fromEntries(
+        SLOT_ORDER.map((k: SlotName) => {
+          const text = String(llm.data[k] ?? "").replace(/\s+/g, " ").trim();
+          const problem = slotProblem(k, text, ctx);
+          if (problem) {
+            if (fallback[k] || text) replaced.push({ slot: k, reason: problem });
+            return [k, fallback[k]];
+          }
+          return [k, text];
+        }),
+      ) as Record<SlotName, string>;
+      const subj = String(llm.data.subject ?? "").trim().replace(/^subject:\s*/i, "");
+      const subjWords = subj.split(/\s+/).filter(Boolean).length;
+      subject = subjWords >= 2 && subjWords <= 6 && !/[!?]/.test(subj) ? subj : templateSubject(hook, profile, company);
+      body = frameLetter(first, SLOT_ORDER.map((k) => slots[k]).filter(Boolean).join(" "), profile.name);
+      // If the model's sentences were almost all replaced, say so plainly.
+      if (replaced.length >= 4) {
+        source = "template";
+        model = undefined;
+      }
+    } else {
+      ({ subject, body } = templateDraft({ user: profile, person, company, hook, ask, pack, kind }));
+    }
   } else {
-    ({ subject, body } = templateDraft({ user: profile, person, company, hook, ask, pack, kind }));
+    const tpl = templateDraft({ user: profile, person, company, hook, ask, pack, kind });
+    subject = tpl.subject;
+    body = tpl.body;
+    const user = [
+      `Write a ${kind === "followup1" ? "polite day-4 follow-up" : "final, day-9 follow-up that says this is the last note"} to ${person.name} about this first email:`,
+      firstEmail ?? "",
+      `One short paragraph, 30 to 60 words. Refer back to the first email. Add no new claims beyond FACTS. At most one question. ${kind === "followup2" ? `Offer to build something small for ${company.name}.` : ""}`,
+      "",
+      factsBlock,
+    ].join("\n");
+    const llm = await llmJSON<{ paragraph: string }>({ system: SYSTEM, user, schema: FOLLOWUP_SCHEMA, temperature: 0.4 });
+    const para = llm?.data.paragraph?.replace(/\s+/g, " ").trim() ?? "";
+    const words = para.split(/\s+/).filter(Boolean).length;
+    const checked = checkBody(para, pack, [], names);
+    const ok =
+      llm && words >= 20 && words <= 90 && (para.match(/\?/g) ?? []).length <= 1 &&
+      !CLICHES.some((c) => para.toLowerCase().includes(c)) && !/^(hi|hello|dear)\b/i.test(para) &&
+      checked.every((s) => !s.badNumbers.length && !(s.needsCitation && !s.factIds.length));
+    if (ok) {
+      body = frameLetter(first, para, profile.name, kind === "followup2" ? "Best" : "Thanks");
+      source = "llm";
+      model = llm.model;
+    } else if (llm) replaced.push({ slot: "paragraph", reason: "failed checks" });
   }
 
-  // Server-side grounding check. If the LLM invented numbers, fall back to the template.
-  let checked = checkBody(body, pack, claims, names);
-  if (source === "llm" && checked.some((s) => s.badNumbers.length)) {
-    ({ subject, body } = templateDraft({ user: profile, person, company, hook, ask, pack, kind }));
-    claims = [];
-    source = "template";
-    checked = checkBody(body, pack, claims, names);
-  }
-
+  const checked = checkBody(body, pack, [], names);
   return Response.json({
     subject,
     body,
     claims: checked.map((s) => ({ sentence: s.text, factIds: s.factIds })),
     source,
-    model: source === "llm" ? llm?.model : undefined,
+    model,
+    replaced,
     factIds: pack.map((p) => p.id),
   });
 }

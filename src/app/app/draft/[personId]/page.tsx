@@ -86,7 +86,7 @@ function DraftPage() {
         const j = await res.json();
         if (!res.ok) throw new Error(j.error);
         const d: Draft = {
-          subject: j.subject, body: j.body, claims: j.claims, askMode: ask, hook, factIds: j.factIds, source: j.source, model: j.model, kind,
+          subject: j.subject, body: j.body, claims: j.claims, askMode: ask, hook, factIds: j.factIds, source: j.source, model: j.model, replaced: j.replaced, kind,
           generatedBody: j.body, updatedAt: new Date().toISOString(),
         };
         update((s) => ({ ...s, drafts: { ...s.drafts, [key]: d } }));
@@ -298,7 +298,10 @@ function DraftPage() {
 
             {draft && !busy && (
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-rule-soft px-5 py-2 text-[12px] text-faded sm:px-8">
-                <span>{draft.source === "llm" ? `Written by ${draft.model}, locally through Ollama` : "Written from a template with your facts"}</span>
+                <span title={draft.replaced?.length ? draft.replaced.map((r) => `${r.slot}: ${r.reason}`).join("\n") : undefined}>
+                  {draft.source === "llm" ? `Written by ${draft.model}, locally through Ollama` : "Written from a template with your facts"}
+                  {draft.source === "llm" && draft.replaced?.length ? `; ${draft.replaced.length} sentence${draft.replaced.length > 1 ? "s" : ""} from the template` : ""}
+                </span>
                 <span>{uncited ? <span className="text-postmark">{uncited} uncited sentence{uncited > 1 ? "s" : ""}</span> : "Every claim has a source"}</span>
                 <span className="ml-auto hidden sm:inline">
                   {editing ? <>Press <Kbd>Esc</Kbd> to finish</> : <>Press <Kbd>E</Kbd> or double-click to edit</>}

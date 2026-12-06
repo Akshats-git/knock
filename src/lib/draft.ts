@@ -68,7 +68,7 @@ export function templateDraft(opts: { user: UserProfile; person: Person; company
   const first = person.name.split(" ")[0];
   const me = user.name;
   const project = user.projects.find((p) => p.name && p.summary);
-  const sector = tagLabel(company.sectorTags[0] ?? "software").split(" ").map((w) => (/^[A-Z][a-z]+$/.test(w) ? w.toLowerCase() : w)).join(" ");
+  const sector = sectorOf(company);
 
   if (kind !== "first") {
     const body =
@@ -78,32 +78,96 @@ export function templateDraft(opts: { user: UserProfile; person: Person; company
     return { subject: `Re: ${templateSubject(hook, user, company)}`, body };
   }
 
-  const lines: string[] = [];
-  if (hook?.kind === "college") lines.push(`Like you, I studied at ${hook.label}; I'm ${aRole(user.headline, hook.label)}.`);
-  else if (hook?.kind === "employer") lines.push(`I interned at ${hook.label.replace(/^Ex-/, "")}, where you also worked, and I'm ${aRole(user.headline)}.`);
-  else if (hook?.kind === "community") lines.push(`We share a community: like you, I am part of ${hook.label}.`);
-  else if (hook?.kind === "hometown") lines.push(`I'm ${aRole(user.headline)}, and like you, I'm ${hook.label.replace(/^From/, "from")}.`);
-  else lines.push(`I'm ${aRole(user.headline)}.`);
+  const slots = templateSlots({ user, company, hook, ask, pack });
+  const lines = SLOT_ORDER.map((k) => slots[k]).filter(Boolean);
 
+  return { subject: templateSubject(hook, user, company), body: frameLetter(first, lines.join(" "), user.name) };
+}
+
+/** The server owns the greeting and sign-off, so the model can never address the wrong person. */
+export function frameLetter(founderFirst: string, inner: string, studentName: string, signoff = "Thanks") {
+  return `Hi ${founderFirst},\n\n${inner.trim()}\n\n${signoff},\n${studentName}`;
+}
+
+/**
+ * Why a model-written slot sentence is unusable, or null if it passes.
+ * A failing slot is replaced by the template's sentence for that slot.
+ */
+const MIN_WORDS: Record<SlotName, number> = { hook: 8, company: 8, built: 12, extra: 8, ask: 8 };
+
+export function slotProblem(name: SlotName, text: string, ctx: { pack: PackFact[]; names: string[]; company: string; hookTerm: string | null; founder: string }): string | null {
+  const t = text.trim();
+  if (!t) return name === "extra" ? null : "empty";
+  const words = t.split(/\s+/).length;
+  if (words > 45) return "too long";
+  if (words < MIN_WORDS[name]) return "too short";
+  // The email is from the student ("I") to the founder ("you").
+  const founderNames = [ctx.founder, ctx.founder.split(" ")[0]];
+  if (founderNames.some((n) => new RegExp(`\\b${n}\\b`, "i").test(t))) return "names the founder in third person";
+  if (name !== "ask" && name !== "extra" && !/\b(I|I'm|I've|I'd|my|me)\b/.test(t)) return "not in the student's voice";
+  if (/^(you|your)\b/i.test(t) && name !== "ask") return "not in the student's voice";
+  if (/^(hi|hello|dear|hey)\b|\b(thanks|regards)\b,?\s*$/i.test(t)) return "greeting or sign-off inside a sentence";
+  const lower = t.toLowerCase();
+  if (CLICHES.some((c) => lower.includes(c)) || /\b(excited|exciting|passion|passionate|thrilled|innovative|fascinat\w*|intersection of|aligns? (well )?with|significant|milestone|game[- ]chang\w*|impressive|amazing|incredible|inspiring)\b/i.test(t)) return "cliché";
+  const qs = (t.match(/\?/g) ?? []).length;
+  if (name === "ask") {
+    if (qs !== 1 || !t.endsWith("?")) return "ask must be one question";
+    if (words < 8) return "ask too vague";
+    if (/\b(and|or) (what|how|why|where|when|do|would|could)\b/i.test(t)) return "two questions in one";
+  } else if (qs > 0) return "question outside the ask";
+  if (name === "hook" && ctx.hookTerm && !lower.includes(ctx.hookTerm.toLowerCase())) return "hook missing";
+  // "Like you, I studied at X and worked at Y" would claim Y is shared too. The hook may name only the shared item.
+  if (name === "hook" && ctx.hookTerm) {
+    const background = ctx.pack.filter((p) => p.who === "you" && /^u:(college|employer|community|hometown)/.test(p.id)).flatMap((p) => p.keys);
+    const extra = background.find((k) => k && lower.includes(k.toLowerCase()) && (!ctx.hookTerm || k.toLowerCase() !== ctx.hookTerm.toLowerCase()));
+    if (extra) return `implies ${extra} is shared too`;
+  }
+  if (name === "company" && !lower.includes(ctx.company.toLowerCase())) return "company not named";
+  if (name === "built") {
+    const projects = ctx.pack.filter((p) => p.id.startsWith("u:project")).map((p) => p.text.toLowerCase()).join(" ");
+    const skills = ctx.pack.find((p) => p.id === "u:skills")?.keys ?? [];
+    const added = skills.find((k) => new RegExp(`\\b${k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(t) && !projects.includes(k.toLowerCase()));
+    if (added) return `says the project used ${added}, which its fact does not state`;
+  }
+  for (const s of checkBody(t, ctx.pack, [], ctx.names)) {
+    if (s.badNumbers.length) return `invented number ${s.badNumbers[0]}`;
+    if (s.needsCitation && s.factIds.length === 0) return "no source";
+  }
+  return null;
+}
+
+export const SLOT_ORDER = ["hook", "company", "built", "extra", "ask"] as const;
+export type SlotName = (typeof SLOT_ORDER)[number];
+export type Slots = Record<SlotName, string>;
+
+const sectorOf = (company: Company) =>
+  tagLabel(company.sectorTags[0] ?? "software").split(" ").map((w) => (/^[A-Z][a-z]+$/.test(w) ? w.toLowerCase() : w)).join(" ");
+
+/** The template's sentence for each slot. Also the fallback for any model sentence that fails its check. */
+export function templateSlots(opts: { user: UserProfile; company: Company; hook: Signal | null; ask: AskMode; pack: PackFact[] }): Slots {
+  const { user, company, hook, ask, pack } = opts;
+  const sector = sectorOf(company);
+  let hookLine: string;
+  if (hook?.kind === "college") hookLine = `Like you, I studied at ${hook.label}; I'm ${aRole(user.headline, hook.label)}.`;
+  else if (hook?.kind === "employer") hookLine = `I interned at ${hook.label.replace(/^Ex-/, "")}, where you also worked, and I'm ${aRole(user.headline)}.`;
+  else if (hook?.kind === "community") hookLine = `We share a community: like you, I am part of ${hook.label}.`;
+  else if (hook?.kind === "hometown") hookLine = `I'm ${aRole(user.headline)}, and like you, I'm ${hook.label.replace(/^From/, "from")}.`;
+  else hookLine = `I'm ${aRole(user.headline)}.`;
+
+  let companyLine: string;
   const companyFact = pack.find((p) => p.who === "company" && /^Raised|^Hiring|^Open-sourced|^Grew/.test(p.label));
   if (companyFact) {
     const v = companyFact.label;
-    if (v.startsWith("Hiring")) lines.push(`I saw that ${company.name} is ${lc(v)}.`);
-    else if (v.startsWith("Open-sourced")) lines.push(`I liked learning that ${company.name} was ${lc(v)}.`);
-    else lines.push(`I read that ${company.name} ${lc(v)}.`);
-  } else {
-    lines.push(`I have been reading about ${company.name}'s work in ${sector}.`);
-  }
+    if (v.startsWith("Hiring")) companyLine = `I saw that ${company.name} is ${lc(v)}.`;
+    else if (v.startsWith("Open-sourced")) companyLine = `I liked learning that ${company.name} was ${lc(v)}.`;
+    else companyLine = `I read that ${company.name} ${lc(v)}.`;
+  } else companyLine = `I have been reading about ${company.name}'s work in ${sector}.`;
 
-  if (project) lines.push(`Recently I built ${project.name}, ${project.summary.replace(/\.$/, "")}.`);
-  if (user.skills.length) {
-    const top = user.skills.slice(0, 3).map(skillLabel);
-    lines.push(`Most of my work is in ${top.length > 1 ? top.slice(0, -1).join(", ") + " and " + top.at(-1) : top[0]}.`);
-  }
-  lines.push(askLine(ask, company, sector));
-
-  const body = `Hi ${first},\n\n${lines.join(" ")}\n\nThanks,\n${user.name}`;
-  return { subject: templateSubject(hook, user, company), body };
+  const project = user.projects.find((p) => p.name && p.summary);
+  const built = project ? `Recently I built ${project.name}, ${project.summary.replace(/\.$/, "")}.` : "";
+  const top = user.skills.slice(0, 3).map(skillLabel);
+  const extra = top.length ? `Most of my work is in ${top.length > 1 ? top.slice(0, -1).join(", ") + " and " + top.at(-1) : top[0]}.` : "";
+  return { hook: hookLine, company: companyLine, built, extra, ask: askLine(ask, company, sector) };
 }
 
 function askLine(ask: AskMode, company: Company, sector: string) {
@@ -112,7 +176,7 @@ function askLine(ask: AskMode, company: Company, sector: string) {
   return `I would like to build a small prototype for ${company.name} and send it over; would that be useful?`;
 }
 
-function templateSubject(hook: Signal | null, user: UserProfile, company: Company) {
+export function templateSubject(hook: Signal | null, user: UserProfile, company: Company) {
   if (hook?.kind === "college") return `${hook.label} student, keen on ${company.name}`;
   if (hook?.kind === "employer") return `${hook.label} intern, keen on ${company.name}`;
   const p = user.projects.find((x) => x.name);

@@ -29,6 +29,7 @@ export interface Draft {
   generatedBody: string; // last body the writer produced, to detect user edits
   testSentAt?: string;
   testSentLabel?: string;
+  replaced?: { slot: string; reason: string }[]; // model sentences swapped for template ones
   updatedAt: string;
 }
 export interface PipelineItem {

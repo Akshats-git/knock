@@ -24,7 +24,8 @@ for (const [name, viewport] of [["desktop", { width: 1440, height: 900 }], ["mob
   if (only !== "all" && only.includes("draft")) {
     await page.getByRole("button", { name: "Draft email" }).click();
     await page.waitForURL("**/app/draft/**");
-    await page.waitForTimeout(2500);
+    await page.getByText(/Written (by|from)/).waitFor({ timeout: 120000 });
+    await page.waitForTimeout(600);
     await shot("draft");
   }
   if (only.includes("pipeline")) {
