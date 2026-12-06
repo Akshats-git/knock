@@ -24,6 +24,7 @@ const COLLEGE_ALIASES: Record<string, string[]> = {
   "ETH Zurich": ["eth", "eth zurich", "eth zürich"],
   "Delhi Technological University": ["dtu", "delhi technological university", "delhi college of engineering", "dce"],
   "VIT Vellore": ["vit", "vit vellore", "vellore institute of technology"],
+  "IIT Gandhinagar": ["iitgn", "iit gn", "iit gandhinagar"],
 };
 
 const COMPANY_ALIASES: Record<string, string[]> = {
@@ -49,6 +50,8 @@ const COMPANY_ALIASES: Record<string, string[]> = {
   Delhivery: ["delhivery"],
   Cleartrip: ["cleartrip"],
   "Ola": ["ola", "ola cabs", "ani technologies"],
+  Meta: ["meta", "facebook", "meta platforms"],
+  Grofers: ["grofers", "blinkit"],
 };
 
 /** Employer -> parent, so an intern at Microsoft Research shares ground with ex-Microsoft. */
