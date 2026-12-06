@@ -5,3 +5,4 @@ export { Kbd } from "./kbd";
 export { Panel } from "./panel";
 export { Select } from "./select";
 export { TogglePill } from "./toggle-pill";
+export { ClientOnly } from "./client-only";
