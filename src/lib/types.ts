@@ -70,6 +70,7 @@ export interface ContactStatus {
   personId: string;
   status: EmailStatus;
   method: string;
+  sourceUrl?: string;
   pattern: string | null; // e.g. "first@"
   mxProvider: string | null;
   checkedAt: string;

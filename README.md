@@ -39,13 +39,13 @@ No database is needed: seed data ships in the repo, and user state lives in the 
 - **Data** (`src/data/seed.ts`): 18 hand-picked companies, 36 founders and 105 facts. Each fact has a source URL, a verbatim excerpt and a checked date.
   - On 6 Dec every excerpt was re-checked against its live page. Facts that no reachable source supported were removed.
   - A fact is attributed to one founder only if the sentence names that founder, never from a team's combined history.
-  - The YC directory was a reading list only, and descriptions are written in our own words. No LinkedIn, Wellfound or GitHub data.
+  - The YC directory helped identify companies, and 20 of the 105 facts cite a YC company, founder or jobs page. Company descriptions are written in our own words. No LinkedIn, Wellfound or GitHub data.
   - Unknown values stay null, and the selection rubric leaves unknown criteria out instead of guessing them.
 - **Matching** (`src/lib/score.ts`, `src/lib/normalize.ts`): alias tables merge spellings such as "IITM" and "Indian Institute of Technology Madras", or "Flipkart Internet Pvt Ltd" and "Flipkart". Rank = 0.5 × common ground + 0.4 × company fit + 0.1 × reachability.
   - Common ground: same college 40, past employer 35, community 30, hometown or home state 20, city 10; the highest signal counts in full and each extra signal adds 5.
   - **Only sourced facts can create a connection.**
 - **Grounded drafts** (`src/lib/draft.ts`, `src/app/api/draft`, `src/lib/llm.ts`): the local model gets only a facts pack, and Ollama constrains its output to a JSON schema. Every sentence is checked on the server and in the editor:
-  - Each sentence is cited automatically by the facts it mentions, plus the LLM's own claims.
+  - Citations match complete supported statements to the student, founder or company they describe. Names and model-suggested citations alone do not establish a match.
   - Uncited sentences get a red wavy underline.
   - Any number not in a cited fact is flagged; if the LLM invents one, the server falls back to the template.
   - A live coach scores length, the hook, a single question, subject length, clichés and spam words, with separate rules for follow-ups.
@@ -57,7 +57,7 @@ No database is needed: seed data ships in the repo, and user state lives in the 
   - "Open in Gmail" prefills compose from the user's own mailbox, with their own address as the recipient in test mode.
 - **Email finding** (`pipeline/`): an offline Python waterfall: MX lookup, then addresses published on the company's own pages (robots.txt respected), then format learning and candidate generation, then a catch-all probe and an SMTP RCPT check when port 25 or a Reacher backend is available. Where port 25 is blocked, `--hunter` uses Hunter's free plan for the format and the SMTP check, within a credit cap.
   - Addresses are written to a gitignored file; the app ships only status and method.
-  - Measured results are on the in-app Data page.
+  - The original run found 2 published addresses among 36 founders. A follow-up reviewed six guesses across six companies and found 3 more published direct addresses. All six domains had MX records. The current total is 5 source-confirmed and 31 guesses, with zero founder mailboxes SMTP-verified. The Data page links each follow-up source and records the cost assumptions.
 
 ## Repo map
 

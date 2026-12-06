@@ -2,8 +2,7 @@
  * Knock seed data, v2 (every excerpt re-checked against its live page on 2026-12-06).
  *
  * Every fact carries the URL it came from and the excerpt that supports it.
- * Company descriptions are written in our own words. YC's directory was used
- * only as a reading list. No email addresses live here (see data/private/).
+ * Company descriptions are written in our own words. YC's directory helped discover companies and supplies cited founder and company facts. No email addresses live here (see data/private/).
  * Unknown values stay null rather than guessed.
  */
 import type { Company, Fact, Person, EntityRef, FactType } from "@/lib/types";

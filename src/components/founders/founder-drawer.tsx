@@ -167,6 +167,7 @@ function DrawerBody({ row, onClose, closeRef }: { row: Ranked; onClose: () => vo
             {contact?.pattern && <span className="text-[13px] text-faded">format <DecryptedText text={`${contact.pattern}${company.domain}`} animateOn="view" sequential revealDirection="start" speed={35} className="font-medium text-ink" encryptedClassName="text-rose" /></span>}
           </div>
           <p className="mt-1.5 text-[12.5px] text-faded">{badge.help}</p>
+          {contact?.sourceUrl && <a className="mt-1 inline-block text-[13px] underline" href={contact.sourceUrl} target="_blank" rel="noreferrer">View published contact evidence</a>}
         </section>
 
         <section>

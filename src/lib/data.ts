@@ -1,8 +1,18 @@
 import { companies, facts, people } from "@/data/seed";
+import contactReview from "@/data/contact-review.json";
 import contactsJson from "@/data/contacts.json";
 import type { ContactStatus, EmailStatus, Fact } from "./types";
 
-export const contacts = contactsJson as ContactStatus[];
+// Keep the original pipeline snapshot reproducible. A published source can resolve a guess,
+// while a later mailbox rejection or catch-all result retains its own status.
+export const contacts: ContactStatus[] = (contactsJson as ContactStatus[]).map(contact => {
+  if (contact.status === "source-confirmed" && contact.method.startsWith("published on https://")) {
+    return { ...contact, sourceUrl: contact.method.slice("published on ".length) };
+  }
+  const review = contactReview.entries.find(r => r.personId === contact.personId && r.outcome === "published");
+  if (!review || contact.status !== "pattern-guess") return contact;
+  return { ...contact, status: "source-confirmed", method: review.observation, sourceUrl: review.sourceUrl, checkedAt: contactReview.checkedAt };
+});
 export { companies, facts, people };
 
 export const factsFor = (entity: Fact["entity"]) => facts.filter((f) => f.entity === entity);
@@ -19,7 +29,7 @@ export function host(url: string) {
 }
 
 export const EMAIL_BADGE: Record<EmailStatus, { label: string; tone: "green" | "amber" | "plain" | "red"; help: string }> = {
-  "source-confirmed": { label: "Source-confirmed", tone: "green", help: "The address pattern is published on the company's own site." },
+  "source-confirmed": { label: "Source-confirmed", tone: "green", help: "A founder or company publisher listed the address. Current mailbox delivery is untested." },
   "smtp-verified": { label: "SMTP-verified", tone: "green", help: "The mail server accepted this mailbox; nothing was sent." },
   "catch-all": { label: "Catch-all", tone: "amber", help: "The domain accepts any address, so the mailbox cannot be confirmed." },
   "pattern-guess": { label: "Pattern guess", tone: "plain", help: "Built from the most common founder format. Unverified." },

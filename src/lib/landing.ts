@@ -54,7 +54,7 @@ export function landingStats() {
     microsoft: (s.providers as Record<string, number>)["microsoft-365"] ?? 0,
     published: s.domainsWithPublishedAddress,
     confirmed,
-    guesses: contacts.length - confirmed,
+    guesses: contacts.filter(c => c.status === "pattern-guess").length,
     secondsPerDomain: s.avgSecondsPerDomain,
   };
 }

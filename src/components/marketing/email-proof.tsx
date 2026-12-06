@@ -10,7 +10,7 @@ export function EmailProof({ stats: s }: { stats: LandingStats }) {
   const stages = [
     { n: s.domains, of: s.domains, what: "company mail servers found" },
     { n: s.published, of: s.domains, what: "domains that publish an address" },
-    { n: s.confirmed, of: s.founders, what: "founder addresses confirmed" },
+    { n: s.confirmed, of: s.founders, what: "published or SMTP-verified founder addresses" },
     { n: s.guesses, of: null, what: "left as labelled guesses" },
   ];
   return (

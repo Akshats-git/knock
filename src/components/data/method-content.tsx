@@ -5,6 +5,7 @@ import { ExternalLink } from "lucide-react";
 import { Chip } from "@/components/ui";
 import CountUp from "@/components/reactbits/CountUp";
 import { EMAIL_BADGE, companies, contacts, facts, fmtDate, host, people, personById, companyById } from "@/lib/data";
+import review from "@/data/contact-review.json";
 import sample from "@/data/email-sample.json";
 import type { Company, EmailStatus } from "@/lib/types";
 
@@ -52,7 +53,7 @@ export function MethodContent() {
           <h2 className="display text-[28px]">How the list was built</h2>
           <div className="mt-3 space-y-3 text-[15px] leading-[1.7]">
             <p>
-              The YC directory was used only as a reading list of which Indian companies exist; nothing was scraped from it, and company descriptions are written in our own words.
+              The YC directory helped identify companies. Of the {facts.length} sourced facts, {facts.filter(f => /^(www\.)?ycombinator\.com$/.test(new URL(f.sourceUrl).hostname)).length} cite YC pages. Company descriptions are written in our own words.
               Founder facts come from the company&apos;s own pages, founders&apos; own profiles and blogs, and press coverage (TechCrunch, Inc42, YourStory, Entrepreneur India and others).
               No LinkedIn, Wellfound or GitHub data. Unknown values stay empty rather than guessed: team size is blank for most companies because no source stated it.
             </p>
@@ -132,8 +133,8 @@ export function MethodContent() {
                 <Row k="Paid credits used" v="0" />
               </dl>
               <p className="mt-3 text-[12px] text-faded">
-                Usable today (source-confirmed or SMTP-verified): {Math.round((((byStatus["source-confirmed"] ?? 0) + (byStatus["smtp-verified"] ?? 0)) / s.founders) * 100)}%.{" "}
-                {(byStatus["pattern-guess"] ?? 0) > 0 && `${byStatus["pattern-guess"]} pattern guesses are still unchecked; each needs one more verifier credit or a port-25 connection.`}
+                Published or SMTP-verified after review: {Math.round((((byStatus["source-confirmed"] ?? 0) + (byStatus["smtp-verified"] ?? 0)) / s.founders) * 100)}%.{" "}
+                {(byStatus["pattern-guess"] ?? 0) > 0 && `${byStatus["pattern-guess"]} addresses remain pattern guesses. Their mailbox status is unknown.`}
                 {s.verifierNote && ` The verifier stopped early: ${s.verifierNote}.`}
               </p>
             </div>
@@ -163,11 +164,20 @@ export function MethodContent() {
             </div>
           </div>
           <div className="mt-4 max-w-3xl rounded-xl bg-sheet p-5 text-[13px] shadow-panel">
-            <h3 className="font-semibold">Cost per 1,000 founders</h3>
+            <h3 className="font-semibold">Follow-up source review · {fmtDate(review.checkedAt)}</h3>
             <p className="mt-1 text-faded">
-              About 1.5 founders per company and roughly four checks per founder (three candidates plus a catch-all probe per domain) gives about 4,000 checks per 1,000 founders.
-              Self-hosting check-if-email-exists on a VPS with port 25 open costs about $5 to $10 a month; sending the leftovers to a bulk verifier at about $3.70 per 1,000 adds about $5.
-              Expected total: $10 to $20 per 1,000 founders. If 60% end up usable, that is about $25 per 1,000 usable emails. Human spot-checks of risky addresses cost more than the tools.
+              The initial run recorded {s.byStatus["source-confirmed"] ?? 0} published addresses. For the follow-up, six candidate addresses at six companies were chosen for manual review.
+              Three publisher pages identified a named work address. Three yielded only a shared inbox. All six domains advertised mail servers.
+              Concurrent DNS lookups took {review.dnsWallMilliseconds / 1000} seconds, excluding research time. No verifier credits were used.
+            </p>
+            <ul className="my-3 space-y-2">
+              {review.entries.map(r => <li key={r.personId}><a href={r.sourceUrl} target="_blank" rel="noreferrer" className="font-medium underline">{personById.get(r.personId)?.name}</a> — {r.observation}</li>)}
+            </ul>
+            <h3 className="font-semibold">Projected cost per 1,000 founders</h3>
+            <p className="mt-1 text-faded">
+              The sample spent $0 on verification. As a planning scenario, one month of worker capacity budgeted at $5–10 plus 1,000–2,000 paid fallback checks
+              budgeted at $5 per 1,000 gives $10–20 per 1,000 founders. This assumes that volume fits in one month and excludes research labour.
+              Actual cost per usable contact depends on how many addresses the verifier can resolve.
             </p>
           </div>
         </section>

@@ -25,3 +25,11 @@ and the addresses into `data/private/contacts.json` (gitignored), so the Data pa
 Outputs: `out/contacts.public.json` (status only, safe to commit), `out/summary.json`,
 `out/domains.json`, and `out/private/contacts.json` (addresses, gitignored).
 Copy the public files into `src/data/` and the private file into `data/private/`.
+
+## Follow-up evidence
+
+The December 5 snapshot remains in `out/`. The December 6 follow-up records six manually reviewed publisher pages in
+[`contact-review.json`](../src/data/contact-review.json). Open the cited page, check who published the address and whether
+it identifies an individual, then look up the company domain’s MX record. A grievance or support address stays a role inbox
+even if the page names a founder. MX records establish domain routing only. The app merges published evidence into unresolved
+guesses and keeps the original measurements intact. The follow-up used zero verifier credits and did not send founder mail.

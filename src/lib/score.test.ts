@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { canonCollege, canonCompany, stateOf } from "./normalize";
 import { rankFounders, commonGround } from "./score";
 import { companies, facts, people } from "@/data/seed";
-import contacts from "@/data/contacts.json";
+import { contacts } from "./data";
+import review from "@/data/contact-review.json";
 import { SAMPLE_PROFILES } from "@/data/sample-profiles";
 import type { ContactStatus } from "./types";
 
@@ -74,4 +75,19 @@ describe("ranking", () => {
     const r = rankFounders(SAMPLE_PROFILES.riya, people, companies, facts, C, new Set(["company:clueso"]));
     expect(r.some((x) => x.company.id === "clueso")).toBe(false);
   });
+});
+
+
+it("keeps the source review traceable without promoting role inboxes", () => {
+  for (const entry of review.entries) {
+    const founder = people.find(p => p.id === entry.personId)!;
+    expect(companies.find(c => c.id === founder.companyId)?.domain).toBe(entry.domain);
+    const contact = contacts.find(c => c.personId === founder.id)!;
+    if (entry.outcome === "published") {
+      expect(contact.status).toBe("source-confirmed");
+      expect(contact.sourceUrl).toBe(entry.sourceUrl);
+    } else {
+      expect(contact.sourceUrl).not.toBe(entry.sourceUrl);
+    }
+  }
 });

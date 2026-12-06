@@ -1,0 +1,55 @@
+{
+  "checkedAt": "2026-12-06",
+  "dnsWallMilliseconds": 1056,
+  "paidCredits": 0,
+  "entries": [
+    {
+      "personId": "abhishek-nayak",
+      "domain": "appsmith.com",
+      "outcome": "published",
+      "sourceUrl": "https://news.ycombinator.com/item?id=30271109",
+      "observation": "In his 2022 reply, the co-founder gave his own work address for feature suggestions. The publication is historical.",
+      "mxHost": "aspmx.l.google.com"
+    },
+    {
+      "personId": "karan-vaidya",
+      "domain": "composio.dev",
+      "outcome": "published",
+      "sourceUrl": "https://www.kvaidya.com/",
+      "observation": "The founder’s personal site gives his name, role at Composio and work address together.",
+      "mxHost": "aspmx.l.google.com"
+    },
+    {
+      "personId": "vamsi-kurama",
+      "domain": "plane.so",
+      "outcome": "published",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=com.plane.so&hl=en",
+      "observation": "Plane Software’s publisher listing gives a named developer contact separately from the support inbox. The company identifies Vamsi Kurama as a founder.",
+      "mxHost": "aspmx.l.google.com"
+    },
+    {
+      "personId": "prajwal-prakash",
+      "domain": "clueso.io",
+      "outcome": "role-only",
+      "sourceUrl": "https://www.clueso.io/contact",
+      "observation": "The company contact page lists privacy and support channels. It does not identify a direct address for this founder.",
+      "mxHost": "aspmx.l.google.com"
+    },
+    {
+      "personId": "maitreya-wagh",
+      "domain": "bolna.ai",
+      "outcome": "role-only",
+      "sourceUrl": "https://www.bolna.ai/contact-us",
+      "observation": "Bolna publishes a shared general contact for its team.",
+      "mxHost": "smtp.google.com"
+    },
+    {
+      "personId": "sudarshan-kamath",
+      "domain": "smallest.ai",
+      "outcome": "role-only",
+      "sourceUrl": "https://smallest.ai/privacy-policy",
+      "observation": "The privacy policy names the founder as grievance officer and gives a legal inbox for that role.",
+      "mxHost": "smtp.google.com"
+    }
+  ]
+}
