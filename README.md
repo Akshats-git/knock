@@ -40,7 +40,7 @@ No database is needed: seed data ships in the repo, and user state lives in the 
 
 ## How it works
 
-- **Data** (`src/data/seed.ts`): 20 hand-picked companies, 38 founders and 115 facts. Each fact has a source URL, an excerpt and a checked date.
+- **Data** (`src/data/seed.ts`): 31 hand-picked companies, 60 founders and 196 facts. Each fact has a source URL, an excerpt and a checked date.
   - On 6 Dec every excerpt was re-checked against its live page. Facts that no reachable source supported were removed.
   - A fact is attributed to one founder only if the sentence names that founder, never from a team's combined history.
   - The YC directory helped identify companies, and 20 facts cite YC pages. A Wellfound lead surfaced Richpanel and a LinkedIn lead surfaced Rocketlane. The [hiring lead review](src/data/hiring-leads.json) pairs each discovery link with the employer listing and a founder-authored contact source. Richpanel’s own board corroborated senior Bengaluru roles. The internship stayed unconfirmed.

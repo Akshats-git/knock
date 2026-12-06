@@ -179,6 +179,95 @@ export const companies: Company[] = [
     whySelected: "The Chennai role describes owning a feature across React and Java, the kind of full-stack work I would want to learn.",
     rubric: r(5, null, 3, 4, 5, 5),
   },
+  // Batch added 2026-12-06: YC India directory, funding coverage and two hiring leads found on employers' own job boards.
+  {
+    id: "truefoundry", name: "TrueFoundry", domain: "truefoundry.com", city: "Bengaluru", remote: true, stage: "series-a", teamSize: null,
+    sectorTags: ["infra", "llms", "devtools", "cloud"], stackTags: ["python", "kubernetes", "llms"],
+    hiring: true, yc: null, lastFunding: { date: "2025-02", round: "Venture round", amount: "$19M" },
+    description: "A platform for deploying and running machine learning models and AI agents on a company's own cloud.",
+    whySelected: "I want to learn how a model goes from a notebook to a service that runs reliably on Kubernetes.",
+    rubric: r(5, null, 4, 5, 5, 5),
+  },
+  {
+    id: "hevo", name: "Hevo Data", domain: "hevodata.com", city: "Bengaluru", remote: false, stage: "series-a", teamSize: null,
+    sectorTags: ["data", "b2b-saas"], stackTags: [],
+    hiring: true, yc: null, lastFunding: { date: "2020-07", round: "Series A", amount: "$8M" },
+    description: "No-code data pipelines that copy data from business tools and databases into a warehouse.",
+    whySelected: "Its Bengaluru engineering team is hiring, and data connectors are a good place to learn data engineering.",
+    rubric: r(5, null, 3, 4, 3, 5),
+  },
+  {
+    id: "simplismart", name: "Simplismart", domain: "simplismart.ai", city: "Bengaluru", remote: false, stage: "series-b", teamSize: 58,
+    sectorTags: ["infra", "llms", "cloud"], stackTags: ["python", "kubernetes", "gpus", "llms"],
+    hiring: false, yc: null, lastFunding: { date: "2026-10", round: "Series B", amount: "$14M" },
+    description: "Infrastructure for running AI models in production with fewer GPUs.",
+    whySelected: "Inference optimisation is deep systems work, and the team of 58 is still small.",
+    rubric: r(5, 5, 5, 5, 4, 5),
+  },
+  {
+    id: "scaler", name: "Scaler", domain: "scaler.com", city: "Bengaluru", remote: false, stage: "later", teamSize: null,
+    sectorTags: ["edtech"], stackTags: [],
+    hiring: false, yc: null, lastFunding: null,
+    description: "Online programmes that train working engineers and students for software careers; it grew out of InterviewBit.",
+    whySelected: "The founders were competitive programmers, and the product is built for students like me.",
+    rubric: r(3, null, 2, 3, 4, 5),
+  },
+  {
+    id: "sprinto", name: "Sprinto", domain: "sprinto.com", city: "Bengaluru", remote: true, stage: "series-b", teamSize: null,
+    sectorTags: ["security", "b2b-saas"], stackTags: [],
+    hiring: true, yc: null, lastFunding: { date: "2024-04", round: "Series B", amount: "$20M" },
+    description: "Software that automates security compliance checks such as SOC 2 and ISO 27001 for growing companies.",
+    whySelected: "Compliance automation means building integrations that check real cloud setups, and it lists engineering roles in India.",
+    rubric: r(4, null, 4, 3, 4, 5),
+  },
+  {
+    id: "cashfree", name: "Cashfree Payments", domain: "cashfree.com", city: "Bengaluru", remote: false, stage: "later", teamSize: 700,
+    sectorTags: ["payments", "fintech-infra", "api"], stackTags: [],
+    hiring: true, yc: "S17", lastFunding: null,
+    description: "Payment collection and payout APIs for Indian businesses.",
+    whySelected: "Payments infrastructure at Indian scale, with founders from IIT Kharagpur and IIIT Hyderabad.",
+    rubric: r(4, 2, 3, 4, 4, 5),
+  },
+  {
+    id: "hasura", name: "Hasura", domain: "hasura.io", city: "Bengaluru", remote: true, stage: "later", teamSize: null,
+    sectorTags: ["devtools", "api", "open-source", "data"], stackTags: ["graphql", "postgres"],
+    hiring: false, yc: null, lastFunding: null,
+    description: "An open-source engine that turns databases into GraphQL APIs; its careers page now points to its AI product, PromptQL.",
+    whySelected: "A widely used open-source engine built from Bengaluru by an IIT Madras founder.",
+    rubric: r(5, null, 2, 5, 4, 4),
+  },
+  {
+    id: "nanonets", name: "Nanonets", domain: "nanonets.com", city: "Bengaluru", remote: false, stage: "series-b", teamSize: 102,
+    sectorTags: ["ai-agents", "llms", "b2b-saas"], stackTags: ["python", "llms"],
+    hiring: true, yc: "W17", lastFunding: null,
+    description: "AI that reads invoices and other documents and automates the finance workflows around them.",
+    whySelected: "Applied deep learning on messy documents, with an engineering role in Bengaluru.",
+    rubric: r(5, 5, 3, 4, 4, 4),
+  },
+  {
+    id: "emergent", name: "Emergent", domain: "emergent.sh", city: "Bengaluru", remote: false, stage: "later", teamSize: 200,
+    sectorTags: ["ai-agents", "devtools", "llms"], stackTags: ["llms", "react"],
+    hiring: true, yc: "S24", lastFunding: { date: "2026-07", round: "Series C", amount: "$130M" },
+    description: "An AI coding agent that lets people without coding experience build and ship apps.",
+    whySelected: "Most of its team works in Bengaluru, and it lists a frontend role open to new graduates.",
+    rubric: r(5, 5, 5, 5, 4, 5),
+  },
+  {
+    id: "enterpret", name: "Enterpret", domain: "enterpret.com", city: "Bengaluru", remote: false, stage: "series-a", teamSize: null,
+    sectorTags: ["llms", "data", "b2b-saas"], stackTags: ["python", "llms"],
+    hiring: true, yc: null, lastFunding: { date: "2024-12", round: "Series A", amount: "$20.8M" },
+    description: "Turns customer feedback from support tickets, reviews and calls into structured insight for product teams.",
+    whySelected: "Its own job board lists an onsite backend engineering internship in Bengaluru.",
+    rubric: r(4, null, 4, 4, 3, 5),
+  },
+  {
+    id: "cloudsek", name: "CloudSEK", domain: "cloudsek.com", city: "Bengaluru", remote: false, stage: "series-b", teamSize: null,
+    sectorTags: ["security", "b2b-saas"], stackTags: [],
+    hiring: true, yc: null, lastFunding: { date: "2025-05", round: "Series A2 and B1", amount: "$19M" },
+    description: "Monitors the internet for threats to a company, such as leaked credentials and fake apps.",
+    whySelected: "Its own job board lists a frontend SDE internship in Bengaluru, and the founder started in security research.",
+    rubric: r(4, null, 4, 3, 3, 5),
+  },
 ];
 
 export const people: Person[] = [
@@ -220,6 +309,28 @@ export const people: Person[] = [
   { id: "prashant-parashar", companyId: "profound", name: "Prashant Parashar", role: "Co-founder & CTO", colleges: [], pastCompanies: ["Delhivery", "Snapdeal", "Ola"], hometown: null, communities: [] },
   { id: "amit-rg", companyId: "richpanel", name: "Amit RG", role: "Co-founder", colleges: [], pastCompanies: [], hometown: null, communities: [] },
   { id: "srikrishnan-ganesan", companyId: "rocketlane", name: "Srikrishnan Ganesan", role: "Co-founder & CEO", colleges: ["IIM Bangalore"], pastCompanies: ["Freshworks"], hometown: null, communities: [] },
+  { id: "nikunj-bajaj", companyId: "truefoundry", name: "Nikunj Bajaj", role: "Co-founder & CEO", colleges: ["IIT Kharagpur"], pastCompanies: ["Meta"], hometown: null, communities: [] },
+  { id: "abhishek-choudhary", companyId: "truefoundry", name: "Abhishek Choudhary", role: "Co-founder & CTO", colleges: ["IIT Kharagpur"], pastCompanies: ["Meta"], hometown: null, communities: [] },
+  { id: "anuraag-gutgutia", companyId: "truefoundry", name: "Anuraag Gutgutia", role: "Co-founder & COO", colleges: ["IIT Kharagpur"], pastCompanies: ["WorldQuant"], hometown: null, communities: [] },
+  { id: "manish-jethani", companyId: "hevo", name: "Manish Jethani", role: "Co-founder & CEO", colleges: [], pastCompanies: [], hometown: null, communities: [] },
+  { id: "sourabh-agarwal", companyId: "hevo", name: "Sourabh Agarwal", role: "Co-founder & CTO", colleges: [], pastCompanies: ["Flipkart", "Myntra", "Grofers"], hometown: null, communities: [] },
+  { id: "amritanshu-jain", companyId: "simplismart", name: "Amritanshu Jain", role: "Co-founder & CEO", colleges: ["BITS Pilani"], pastCompanies: ["Oracle"], hometown: null, communities: [] },
+  { id: "devansh-ghatak", companyId: "simplismart", name: "Devansh Ghatak", role: "Co-founder", colleges: ["BITS Pilani"], pastCompanies: ["Google"], hometown: null, communities: [] },
+  { id: "abhimanyu-saxena", companyId: "scaler", name: "Abhimanyu Saxena", role: "Co-founder", colleges: ["IIIT Hyderabad"], pastCompanies: [], hometown: null, communities: [] },
+  { id: "anshuman-singh", companyId: "scaler", name: "Anshuman Singh", role: "Co-founder", colleges: ["IIIT Hyderabad"], pastCompanies: ["Meta"], hometown: null, communities: [] },
+  { id: "girish-redekar", companyId: "sprinto", name: "Girish Redekar", role: "Co-founder", colleges: ["IIT Madras"], pastCompanies: [], hometown: null, communities: [] },
+  { id: "raghuveer-kancherla", companyId: "sprinto", name: "Raghuveer Kancherla", role: "Co-founder", colleges: ["IIT Madras"], pastCompanies: ["Genpact", "ZS Associates"], hometown: null, communities: [] },
+  { id: "akash-sinha", companyId: "cashfree", name: "Akash Sinha", role: "Co-founder", colleges: ["IIIT Hyderabad"], pastCompanies: [], hometown: null, communities: [] },
+  { id: "reeju-datta", companyId: "cashfree", name: "Reeju Datta", role: "Co-founder", colleges: ["IIT Kharagpur"], pastCompanies: [], hometown: null, communities: [] },
+  { id: "tanmai-gopal", companyId: "hasura", name: "Tanmai Gopal", role: "Co-founder & CEO", colleges: ["IIT Madras"], pastCompanies: [], hometown: null, communities: ["open-source"] },
+  { id: "rajoshi-ghosh", companyId: "hasura", name: "Rajoshi Ghosh", role: "Co-founder & COO", colleges: [], pastCompanies: [], hometown: null, communities: ["open-source"] },
+  { id: "sarthak-jain", companyId: "nanonets", name: "Sarthak Jain", role: "Co-founder & CEO", colleges: ["IIT Gandhinagar"], pastCompanies: [], hometown: null, communities: [] },
+  { id: "prathamesh-juvatkar", companyId: "nanonets", name: "Prathamesh Juvatkar", role: "Co-founder & CTO", colleges: [], pastCompanies: [], hometown: null, communities: [] },
+  { id: "mukund-jha", companyId: "emergent", name: "Mukund Jha", role: "Co-founder & CEO", colleges: [], pastCompanies: ["Dunzo"], hometown: null, communities: [] },
+  { id: "madhav-jha", companyId: "emergent", name: "Madhav Jha", role: "Co-founder & CTO", colleges: [], pastCompanies: ["Dropbox"], hometown: null, communities: [] },
+  { id: "varun-sharma", companyId: "enterpret", name: "Varun Sharma", role: "Co-founder & CEO", colleges: [], pastCompanies: ["LinkedIn", "Amplitude", "Scale AI"], hometown: null, communities: [] },
+  { id: "arnav-sharma", companyId: "enterpret", name: "Arnav Sharma", role: "Co-founder", colleges: [], pastCompanies: ["Uber"], hometown: null, communities: [] },
+  { id: "rahul-sasi", companyId: "cloudsek", name: "Rahul Sasi", role: "Founder & CTO", colleges: [], pastCompanies: ["iSIGHT Partners"], hometown: null, communities: [] },
 ];
 
 // ---------- Facts: person ----------
@@ -383,5 +494,117 @@ f("person:srikrishnan-ganesan", "college", "IIM Bangalore", ROCKETLANE_INTERVIEW
 f("person:srikrishnan-ganesan", "past_employer", "Freshworks", ROCKETLANE_INTERVIEW, "Inspired by the success and impact I saw at Freshworks, I started Rocketlane in 2020");
 f("company:rocketlane", "hiring", "Lists an on-site Lead - Fullstack engineering role in Chennai", "https://careers.kula.ai/rocketlane/51310-lead-fullstack?jobs=true", "Lead - Fullstack … Work type: Full time · Department: Engineering · Workplace: On-Site … Chennai, Tamil Nadu, India");
 f("company:rocketlane", "funding", "Announced a $24 million Series B in June 2024", "https://www.rocketlane.com/blogs/series-b", "we are thrilled to announce our Series B funding of $24 million");
+
+// ---------- Batch added 2026-12-06 ----------
+// Excerpts copied from the live pages on 2026-12-06. A college or employer is recorded only when the sentence names that founder.
+const TC_TF_2022 = "https://techcrunch.com/2022/09/19/meta-alumni-startup-truefoundry-seed-funding-sequoia-surge-machine-learning/";
+const TC_TF_2025 = "https://techcrunch.com/2025/02/06/intel-capital-fuels-truefoundrys-19m-funding-to-help-boost-ai-deployments-at-scale/";
+const TF_CAREERS = "https://www.truefoundry.com/careers";
+const TF_BATCH = "He founded TrueFoundry in June 2021, along with his IIT Kharagpur batchmates Anuraag Gutgutia and Abhishek Choudhary.";
+for (const id of ["nikunj-bajaj", "anuraag-gutgutia", "abhishek-choudhary"] as const)
+  f(`person:${id}`, "college", "IIT Kharagpur", TC_TF_2022, TF_BATCH);
+f("person:nikunj-bajaj", "role", "Co-founder and CEO of TrueFoundry", TC_TF_2022, "co-founder and CEO of TrueFoundry");
+f("person:nikunj-bajaj", "past_employer", "Meta", TC_TF_2022, "Bajaj worked as an ML tech lead at Meta");
+f("person:abhishek-choudhary", "role", "Co-founder and CTO of TrueFoundry", TC_TF_2022, "Choudhary, who serves as CTO at TrueFoundry, also worked at Meta as a software engineer");
+f("person:abhishek-choudhary", "past_employer", "Meta", TC_TF_2022, "Choudhary, who serves as CTO at TrueFoundry, also worked at Meta as a software engineer");
+f("person:anuraag-gutgutia", "role", "Co-founder and COO of TrueFoundry", TF_CAREERS, "COO, Co-Founder");
+f("person:anuraag-gutgutia", "past_employer", "WorldQuant", TF_CAREERS, "Anuraag served as Vice President of Portfolio Management at WorldQuant");
+f("company:truefoundry", "funding", "Raised $19M led by Intel Capital, February 2025", TC_TF_2025, "has raised $19 million in fresh investment led by Intel Capital.");
+f("company:truefoundry", "location", "Team of 45 based in India at the time of the 2025 round", TC_TF_2025, "expand the team from 45 members based in India to go-to-market positions in the U.S.");
+f("company:truefoundry", "hiring", "Hiring across functions, with an office in Bengaluru", TF_CAREERS, "Choose to work remotely or from our vibrant offices in San Jose and Bengaluru.");
+
+const TC_HEVO = "https://techcrunch.com/?p=2023230";
+const YS_HEVO = "https://yourstory.com/2019/10/funding-hevo-data-sequoia-capital-chiratae-ventures-startup";
+f("person:manish-jethani", "role", "Co-founder and CEO of Hevo Data", TC_HEVO, "Hevo was founded in 2017 by chief executive officer Manish Jethani and chief technology officer Sourabh Agarwal.");
+f("person:sourabh-agarwal", "role", "Co-founder and CTO of Hevo Data", TC_HEVO, "Hevo was founded in 2017 by chief executive officer Manish Jethani and chief technology officer Sourabh Agarwal.");
+f("person:manish-jethani", "notable", "Founded SpoonJoy, which Grofers acquired, before Hevo", YS_HEVO, "Manish, an IIT graduate, is a second-time entrepreneur who previously founded SpoonJoy, which was acquired by Grofers.");
+for (const co of ["Flipkart", "Myntra", "Grofers"])
+  f("person:sourabh-agarwal", "past_employer", co, YS_HEVO, "Sourabh, also an IIT alumni, has played key roles in the technology team at Flipkart, Myntra and Grofers.");
+f("company:hevo", "funding", "Raised an $8M Series A led by Qualgro, July 2020", TC_HEVO, "has raised an $8 million Series A round led by Singapore-based venture capital firm Qualgro");
+f("company:hevo", "hiring", "Lists engineering roles in Bengaluru, including a staff software engineer", "https://hevodata.com/careers/", "Staff Software Engineer");
+
+const TC_SIMPLISMART = "https://techcrunch.com/2026/10/27/nvidia-backs-indian-startup-helping-companies-run-ai-models-with-fewer-gpus";
+const YS_SIMPLISMART = "https://yourstory.com/2024/10/simplismart-bags-7-million-series-a-funding-round-led-by-accel";
+for (const id of ["amritanshu-jain", "devansh-ghatak"] as const)
+  f(`person:${id}`, "college", "BITS Pilani", TC_SIMPLISMART, "The two met while studying at BITS Pilani, and the startup now employs 58 people, Jain said.");
+f("person:amritanshu-jain", "past_employer", "Oracle", TC_SIMPLISMART, "Founded in 2022 by former Oracle engineer Jain and former Google engineer Devansh Ghatak");
+f("person:devansh-ghatak", "past_employer", "Google", TC_SIMPLISMART, "Founded in 2022 by former Oracle engineer Jain and former Google engineer Devansh Ghatak");
+f("person:amritanshu-jain", "role", "Co-founder and CEO of Simplismart", TC_SIMPLISMART, "co-founder and CEO of Simplismart");
+f("person:devansh-ghatak", "role", "Co-founder of Simplismart", YS_SIMPLISMART, "Founded by Amritanshu Jain and Devansh Ghatak in 2022");
+f("company:simplismart", "funding", "Raised a $14M Series B with Nvidia's backing, October 2026", TC_SIMPLISMART, "Nvidia has backed Indian startup Simplismart in a $14 million funding round");
+f("company:simplismart", "team_size", "58 employees", TC_SIMPLISMART, "The two met while studying at BITS Pilani, and the startup now employs 58 people, Jain said.");
+f("company:simplismart", "location", "Based in Bengaluru", TC_SIMPLISMART, "The Bengaluru-based startup offers companies a way to deploy and run AI models");
+
+const IIITH_SCALER = "https://blogs.iiit.ac.in/scaler/";
+for (const id of ["abhimanyu-saxena", "anshuman-singh"] as const) {
+  f(`person:${id}`, "college", "IIIT Hyderabad", IIITH_SCALER, "This sure holds true for IIITH alumni Anshuman Singh and Abhimanyu Saxena.");
+  f(`person:${id}`, "role", "Co-founder of InterviewBit and Scaler", IIITH_SCALER, "From batchmates in 2010 to startup founders of InterviewBit & Scaler Academy");
+}
+f("person:anshuman-singh", "past_employer", "Meta", IIITH_SCALER, "Anshuman was hired by Facebook.");
+f("person:abhimanyu-saxena", "notable", "Built Daksh, a home automation prototype, with batchmates at IIIT Hyderabad", IIITH_SCALER, "The duo, along with another batchmate Jayraj Bhattacharya, built Daksh, a home automation system prototype.");
+f("company:scaler", "founded", "Launched InterviewBit in 2015 before Scaler", IIITH_SCALER, "Intending to bridge the gap between talent and company fit, they launched InterviewBit in 2015.");
+
+const TC_SPRINTO = "https://techcrunch.com/2024/04/09/sprinto-funding-security-compliance-management/";
+const SO_SPRINTO = "https://standout.work/companies/sprinto";
+f("person:girish-redekar", "college", "IIT Madras", SO_SPRINTO, "IIT Madras alumnus and 2x founder with a background in B2B SaaS.");
+f("person:raghuveer-kancherla", "college", "IIT Madras", SO_SPRINTO, "IIT Madras alumnus and 2x founder with a background in engineering and consulting (Genpact, ZS Associates).");
+for (const co of ["Genpact", "ZS Associates"])
+  f("person:raghuveer-kancherla", "past_employer", co, SO_SPRINTO, "IIT Madras alumnus and 2x founder with a background in engineering and consulting (Genpact, ZS Associates).");
+f("person:girish-redekar", "role", "Co-founder of Sprinto", TC_SPRINTO, "Sprinto’s co-founder, Girish Redekar, told TechCrunch.");
+for (const id of ["girish-redekar", "raghuveer-kancherla"] as const)
+  f(`person:${id}`, "notable", "Co-founded Recruiterbox, acquired by Turn/River Capital in 2018", TC_SPRINTO, "Redekar founded Sprinto with Raghuveer Kancherla after their startup Recruiterbox was acquired by the private-equity firm Turn/River Capital in 2018.");
+f("company:sprinto", "funding", "Raised a $20M Series B led by Accel, April 2024", TC_SPRINTO, "has raised a $20 million Series B round");
+f("company:sprinto", "hiring", "Lists a senior staff engineering role, remote in India or Bengaluru", "https://jobs.lever.co/Sprinto", "Remote (India) / Bengaluru");
+
+const YS_CASHFREE = "https://yourstory.com/2021/01/product-roadmap-hyperlocal-digital-payment-cashfree-fintech-startup";
+const KR_CASHFREE = "https://kr-asia.com/cashfree-is-making-life-easier-for-online-companies-in-india-startup-stories";
+f("person:akash-sinha", "college", "IIIT Hyderabad", YS_CASHFREE, "IIIT Hyderabad graduate Akash Sinha");
+f("person:reeju-datta", "college", "IIT Kharagpur", YS_CASHFREE, "IIT Kharagpur alumnus Reeju Datta");
+f("person:akash-sinha", "role", "Co-founder of Cashfree", KR_CASHFREE, "Akash Sinha, co-founder of Cashfree");
+f("company:cashfree", "founded", "Launched in September 2015", KR_CASHFREE, "they quit their respective jobs and launched Cashfree in September 2015.");
+f("company:cashfree", "team_size", "About 700 people across Bengaluru, Mumbai and Gurgaon", "https://www.cashfree.com/careers/", "700 Cashiens across 3 offices: Bengaluru, Mumbai, Gurgaon");
+f("company:cashfree", "hiring", "Lists an engineering manager role in Bengaluru on its YC job board", "https://www.ycombinator.com/companies/cashfree-payments", "Bengaluru / Remote (US)");
+
+const AIM_HASURA = "https://analyticsindiamag.com/ai-news-updates/nexus-venture-partners-backed-hasura-raises-25mn-series-b-funding";
+const ENT_HASURA = "https://india.entrepreneur.com/en-in/technology/revolutionising-access-to-instant-and-secure-data/363824";
+f("person:tanmai-gopal", "college", "IIT Madras", "https://acr.iitm.ac.in/shri-tanmai-gopal-dd-cs-12-head-engineering-co-founder-hasura-core-tech-startup/", "He holds a Bachelors cum Masters degree from IIT Madras in CSE.");
+f("person:tanmai-gopal", "role", "Co-founder and CEO of Hasura", AIM_HASURA, "Hasura co-founder and CEO Tanmai Gopal");
+f("person:rajoshi-ghosh", "role", "Co-founder and COO of Hasura", ENT_HASURA, "says the co-founder and COO Ghosh.");
+f("company:hasura", "founded", "Founded in 2017 by Rajoshi Ghosh and Tanmai Gopal", ENT_HASURA, "In 2017, Ghosh and Gopal founded their current (and Ghosh's third) venture Hasura");
+f("company:hasura", "funding", "Raised a $25M Series B, September 2020", AIM_HASURA, "has made an announcement of raising $25 million in Series B funding");
+
+const YC_NANONETS = "https://www.ycombinator.com/companies/nanonets";
+const YS_NANONETS = "https://yourstory.com/2022/02/startup-funding-nanonets-10m-elevation-capital-global-enterprises-automate-document-workflows";
+f("person:sarthak-jain", "college", "IIT Gandhinagar", "https://mjf.world/portfolio/sarthak-jain/", "Sarthak is a graduate in Electrical Engineering from IIT Gandhinagar (Gold Medalist).");
+for (const id of ["sarthak-jain", "prathamesh-juvatkar"] as const)
+  f(`person:${id}`, "role", "Co-founder of Nanonets", YS_NANONETS, "Sarthak Jain and Prathamesh Juvatkar founded Nanonets to leverage AI to make workflow automation easier for businesses.");
+f("company:nanonets", "funding", "Raised a $10M Series A led by Elevation Capital, February 2022", YS_NANONETS, "raised $10 million in a Series A round led by Elevation Capital");
+f("company:nanonets", "team_size", "102 people on its YC profile", YC_NANONETS, "Team Size:102");
+f("company:nanonets", "hiring", "Lists a senior deep learning engineering role in Bengaluru", "https://www.ycombinator.com/companies/nanonets/jobs", "Bengaluru, KA, IN / Bengaluru, Karnataka, IN");
+
+const TC_EMERGENT_2026 = "https://techcrunch.com/2026/07/15/indian-ai-coding-startup-emergent-becomes-a-unicorn-just-over-a-year-after-launch/";
+const TC_EMERGENT_2025 = "https://techcrunch.com/2025/09/24/emergent-raises-23m-from-lightspeed-to-let-consumers-build-apps/";
+f("person:mukund-jha", "role", "Co-founder and CEO of Emergent", TC_EMERGENT_2026, "Emergent co-founder and chief executive Mukund Jha");
+f("person:madhav-jha", "role", "Co-founder and CTO of Emergent", TC_EMERGENT_2026, "Jha started Emergent with his brother Madhav Jha (CTO) in June last year.");
+f("person:mukund-jha", "past_employer", "Dunzo", TC_EMERGENT_2025, "Mukund, who was CTO at Google-backed quick commerce startup Dunzo in India");
+f("person:madhav-jha", "past_employer", "Dropbox", TC_EMERGENT_2025, "with his brother Madhav, who worked at Dropbox.");
+f("company:emergent", "funding", "Raised a $130M Series C at a $1.5B valuation, July 2026", TC_EMERGENT_2026, "has raised $130 million in a Series C funding round at a $1.5 billion post-money valuation");
+f("company:emergent", "team_size", "About 200 employees, most in Bengaluru", TC_EMERGENT_2026, "Emergent has about 200 employees, most of whom work in Bengaluru, with a handful in San Francisco.");
+f("company:emergent", "hiring", "Lists a frontend engineering role in Bangalore open to new graduates", "https://www.ycombinator.com/companies/emergent/jobs", "Senior Software Engineer - Frontend");
+
+const YS_ENTERPRET = "https://yourstory.com/2024/12/ai-startup-enterpret-raises-208-million-series-a-canaan-partners";
+f("person:varun-sharma", "role", "Co-founder and CEO of Enterpret", YS_ENTERPRET, "Varun Sharma, Co-Founder and CEO of Enterpret");
+f("person:arnav-sharma", "role", "Co-founder of Enterpret", YS_ENTERPRET, "Founded in 2020 by brothers Varun Sharma and Arnav Sharma");
+for (const co of ["LinkedIn", "Amplitude", "Scale AI"])
+  f("person:varun-sharma", "past_employer", co, YS_ENTERPRET, "Varun began his career as a Customer Success Manager at LinkedIn, Amplitude, and Scale AI");
+f("person:arnav-sharma", "past_employer", "Uber", YS_ENTERPRET, "Arnav was a computational linguistics researcher and Engineering Lead at Uber");
+f("company:enterpret", "funding", "Raised a $20.8M Series A led by Canaan Partners, December 2024", YS_ENTERPRET, "has raised $20.8 million in Series A funding spearheaded by Canaan Partners");
+f("company:enterpret", "hiring", "Lists an onsite backend software engineering internship in Bengaluru", "https://job-boards.greenhouse.io/enterpret", "[Backend, Onsite] Software Engineering Intern");
+
+const CLOUDSEK_ABOUT = "https://www.cloudsek.com/about-us";
+f("person:rahul-sasi", "role", "Founder and CTO of CloudSEK", CLOUDSEK_ABOUT, "Rahul Sasi, the Founder and CTO of CloudSEK");
+f("person:rahul-sasi", "past_employer", "iSIGHT Partners", "https://www.onmanorama.com/news/business/2026/02/02/us-visa-denied-kerala-b-tech-dropout-cybersecurity-state-connecticut-rahul-sasi-cloudsek.html", "Rahul secured a cybersecurity internship with US-based iSIGHT Partners");
+f("company:cloudsek", "funding", "Raised $19M across Series A2 and B1, May 2025", CLOUDSEK_ABOUT, "In May 2025, CloudSEK raised $19 million across its Series A2 and B1 rounds");
+f("company:cloudsek", "hiring", "Lists a frontend SDE internship in Bengaluru", "https://job-boards.greenhouse.io/cloudsek", "SDE Intern - Frontend");
 
 export { facts };
