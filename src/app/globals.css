@@ -73,6 +73,11 @@ body {
   border-radius: 4px;
 }
 
+/* The palette's input sits in its own focused dialog; a ring there would be clipped by the dialog edge. */
+[cmdk-input]:focus-visible {
+  outline: none;
+}
+
 ::selection {
   background: var(--highlight);
   color: var(--ink);

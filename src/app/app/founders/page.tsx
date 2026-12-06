@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Search, SlidersHorizontal } from "lucide-react";
+import { ListChecks, Search, SlidersHorizontal } from "lucide-react";
 import { clsx } from "clsx";
 import { PageHeader } from "@/components/shell";
 import { Button, Chip } from "@/components/ui";
@@ -10,6 +10,7 @@ import { FounderDrawer } from "@/components/founder-drawer";
 import { EMAIL_BADGE, companies, contacts, facts, people } from "@/lib/data";
 import { rankFounders, type Ranked } from "@/lib/score";
 import { STAGES, useStore } from "@/lib/store";
+import { useQueue } from "@/lib/queue";
 import { tagLabel } from "@/lib/taxonomy";
 import type { EmailStatus } from "@/lib/types";
 
@@ -21,10 +22,11 @@ interface Filters { q: string; sector: string; stage: string; city: string; hiri
 const NO_FILTERS: Filters = { q: "", sector: "", stage: "", city: "", hiring: false, connectedOnly: false, email: "" };
 
 export default function FoundersPage() {
-  const { state, ready } = useStore();
+  const { state, ready, update } = useStore();
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const [openId, setOpenId] = useState<string | null>(null);
   const [showFilters, setShowFilters] = useState(false);
+  const { queue, start } = useQueue();
 
   const ranked = useMemo(
     () => (state.confirmed ? rankFounders(state.profile, people, companies, facts, contacts, new Set(state.dismissed)) : []),
@@ -66,7 +68,20 @@ export default function FoundersPage() {
     <div>
       <PageHeader
         title={`${ranked.length} founders ranked for you`}
-        sub={`${connected} share a college, employer, community or hometown with you. Click a row to see why.`}
+        sub={
+          <>
+            {connected} share a college, employer, community or hometown with you. Click a row to see why.
+            {state.dismissed.length > 0 && (
+              <>
+                {" "}
+                {state.dismissed.length} hidden as not interested.{" "}
+                <button type="button" className="underline decoration-rule underline-offset-2 hover:text-ink" onClick={() => update((s) => ({ ...s, dismissed: [] }))}>
+                  Show them again
+                </button>
+              </>
+            )}
+          </>
+        }
       >
         <label className="relative">
           <Search size={15} className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-faded" />
@@ -78,6 +93,14 @@ export default function FoundersPage() {
             className="h-9 w-full rounded-md bg-sheet pr-3 pl-8 text-[14px] shadow-[0_0_0_1px_var(--rule)] outline-none focus:shadow-[0_0_0_2px_var(--ink)] sm:w-64"
           />
         </label>
+        {(() => {
+          const next = rows.filter((r) => !state.drafts[r.person.id]).slice(0, 10).map((r) => r.person.id);
+          return next.length > 0 ? (
+            <Button onClick={() => start(next)} disabled={queue.running} title="Writes a first draft for each, one at a time, then you review them with J and K">
+              <ListChecks size={15} /> Draft top {next.length}
+            </Button>
+          ) : null;
+        })()}
         <Button onClick={() => setShowFilters((v) => !v)} aria-expanded={showFilters}>
           <SlidersHorizontal size={15} /> Filters{active ? ` (${active})` : ""}
         </Button>

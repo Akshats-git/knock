@@ -27,6 +27,13 @@ export function SendTest({ personId, subject, body, kind, disabled }: { personId
   useEffect(() => {
     if (open) inputRef.current?.focus();
   }, [open]);
+  // The draft page's S shortcut.
+  const sendRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    const onSend = () => sendRef.current();
+    window.addEventListener("knock:send-test", onSend);
+    return () => window.removeEventListener("knock:send-test", onSend);
+  }, []);
 
   function stamp(label: string) {
     update((s) => ({ ...s, drafts: { ...s.drafts, [key]: { ...s.drafts[key], testSentAt: new Date().toISOString(), testSentLabel: label } } }));
@@ -63,6 +70,12 @@ export function SendTest({ personId, subject, body, kind, disabled }: { personId
       setPhase("idle");
     }
   }
+
+  useEffect(() => {
+    sendRef.current = () => {
+      if (!disabled && session && phase === "idle") send();
+    };
+  });
 
   async function startVerify(e: React.FormEvent) {
     e.preventDefault();

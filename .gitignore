@@ -47,3 +47,4 @@ pipeline/.venv/
 pipeline/out/private/
 test-results/
 playwright-report/
+__pycache__/

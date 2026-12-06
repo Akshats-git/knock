@@ -2,10 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Database, KanbanSquare, Moon, Sun, UserRound, Users } from "lucide-react";
+import { Database, KanbanSquare, Moon, Search, Sun, UserRound, Users } from "lucide-react";
 import { clsx } from "clsx";
 import { Suspense, useEffect, useState } from "react";
 import { useStore } from "@/lib/store";
+import { CommandPalette } from "./command-palette";
+import { QueuePanel } from "./queue-panel";
+import { Kbd } from "./ui";
 
 const NAV = [
   { href: "/app/background", label: "You", icon: UserRound },
@@ -30,8 +33,10 @@ export function Wordmark({ className }: { className?: string }) {
 function ThemeToggle() {
   const [dark, setDark] = useState(false);
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- read the class set by the pre-paint script
-    setDark(document.documentElement.classList.contains("dark"));
+    const read = () => setDark(document.documentElement.classList.contains("dark"));
+    read();
+    window.addEventListener("knock:theme", read); // the command palette can toggle it too
+    return () => window.removeEventListener("knock:theme", read);
   }, []);
   return (
     <button
@@ -59,7 +64,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Desktop rail */}
       <aside className="sticky top-0 hidden h-dvh flex-col border-r border-rule bg-paper px-3 py-5 md:flex">
         <Wordmark className="px-2" />
-        <Suspense fallback={<div className="mt-8 h-36" />}>
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new Event("knock:palette"))}
+          className="mt-6 flex items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-faded shadow-[0_0_0_1px_var(--rule)] hover:text-ink"
+        >
+          <Search size={14} /> Search <span className="ml-auto"><Kbd>Ctrl K</Kbd></span>
+        </button>
+        <Suspense fallback={<div className="mt-4 h-36" />}>
           <RailNav sentCount={sentCount} />
         </Suspense>
         <div className="mt-auto space-y-3 px-2">
@@ -89,6 +101,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <Suspense>
         <MobileTabs />
       </Suspense>
+      <CommandPalette />
+      <QueuePanel />
     </div>
   );
 }
@@ -96,7 +110,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 function RailNav({ sentCount }: { sentCount: number }) {
   const path = usePathname();
   return (
-    <nav className="mt-8 flex flex-col gap-0.5" aria-label="Main">
+    <nav className="mt-4 flex flex-col gap-0.5" aria-label="Main">
       {NAV.map(({ href, label, icon: Icon }) => {
         const active = path.startsWith(href);
         return (

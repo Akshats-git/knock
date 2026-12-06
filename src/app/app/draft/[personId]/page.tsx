@@ -1,15 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Check, Copy, ExternalLink, Loader2, PenLine, RefreshCw, X } from "lucide-react";
+import { ArrowLeft, Check, ChevronLeft, ChevronRight, Copy, ExternalLink, Loader2, PenLine, RefreshCw, X } from "lucide-react";
 import { clsx } from "clsx";
 import { toast } from "sonner";
 import { Button, Chip, Kbd } from "@/components/ui";
 import { Postmark, SendTest } from "@/components/send";
-import { EMAIL_BADGE, companyById, contacts, facts, personById } from "@/lib/data";
-import { commonGround } from "@/lib/score";
+import { EMAIL_BADGE, companies, companyById, contacts, facts, people, personById } from "@/lib/data";
+import { commonGround, rankFounders } from "@/lib/score";
+import { requestDraft } from "@/lib/drafting";
 import { ASK_LABEL, buildPack, checkBody, coach, gmailComposeUrl, type PackFact } from "@/lib/draft";
 import { useStore, type AskMode, type Draft } from "@/lib/store";
 
@@ -27,6 +28,7 @@ export default function DraftPageRoute() {
 function DraftPage() {
   const { personId } = useParams<{ personId: string }>();
   const { state, update, setStage, ready } = useStore();
+  const router = useRouter();
   const person = personById.get(personId);
   const company = person && companyById.get(person.companyId);
   const [kind, setKind] = useState<Kind>("first");
@@ -44,6 +46,7 @@ function DraftPage() {
   const [ask, setAsk] = useState<AskMode>("internship");
   const [selected, setSelected] = useState<Set<string> | null>(null);
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null); // key whose last automatic draft failed; no auto-retry
   const [editing, setEditing] = useState(false);
   const [hover, setHover] = useState<string[]>([]);
   const initialised = useRef(false);
@@ -69,30 +72,24 @@ function DraftPage() {
       setBusy(true);
       try {
         const edited = draft && draft.body !== draft.generatedBody ? draft.body : undefined;
-        const res = await fetch("/api/draft", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            profile: state.profile,
-            personId,
-            hook,
-            ask,
-            kind,
-            selected: selected ? [...selected] : undefined,
-            edits: opts?.keepEdits ? edited : undefined,
-            firstEmail: kind !== "first" ? first?.body : undefined,
-          }),
+        const d = await requestDraft({
+          profile: state.profile,
+          personId,
+          hook,
+          ask,
+          kind,
+          selected: selected ? [...selected] : undefined,
+          edits: opts?.keepEdits ? edited : undefined,
+          firstEmail: kind !== "first" ? first?.body : undefined,
         });
-        const j = await res.json();
-        if (!res.ok) throw new Error(j.error);
-        const d: Draft = {
-          subject: j.subject, body: j.body, claims: j.claims, askMode: ask, hook, factIds: j.factIds, source: j.source, model: j.model, replaced: j.replaced, kind,
-          generatedBody: j.body, updatedAt: new Date().toISOString(),
-        };
+        // A follow-up replies in the first email's thread, so it carries that email's subject, whoever wrote it.
+        if (kind !== "first" && first?.subject) d.subject = `Re: ${first.subject.replace(/^Re:\s*/i, "")}`;
         update((s) => ({ ...s, drafts: { ...s.drafts, [key]: d } }));
+        setFailed(null);
         const stage = state.pipeline[personId]?.stage;
         if (kind === "first" && (!stage || stage === "shortlisted")) setStage(personId, "drafted", "Drafted first email");
       } catch (e) {
+        setFailed(key);
         toast.error((e as Error).message || "Could not write a draft. Try again.");
       } finally {
         setBusy(false);
@@ -103,8 +100,8 @@ function DraftPage() {
 
   // First visit: write the first draft automatically.
   useEffect(() => {
-    if (ready && initialised.current && selected && !draft && !busy && state.confirmed && (kind === "first" || first)) generate();
-  }, [ready, selected, draft, busy, generate, state.confirmed, kind, first]);
+    if (ready && initialised.current && selected && !draft && !busy && failed !== key && state.confirmed && (kind === "first" || first)) generate();
+  }, [ready, selected, draft, busy, failed, key, generate, state.confirmed, kind, first]);
 
   const setBody = (patch: Partial<Draft>) => update((s) => ({ ...s, drafts: { ...s.drafts, [key]: { ...s.drafts[key], ...patch, updatedAt: new Date().toISOString() } } }));
 
@@ -115,7 +112,7 @@ function DraftPage() {
     return checkBody(draft.body, pack, draft.claims, names);
   }, [draft, pack, person, profileName]);
   const hookSignal = signals.find((s) => s.label === hook);
-  const coachRes = draft ? coach(draft.subject, draft.body, checked, kind === "first" && hookSignal ? [hookSignal.label.replace(/^(Ex-|From )/, "")] : []) : null;
+  const coachRes = draft ? coach(draft.subject, draft.body, checked, kind === "first" && hookSignal ? [hookSignal.label.replace(/^(Ex-|From )/, "")] : [], kind) : null;
 
   // Number each cited fact by first appearance.
   const markers = useMemo(() => {
@@ -124,7 +121,16 @@ function DraftPage() {
     return m;
   }, [checked]);
 
-  // Keyboard: E to edit, Escape to stop editing.
+  // Review list: every founder with a first draft, in the user's rank order. J/K move through it.
+  const reviewIds = useMemo(
+    () => (state.confirmed ? rankFounders(state.profile, people, companies, facts, contacts, new Set(state.dismissed)).map((r) => r.person.id).filter((id) => state.drafts[id]) : []),
+    [state.confirmed, state.profile, state.dismissed, state.drafts],
+  );
+  const at = reviewIds.indexOf(personId);
+  const prevId = at > 0 ? reviewIds[at - 1] : null;
+  const nextId = at >= 0 && at < reviewIds.length - 1 ? reviewIds[at + 1] : null;
+
+  // Keyboard: E to edit, Escape to stop editing, J/K next/previous draft, S to send a test.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
@@ -132,14 +138,20 @@ function DraftPage() {
         if (e.key === "Escape") setEditing(false);
         return;
       }
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === "e" && draft) {
         e.preventDefault();
         setEditing(true);
+      } else if (e.key === "j" && nextId) router.push(`/app/draft/${nextId}`);
+      else if (e.key === "k" && prevId) router.push(`/app/draft/${prevId}`);
+      else if (e.key === "s" && draft && !busy) {
+        e.preventDefault();
+        window.dispatchEvent(new Event("knock:send-test"));
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [draft]);
+  }, [draft, nextId, prevId, router, busy]);
 
   if (!ready) return null;
   if (!person || !company) return <p className="p-8">That founder is not in the list. <Link className="underline" href="/app/founders">Back to founders</Link></p>;
@@ -164,6 +176,18 @@ function DraftPage() {
         <span className="truncate text-[13px]">
           {person.name}, {company.name}
         </span>
+        {at >= 0 && reviewIds.length > 1 && (
+          <span className="ml-auto flex shrink-0 items-center gap-1 text-[12.5px] text-faded">
+            <Link href={prevId ? `/app/draft/${prevId}` : "#"} aria-disabled={!prevId} aria-label="Previous draft" className={clsx("rounded p-1 hover:bg-rule-soft hover:text-ink", !prevId && "pointer-events-none opacity-40")}>
+              <ChevronLeft size={15} />
+            </Link>
+            <span className="tabular">Draft {at + 1} of {reviewIds.length}</span>
+            <Link href={nextId ? `/app/draft/${nextId}` : "#"} aria-disabled={!nextId} aria-label="Next draft" className={clsx("rounded p-1 hover:bg-rule-soft hover:text-ink", !nextId && "pointer-events-none opacity-40")}>
+              <ChevronRight size={15} />
+            </Link>
+            <span className="hidden sm:inline"><Kbd>K</Kbd> <Kbd>J</Kbd></span>
+          </span>
+        )}
       </div>
 
       <div className="grid gap-6 px-4 py-6 md:px-8 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-8">
@@ -274,7 +298,9 @@ function DraftPage() {
             </div>
 
             <div className="relative min-h-[360px] px-5 py-5 sm:px-8 sm:py-6">
-              {!draft || busy ? (
+              {!draft && !busy && failed === key ? (
+                <p className="text-faded">The draft could not be written. Press Write draft to try again.</p>
+              ) : !draft || busy ? (
                 <LetterSkeleton model={llm?.ready ? llm.model : null} />
               ) : editing ? (
                 <textarea
@@ -304,7 +330,7 @@ function DraftPage() {
                 </span>
                 <span>{uncited ? <span className="text-postmark">{uncited} uncited sentence{uncited > 1 ? "s" : ""}</span> : "Every claim has a source"}</span>
                 <span className="ml-auto hidden sm:inline">
-                  {editing ? <>Press <Kbd>Esc</Kbd> to finish</> : <>Press <Kbd>E</Kbd> or double-click to edit</>}
+                  {editing ? <>Press <Kbd>Esc</Kbd> to finish</> : <><Kbd>E</Kbd> edit · <Kbd>S</Kbd> send test · double-click to edit</>}
                 </span>
               </div>
             )}

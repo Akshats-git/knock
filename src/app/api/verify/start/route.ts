@@ -1,4 +1,4 @@
-import { EMAIL_RE, signToken } from "@/lib/session";
+import { EMAIL_RE, sessionReady, signToken } from "@/lib/session";
 import { sendMail, smtpConfigured, underDailyCap } from "@/lib/mailer";
 
 /** Send a one-time link that proves the user owns this address. */
@@ -7,6 +7,7 @@ export async function POST(req: Request) {
   const addr = (email ?? "").trim().toLowerCase();
   if (!EMAIL_RE.test(addr)) return Response.json({ error: "Enter a valid email address." }, { status: 400 });
   if (!smtpConfigured()) return Response.json({ mode: "preview" });
+  if (!sessionReady()) return Response.json({ error: "SESSION_SECRET is not set on this server, so the confirmation link cannot be signed." }, { status: 503 });
   if (!underDailyCap(`verify:${addr}`, 5)) return Response.json({ error: "Too many links sent to this address today." }, { status: 429 });
 
   const safeNext = typeof next === "string" && next.startsWith("/app/") ? next : "/app/founders";

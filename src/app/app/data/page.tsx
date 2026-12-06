@@ -9,7 +9,12 @@ import sample from "@/data/email-sample.json";
 import type { Company, EmailStatus } from "@/lib/types";
 
 const W = { engineering: 25, teamSize: 15, momentum: 20, domain: 20, founderSignal: 10, location: 10 } as const;
-const rubricScore = (c: Company) => Math.round(Object.entries(W).reduce((s, [k, w]) => s + (w * c.rubric[k as keyof typeof W]) / 5, 0));
+/** Weighted 0-100. A criterion with no source (null) is left out and the remaining weights are rescaled. */
+const rubricScore = (c: Company) => {
+  const known = (Object.keys(W) as (keyof typeof W)[]).filter((k) => c.rubric[k] !== null);
+  const total = known.reduce((s, k) => s + W[k], 0);
+  return Math.round(known.reduce((s, k) => s + (W[k] * (c.rubric[k] as number)) / 5, 0) * (100 / total));
+};
 
 export default function DataPage() {
   const [q, setQ] = useState("");
@@ -21,7 +26,9 @@ export default function DataPage() {
     return [...m.entries()].sort((a, b) => b[1] - a[1]);
   }, []);
   const byStatus = contacts.reduce<Record<string, number>>((m, c) => ((m[c.status] = (m[c.status] ?? 0) + 1), m), {});
-  const s = sample.summary;
+  const s = sample.summary as typeof sample.summary & { verifier?: string | null; freeCreditsUsed?: { searches: number; verifications: number }; verifierNote?: string | null };
+  const usedHunter = s.verifier === "hunter";
+  const credits = s.freeCreditsUsed;
   const shown = facts.filter((f) => {
     if (!q) return true;
     const who = f.entity.startsWith("person:") ? personById.get(f.entity.slice(7))?.name : companyById.get(f.entity.slice(8))?.name;
@@ -56,7 +63,7 @@ export default function DataPage() {
               No LinkedIn, Wellfound or GitHub data. Unknown values stay empty rather than guessed: team size is blank for most companies because no source stated it.
             </p>
             <p className="text-faded">
-              Seed v1 was gathered on {fmtDate("2026-12-05")}. Excerpts were captured from search results for each source; open the link to confirm the exact wording before relying on a fact.
+              Seed v2: on {fmtDate("2026-12-06")} every fact was re-checked against its live page and each excerpt replaced with the sentence as it appears there. Facts no reachable source supported were removed rather than kept, and where a source describes a team, a fact is attributed to one founder only if the sentence names that founder.
               {` ${personFacts.length}`} founder facts and {facts.length - personFacts.length} company facts in total.
             </p>
           </div>
@@ -65,7 +72,7 @@ export default function DataPage() {
         <section>
           <h2 className="text-lg font-semibold">Selection rubric</h2>
           <p className="mt-1 text-[13px] text-faded">
-            Engineering-heavy product 25%, team size 15%, momentum 20%, domain interest 20%, founder bios you can verify 10%, location 10%. Each scored 0 to 5.
+            Engineering-heavy product 25%, team size 15%, momentum 20%, domain interest 20%, founder bios you can verify 10%, location 10%. Each scored 0 to 5. A dash means no source states it, so that criterion is left out and the others are rescaled.
           </p>
           <div className="mt-3 overflow-x-auto rounded-lg bg-sheet shadow-[0_0_0_1px_var(--rule)]">
             <table className="w-full min-w-[760px] text-[13px]">
@@ -91,7 +98,7 @@ export default function DataPage() {
                     </td>
                     <td className="tabular px-2 py-2 text-right font-semibold">{rubricScore(c)}</td>
                     {(Object.keys(W) as (keyof typeof W)[]).map((k) => (
-                      <td key={k} className="tabular px-2 py-2 text-center text-faded">{c.rubric[k]}</td>
+                      <td key={k} className="tabular px-2 py-2 text-center text-faded" title={c.rubric[k] === null ? "Unknown: no source states it" : undefined}>{c.rubric[k] ?? "–"}</td>
                     ))}
                     <td className="px-3 py-2 text-faded">{c.whySelected}</td>
                   </tr>
@@ -105,7 +112,12 @@ export default function DataPage() {
           <h2 className="text-lg font-semibold">Founder email sample, measured</h2>
           <p className="mt-1 max-w-3xl text-[13px] text-faded">
             The waterfall ran on every founder in the list on {fmtDate(s.runDate)}: MX lookup, then addresses published on the company&apos;s own pages (robots.txt respected), then
-            format learning and candidate generation. SMTP mailbox checks need outbound port 25, which was blocked on the connection used, so no address was SMTP-verified in this run.
+            format learning and candidate generation.{" "}
+            {s.smtpChecks
+              ? "SMTP mailbox checks ran directly over port 25."
+              : usedHunter
+                ? "Port 25 is blocked on the connection used, so the SMTP checks ran through Hunter's free plan instead: its domain search learned each company's address format, and its verifier asked the mail server about the best candidate."
+                : "SMTP mailbox checks need outbound port 25, which was blocked on the connection used, so no address was SMTP-verified in this run."}{" "}
             Nothing was ever sent to a founder.
           </p>
           <div className="mt-3 grid gap-4 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
@@ -118,14 +130,17 @@ export default function DataPage() {
                 ))}
                 <Row k="Domains publishing any address" v={`${s.domainsWithPublishedAddress} of ${s.domains}`} />
                 <Row k="Domains where the format was learned" v={`${s.domainsWithLearnedPattern} of ${s.domains}`} />
+                <Row k="Domains confirmed catch-all" v={sample.domains.filter((d) => d.catchAll === true).length} />
                 <Row k="Mail on Google Workspace" v={(s.providers as Record<string, number>)["google-workspace"] ?? 0} />
                 <Row k="Mail on Microsoft 365" v={(s.providers as Record<string, number>)["microsoft-365"] ?? 0} />
                 <Row k="Machine time per domain" v={`${s.avgSecondsPerDomain} s`} />
+                {credits && <Row k="Free verifier credits used" v={`${credits.verifications} checks, ${credits.searches} searches`} />}
                 <Row k="Paid credits used" v="0" />
               </dl>
               <p className="mt-3 text-[12px] text-faded">
-                Usable today (source-confirmed or SMTP-verified): {Math.round((((byStatus["source-confirmed"] ?? 0) + (byStatus["smtp-verified"] ?? 0)) / s.founders) * 100)}%. With port 25 or a verifier,
-                the pattern guesses on the {sample.domains.filter((d) => d.catchAll !== true).length} non-catch-all domains become checkable.
+                Usable today (source-confirmed or SMTP-verified): {Math.round((((byStatus["source-confirmed"] ?? 0) + (byStatus["smtp-verified"] ?? 0)) / s.founders) * 100)}%.{" "}
+                {(byStatus["pattern-guess"] ?? 0) > 0 && `${byStatus["pattern-guess"]} pattern guesses are still unchecked; each needs one more verifier credit or a port-25 connection.`}
+                {s.verifierNote && ` The verifier stopped early: ${s.verifierNote}.`}
               </p>
             </div>
             <div className="overflow-x-auto rounded-lg bg-sheet shadow-[0_0_0_1px_var(--rule)]">

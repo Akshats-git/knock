@@ -4,6 +4,7 @@ import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ExternalLink, PenLine, X } from "lucide-react";
 import { useEffect, useRef } from "react";
+import { toast } from "sonner";
 import { Button, Chip } from "./ui";
 import { EMAIL_BADGE, factsFor, fmtDate, host } from "@/lib/data";
 import { monthsSince, type Ranked } from "@/lib/score";
@@ -77,8 +78,12 @@ export function FounderDrawer({ row, onClose }: { row: Ranked | null; onClose: (
                 variant="ghost"
                 className="ml-auto"
                 onClick={() => {
-                  update((s) => ({ ...s, dismissed: [...s.dismissed, row.person.id] }));
+                  const id = row.person.id;
+                  update((s) => ({ ...s, dismissed: [...s.dismissed, id] }));
                   onClose();
+                  toast(`${row.person.name} is hidden from your list.`, {
+                    action: { label: "Undo", onClick: () => update((s) => ({ ...s, dismissed: s.dismissed.filter((x) => x !== id) })) },
+                  });
                 }}
               >
                 Not interested

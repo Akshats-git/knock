@@ -36,8 +36,11 @@ describe("ranking", () => {
 
   it("finds hometown at state level and ex-employer", () => {
     const riya = SAMPLE_PROFILES.riya;
-    const liyas = people.find((p) => p.id === "liyas-thomas")!;
-    expect(commonGround(riya, liyas, companies.find((c) => c.id === "hoppscotch")!, facts).signals.map((s) => s.kind)).toContain("hometown");
+    // Prajwal's YC bio says he is a Bangalorean; a student from Mysuru shares Karnataka with him.
+    const prajwal = people.find((p) => p.id === "prajwal-prakash")!;
+    const fromMysuru = { ...riya, hometown: "Mysuru" };
+    const hometown = commonGround(fromMysuru, prajwal, companies.find((c) => c.id === "clueso")!, facts).signals.find((s) => s.kind === "hometown");
+    expect(hometown?.label).toBe("From Karnataka");
     const prateek = people.find((p) => p.id === "prateek-sachan")!;
     expect(commonGround(riya, prateek, companies.find((c) => c.id === "bolna")!, facts).signals[0].label).toBe("Ex-BrowserStack");
   });
@@ -46,7 +49,25 @@ describe("ranking", () => {
     const a = rankFounders(SAMPLE_PROFILES.riya, people, companies, facts, C).slice(0, 5).map((r) => r.person.id);
     const b = rankFounders(SAMPLE_PROFILES.arjun, people, companies, facts, C).slice(0, 5).map((r) => r.person.id);
     expect(a).not.toEqual(b);
-    expect(b.slice(0, 3)).toEqual(expect.arrayContaining(["nikhil-nandagopal"]));
+    expect(b.slice(0, 3)).toEqual(expect.arrayContaining(["abhishek-nayak"]));
+  });
+
+  it("does not turn a team's combined history into one founder's", () => {
+    // Coverage of Profound lists Flipkart among the founders' combined experience, not for Anuj Rathi himself.
+    const arjun = SAMPLE_PROFILES.arjun; // ex-Flipkart
+    const anuj = people.find((p) => p.id === "anuj-rathi")!;
+    expect(commonGround(arjun, anuj, companies.find((c) => c.id === "profound")!, facts).signals.filter((s) => s.kind === "employer")).toEqual([]);
+    // Liyas's sources say Hoppscotch was built in Kerala, not that he is from there.
+    const liyas = people.find((p) => p.id === "liyas-thomas")!;
+    expect(commonGround(SAMPLE_PROFILES.riya, liyas, companies.find((c) => c.id === "hoppscotch")!, facts).signals.some((s) => s.kind === "hometown")).toBe(false);
+  });
+
+  it("every fact has a source URL, an excerpt and a check date", () => {
+    for (const f of facts) {
+      expect(f.sourceUrl).toMatch(/^https:\/\//);
+      expect(f.excerpt.length).toBeGreaterThan(10);
+      expect(f.checkedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
   });
 
   it("dismissing a company removes its founders", () => {

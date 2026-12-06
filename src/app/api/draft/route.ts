@@ -118,23 +118,39 @@ export async function POST(req: Request) {
     const user = [
       `Write a ${kind === "followup1" ? "polite day-4 follow-up" : "final, day-9 follow-up that says this is the last note"} to ${person.name} about this first email:`,
       firstEmail ?? "",
-      `One short paragraph, 30 to 60 words. Refer back to the first email. Add no new claims beyond FACTS. At most one question. ${kind === "followup2" ? `Offer to build something small for ${company.name}.` : ""}`,
+      `One short paragraph, 30 to 60 words, with no greeting and no sign-off (they are added for you). Refer back to the first email; you have not spoken before, so never mention a conversation or call that happened. Add no new claims beyond FACTS. At most one question. ${kind === "followup2" ? `Offer to build something small for ${company.name}.` : ""}`,
       "",
       factsBlock,
     ].join("\n");
     const llm = await llmJSON<{ paragraph: string }>({ system: SYSTEM, user, schema: FOLLOWUP_SCHEMA, temperature: 0.4 });
-    const para = llm?.data.paragraph?.replace(/\s+/g, " ").trim() ?? "";
+    // The letter frame adds the greeting and sign-off; the model writes them anyway, so trim them off.
+    const para = fixNameCase(llm?.data.paragraph ?? "", pack)
+      .replace(/\s+/g, " ")
+      .trim()
+      .replace(/^(hi|hello|dear|hey)\s+[^,.!]{1,40}[,.!]\s*/i, "")
+      .replace(/\s*(thanks|thank you|best|regards|best regards|warm regards|cheers),?\s+[A-Z][\w.]*(\s+[A-Z][\w.]*)?\.?$/i, "")
+      .replace(new RegExp(`(?<=[.!?])\\s*[-–]?\\s*(${[profile.name, profile.name.split(" ")[0]].filter(Boolean).map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})\\.?$`), "")
+      .replace(/^./, (c) => c.toUpperCase());
+    const refersBack = /\b(note|email|message|wrote|following up|follow-up|follow up|last)\b/i.test(para);
+    const paraOut = para && !refersBack ? `Following up on my note from last week. ${para}` : para;
     const words = para.split(/\s+/).filter(Boolean).length;
     const checked = checkBody(para, pack, [], names);
-    const ok =
-      llm && words >= 20 && words <= 90 && (para.match(/\?/g) ?? []).length <= 1 &&
-      !CLICHES.some((c) => para.toLowerCase().includes(c)) && !/^(hi|hello|dear)\b/i.test(para) &&
-      checked.every((s) => !s.badNumbers.length && !(s.needsCitation && !s.factIds.length));
-    if (ok) {
-      body = frameLetter(first, para, profile.name, kind === "followup2" ? "Best" : "Thanks");
+    const bad = checked.find((s) => s.badNumbers.length || (s.needsCitation && !s.factIds.length));
+    const problem = !llm
+      ? null
+      : words < 20 ? "too short"
+      : words > 90 ? "too long"
+      : (para.match(/\?/g) ?? []).length > 1 ? "more than one question"
+      : CLICHES.some((c) => para.toLowerCase().includes(c)) ? "cliché"
+      : /^(hi|hello|dear)\b/i.test(para) ? "greeting inside the paragraph"
+      : /\b(our|the) (previous |last |earlier )?(conversation|call|chat|meeting)\b|\bwe (spoke|talked|met)\b/i.test(para) ? "claims a conversation that never happened"
+      : bad ? (bad.badNumbers.length ? `invented number ${bad.badNumbers[0]}` : `no source for "${bad.text.slice(0, 60)}"`)
+      : null;
+    if (llm && !problem) {
+      body = frameLetter(first, paraOut, profile.name, kind === "followup2" ? "Best" : "Thanks");
       source = "llm";
       model = llm.model;
-    } else if (llm) replaced.push({ slot: "paragraph", reason: "failed checks" });
+    } else if (llm && problem) replaced.push({ slot: "paragraph", reason: problem });
   }
 
   const checked = checkBody(body, pack, [], names);

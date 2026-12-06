@@ -11,7 +11,8 @@ export type FactType =
   | "product"
   | "location"
   | "hiring"
-  | "founded";
+  | "founded"
+  | "team_size";
 
 /** One sourced claim. Nothing reaches a draft unless it is a Fact. */
 export interface Fact {
@@ -26,7 +27,7 @@ export interface Fact {
 
 export interface Rubric {
   engineering: number; // 0-5, software is the product
-  teamSize: number; // 0-5, 5-200 people
+  teamSize: number | null; // 0-5, 5-200 people; null when no source states the team size
   momentum: number; // 0-5, raised or launched recently
   domain: number; // 0-5, matches the curator's interests
   founderSignal: number; // 0-5, verifiable public bios

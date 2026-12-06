@@ -2,7 +2,7 @@ import { extractText, getDocumentProxy } from "unpdf";
 import { z } from "zod";
 import { extractModel, llmJSON } from "@/lib/llm";
 import { canonCity, canonCollege, canonCompany, findCityMentions, findKnownColleges, findKnownCompanies } from "@/lib/normalize";
-import { DOMAIN_TAGS, SKILL_TAGS, toSkillTag } from "@/lib/taxonomy";
+import { DOMAIN_TAGS, SKILL_TAGS, interestHasEvidence, toSkillTag } from "@/lib/taxonomy";
 
 export const maxDuration = 60;
 
@@ -36,7 +36,7 @@ const SYSTEM = `You extract facts from a student's CV into JSON. Only include wh
 Return exactly these keys:
 {"name": string, "headline": string (one line, max 14 words, written from the CV),
  "colleges": string[], "pastCompanies": string[] (employers and internships only),
- "skills": string[] (technologies), "interests": string[] (choose only from: ${DOMAIN_TAGS.join(", ")}),
+ "skills": string[] (technologies), "interests": string[] (only fields the CV shows work in, chosen from: ${DOMAIN_TAGS.join(", ")}; [] if unclear),
  "communities": string[] (clubs, hackathons, competitions, open-source projects, student teams),
  "hometown": string ("" if not stated), "currentCity": string ("" if not stated),
  "projects": [{"name": string, "summary": string (one factual clause with any numbers exactly as written)}]}`;
@@ -66,7 +66,8 @@ export async function POST(req: Request) {
     colleges: uniq(raw.colleges.map(canonCollege)),
     pastCompanies: uniq(raw.pastCompanies.map(canonCompany)),
     skills: uniq(raw.skills.map((s) => toSkillTag(s) ?? s.toLowerCase().trim()).filter(Boolean)),
-    interests: uniq(raw.interests.filter((t) => (DOMAIN_TAGS as readonly string[]).includes(t))),
+    // The schema forces the model to pick from the tag list, so it tends to fill it. Keep only tags the CV text supports.
+    interests: uniq(raw.interests.filter((t) => (DOMAIN_TAGS as readonly string[]).includes(t) && interestHasEvidence(t, text))),
     communities: uniq(raw.communities.map((c) => c.trim()).filter(Boolean)),
     hometown: raw.hometown ? canonCity(raw.hometown) : "",
     currentCity: raw.currentCity ? canonCity(raw.currentCity) : "",
@@ -82,7 +83,9 @@ function uniq(a: string[]) {
 function heuristic(text: string): z.infer<typeof Extracted> {
   const lines = text.split(/\n+/).map((l) => l.trim()).filter(Boolean);
   const words = text.toLowerCase().match(/[a-z+#.]+(?:\.js)?/g) ?? [];
-  const skills = uniq(words.map((w) => toSkillTag(w.replace(/[.,]$/, ""))).filter((x): x is string => Boolean(x) && (SKILL_TAGS as readonly string[]).includes(x!)));
+  // Skill names that are also English words count only when written as a technology ("Go", not "go further").
+  const AMBIGUOUS: Record<string, RegExp> = { go: /\bGo\b|\b[Gg]olang\b/, c: /(^|[\s,(/])C(?=[\s,)/]|$)/m, react: /\bReact(\.js|JS)?\b/, swift: /\bSwift\b/, rust: /\bRust\b/, java: /\bJava\b/ };
+  const skills = uniq(words.map((w) => toSkillTag(w.replace(/[.,]$/, ""))).filter((x): x is string => Boolean(x) && (SKILL_TAGS as readonly string[]).includes(x!) && (!AMBIGUOUS[x!] || AMBIGUOUS[x!].test(text))));
   const communities = uniq(
     lines.filter((l) => /hackathon|olympiad|club|society|team|contributor|google summer of code|gsoc|icpc|smart india/i.test(l) && l.length < 90).slice(0, 5),
   );

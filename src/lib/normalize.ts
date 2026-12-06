@@ -44,6 +44,11 @@ const COMPANY_ALIASES: Record<string, string[]> = {
   BrowserStack: ["browserstack"],
   Atlassian: ["atlassian"],
   Accel: ["accel", "accel partners", "accel india"],
+  CureFit: ["curefit", "cure fit", "cult.fit", "cultfit", "cult fit"],
+  Adobe: ["adobe", "adobe ai", "adobe research", "adobe india"],
+  Delhivery: ["delhivery"],
+  Cleartrip: ["cleartrip"],
+  "Ola": ["ola", "ola cabs", "ani technologies"],
 };
 
 /** Employer -> parent, so an intern at Microsoft Research shares ground with ex-Microsoft. */

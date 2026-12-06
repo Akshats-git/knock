@@ -42,4 +42,7 @@ export async function clearSession() {
   (await cookies()).delete(COOKIE);
 }
 
+/** False in production when SESSION_SECRET is missing: links could not be signed. */
+export const sessionReady = () => secret() !== null;
+
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;

@@ -11,7 +11,7 @@ Knock helps an engineering student in India find founders of startups they would
 ```bash
 pnpm install
 pnpm dev            # http://localhost:3000
-pnpm test           # matching engine tests
+pnpm test           # matching, data and drafting-check tests
 ```
 
 It runs end to end with **no environment variables and no paid APIs**. Drafting and CV reading use an open-source model on your own machine through [Ollama](https://ollama.com):
@@ -34,7 +34,11 @@ No database is needed: seed data ships in the repo, and user state lives in the 
 
 ## How it works
 
-- **Data** (`src/data/seed.ts`): 18 hand-picked companies, 36 founders and 104 facts. Each fact has a source URL, an excerpt and a checked date. The YC directory was a reading list only, and descriptions are written in our own words. No LinkedIn, Wellfound or GitHub data. Unknown values stay null.
+- **Data** (`src/data/seed.ts`): 18 hand-picked companies, 36 founders and 105 facts. Each fact has a source URL, a verbatim excerpt and a checked date.
+  - On 6 Dec every excerpt was re-checked against its live page. Facts that no reachable source supported were removed.
+  - A fact is attributed to one founder only if the sentence names that founder, never from a team's combined history.
+  - The YC directory was a reading list only, and descriptions are written in our own words. No LinkedIn, Wellfound or GitHub data.
+  - Unknown values stay null, and the selection rubric leaves unknown criteria out instead of guessing them.
 - **Matching** (`src/lib/score.ts`, `src/lib/normalize.ts`): alias tables merge spellings such as "IITM" and "Indian Institute of Technology Madras", or "Flipkart Internet Pvt Ltd" and "Flipkart". Rank = 0.5 × common ground + 0.4 × company fit + 0.1 × reachability.
   - Common ground: same college 40, past employer 35, community 30, hometown or home state 20, city 10; the highest signal counts in full and each extra signal adds 5.
   - **Only sourced facts can create a connection.**
@@ -42,13 +46,14 @@ No database is needed: seed data ships in the repo, and user state lives in the 
   - Each sentence is cited automatically by the facts it mentions, plus the LLM's own claims.
   - Uncited sentences get a red wavy underline.
   - Any number not in a cited fact is flagged; if the LLM invents one, the server falls back to the template.
-  - A live coach scores length, the hook, a single question, subject length, clichés and spam words.
+  - A live coach scores length, the hook, a single question, subject length, clichés and spam words, with separate rules for follow-ups.
+- **Review queue**: "Draft top 10" writes first drafts one at a time in the background; step through them with <kbd>J</kbd> / <kbd>K</kbd>, <kbd>E</kbd> to edit and <kbd>S</kbd> to send a test. <kbd>Ctrl</kbd>+<kbd>K</kbd> opens a command palette.
 - **Safe sending** (`src/app/api/send`, `src/lib/session.ts`):
   - The user proves their address once through a signed link, which sets an http-only signed cookie.
   - `/api/send` always sends to that address and ignores any recipient in the request.
   - Sends are capped at 20 a day.
   - "Open in Gmail" prefills compose from the user's own mailbox, with their own address as the recipient in test mode.
-- **Email finding** (`pipeline/`): an offline Python waterfall: MX lookup, then addresses published on the company's own pages (robots.txt respected), then format learning and candidate generation, then a catch-all probe and an SMTP RCPT check when port 25 or a Reacher backend is available.
+- **Email finding** (`pipeline/`): an offline Python waterfall: MX lookup, then addresses published on the company's own pages (robots.txt respected), then format learning and candidate generation, then a catch-all probe and an SMTP RCPT check when port 25 or a Reacher backend is available. Where port 25 is blocked, `--hunter` uses Hunter's free plan for the format and the SMTP check, within a credit cap.
   - Addresses are written to a gitignored file; the app ships only status and method.
   - Measured results are on the in-app Data page.
 
