@@ -4,7 +4,7 @@ Write to founders who might write back.
 
 Knock helps an engineering student in India find founders of startups they would actually join, ranks those founders by what the student shares with them, and drafts a short email with citations and flags for claims that need review.
 
-**Flow:** landing page → create an account (or try the demo) → add your background (CV or sample student) → see founders ranked by common ground and company fit → review a grounded draft on the letter sheet → send a test to yourself → track replies on the pipeline board.
+**Flow:** landing page → create an account → add your background (upload a CV or type it in) → see founders ranked by common ground and company fit → review a grounded draft on the letter sheet → send a test to yourself → track replies on the pipeline board.
 
 [Methodology Google Doc](https://docs.google.com/document/d/1dRPNCUPBBfwPMyaHLLJ2ywPWh4rycjpurHEL3st0UZk/edit) · [Founder-email follow-up sample](src/data/contact-review.json)
 
@@ -36,7 +36,7 @@ The browser regression can be run against the local app with `pnpm exec playwrig
 
 No database is needed: seed data ships in the repo, and user state lives in the browser.
 
-**Accounts** (`src/lib/accounts.ts`, `src/app/api/auth`, `src/proxy.ts`): sign up with name, email and password, or press "Try the demo" to use a shared demo account with a sample student loaded. New accounts have individual records under `data/private/accounts/` (gitignored). Existing accounts in `data/private/accounts.json` remain readable. Passwords are hashed with scrypt, and the session is a signed http-only cookie. `/app` requires an account. Each account keeps its own background, drafts and pipeline in the browser. A hosted version would move accounts and state to Postgres.
+**Accounts** (`src/lib/accounts.ts`, `src/app/api/auth`, `src/proxy.ts`): sign up with name, email and password. New accounts have individual records under `data/private/accounts/` (gitignored). Existing accounts in `data/private/accounts.json` remain readable. Passwords are hashed with scrypt, and the session is a signed http-only cookie. `/app` requires an account. Each account's background, drafts, pipeline and CV are cached in the browser and saved under `data/private/users/` on the server, so another browser on the same installation can restore them. A hosted version would move accounts and state to Postgres.
 
 ## How it works
 
@@ -74,7 +74,7 @@ src/app/api/        auth, draft, CV parsing, verification and test-send routes
 src/components/     ui/ primitives, brand/, marketing/, auth/, app-shell/, and one folder per app screen
 src/lib/            types, normalisation, scoring, drafting checks, store, accounts, session, mailer
 src/proxy.ts        sends signed-out visitors from /app to /sign-in
-src/data/           seed facts, sample students, email statuses and sample summary
+src/data/           seed facts, the landing page's sample student, email statuses and run summary
 pipeline/           email-finding waterfall (Python)
 scripts/            seed export, screenshot walkthrough
 docs/PLAN.md        build plan and phases
