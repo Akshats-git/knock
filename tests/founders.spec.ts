@@ -24,24 +24,25 @@ test("keeps city and search filters through reload and restores keyboard focus f
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test("lists a sourced founder with an unchecked email and links to the company's internship", async ({ page }) => {
+test("shows a founder's catch-all status and links to the company's internship", async ({ page }) => {
   await page.clock.setFixedTime(new Date("2026-12-07T12:00:00+05:30"));
   await startConfirmed(page);
   await page.getByRole("textbox", { name: "Search founders or companies" }).fill("Spyne");
   await page.getByRole("button", { name: "Filters", exact: true }).click();
-  await page.getByRole("combobox", { name: "Email" }).selectOption("unchecked");
+  await page.getByRole("combobox", { name: "Email" }).selectOption("catch-all");
 
   await page.getByText("1 more at Spyne", { exact: true }).click();
   const founder = page.getByRole("button").filter({ hasText: "Sanjay Varnwal" });
-  await expect(founder).toContainText("Unchecked");
+  await expect(founder).toContainText("Catch-all");
   await founder.click();
 
   const dialog = page.getByRole("dialog");
-  await expect(dialog.getByText("The founder is in the shortlist. Their work email has yet to be checked.")).toBeVisible();
+  const statusDetail = "The domain accepts any address, so the mailbox cannot be confirmed.";
+  await expect(dialog.getByText(statusDetail)).toBeVisible();
   await expect(dialog.getByRole("link", { name: "Open the hiring page" })).toHaveAttribute("href", "https://careers.spyne.ai/jobs/product-builder-intern-fb5a83");
   await dialog.getByRole("link", { name: "Draft email" }).click();
   await expect(page).toHaveURL(/\/app\/draft\/sanjay-varnwal$/);
-  await expect(page.getByTitle("The founder is in the shortlist. Their work email has yet to be checked.", { exact: true })).toHaveText("Unchecked");
+  await expect(page.getByTitle(statusDetail, { exact: true })).toHaveText("Catch-all");
 });
 
 test("walks a fresh account through the sample profile, a cited draft and the send preview", async ({ page }) => {
