@@ -12,21 +12,22 @@ Knock helps an engineering student in India find founders of startups they would
 
 | | |
 | --- | --- |
-| Shortlist | 82 founders at 41 Indian startups, with 275 facts. Each fact has a source link, an excerpt and a checked date. |
+| Shortlist | 82 founders at 41 Indian startups, with 286 sourced facts. Seven companies had an employer-listed opening when checked on 7 December. |
 | Founder email sample | Of 69 founders in the email lookup sample, 8 had published work addresses and 35 more had an address accepted by a mail server (43 of 69 combined). 25 remained unresolved on catch-all domains, and one founder's candidates were rejected. The 13 founders added from recruiter spreadsheet leads have unchecked emails. |
 | How | An automated search of 4,840 cited and company pages for addresses founders published, then the company's address format, then a mailbox check through Hunter's free verifier (port 25 is blocked at home). 61 checks, 30.5 free credits, $0 spent, no founder ever emailed. |
 | Cost per 1,000 lookups | $0 for published sources and guesses, about $8 to check one guess per founder, about $49 for Hunter search plus checks. Human review (about 33 hours) costs more than any vendor. |
-| Tests | 37 unit tests and 17 browser tests |
+| Ranking benchmark | Five fictional profiles, 14 of 25 recommendations judged relevant. Fit-only also reached 14, and an always-blended ranking reached 12. [Results and reproduction](docs/evaluation.md) |
+| Tests | 39 unit tests and 18 browser tests |
 
 Details, sources and limits are in the [methodology Doc](https://docs.google.com/document/d/1dRPNCUPBBfwPMyaHLLJ2ywPWh4rycjpurHEL3st0UZk/edit) and [pipeline/README.md](pipeline/README.md).
 
 ## Five-minute review
 
-1. `pnpm install && pnpm dev`, then open http://localhost:3000 and create an account. No keys or database are needed.
-2. On **Background**, check your name, add a college or past employer, and select at least one area you want to work on. Then press **Confirm and rank**.
-3. On **Founders**, open any founder. The card shows why they rank where they do, each fact with its source and copied excerpt, and the email status. Catch-all founders get a next step.
-4. Open **Draft email**. Each claim in the letter is numbered and linked to its source. Without Ollama, the draft comes from a template that uses the same facts and passes the same checks.
-5. **Data** shows the email measurements and every fact in the pool.
+1. With Node.js 22 and pnpm 9.15.9, run `pnpm install --frozen-lockfile && pnpm dev`. Open http://localhost:3000 and create an account. No keys or database are needed.
+2. On **Background**, choose **Use Riya’s sample profile**, then **Confirm and rank**. Riya is a fictional student with an OpenTelemetry project.
+3. On **Founders**, open **Pranay Prateek at SigNoz**. Check the IIT Madras connection and the source for SigNoz’s OpenTelemetry tooling. Expand **1 more at SigNoz** to see the other founder.
+4. Choose **Draft email** and inspect the citations. Select **Preview test email** on the default setup without SMTP.
+5. Open **Data** for the 69-founder email sample, the evidence for each fact and the cost assumptions.
 
 ## Run it
 
@@ -44,7 +45,7 @@ ollama pull qwen2.5:7b   # about 4.7 GB, Apache-2.0
 ollama serve             # if it is not already running
 ```
 
-If Ollama is not running, drafts come from a deterministic template and CVs are read by built-in rules, so the flow never breaks. Optional settings (see `.env.example`):
+If Ollama is unavailable, Knock uses a deterministic template for drafts and built-in rules for text-based CVs. See `.env.example` for optional settings.
 
 | Variable | Turns on |
 | --- | --- |
@@ -61,20 +62,21 @@ No database is needed: seed data ships in the repo, and each account's state is 
 
 ## How it works
 
-- **Data** (`src/data/seed.ts`): 41 hand-picked companies, 82 founders and 275 facts. The recruiter spreadsheet supplied company leads for Zocket, Haber, AgNext, Spyne and CureBay. Company and founder details came from public sources.
+- **Data** (`src/data/seed.ts`): 41 hand-picked companies, 82 founders and 286 facts. The recruiter spreadsheet supplied company leads for Zocket, Haber, AgNext, Spyne and CureBay. Company and founder details came from public sources.
   - The original seed was re-checked on 6 Dec. Each addition records its own check date.
   - A fact is attributed to a founder when the source identifies that person.
   - The YC directory helped identify companies, and 24 facts cite YC pages. A Wellfound lead surfaced Richpanel and a LinkedIn lead surfaced Rocketlane. The [hiring lead review](src/data/hiring-leads.json) pairs each discovery link with the employer listing and a founder-authored contact source. Richpanel’s own board corroborated senior Bengaluru roles. The internship stayed unconfirmed.
   - Unknown values stay null, and the selection rubric leaves unknown criteria out instead of guessing them.
-- **Matching** (`src/lib/score.ts`, `src/lib/normalize.ts`): alias tables merge spellings such as "IITM" and "Indian Institute of Technology Madras", or "Flipkart Internet Pvt Ltd" and "Flipkart". Rank = 0.5 × common ground + 0.4 × company fit + 0.1 × reachability.
+- **Matching** (`src/lib/score.ts`, `src/lib/normalize.ts`): alias tables merge spellings such as "IITM" and "Indian Institute of Technology Madras". The score combines 0.5 × common ground + 0.4 × company fit + 0.1 × reachability. When the student has no sourced shared background, companies are ordered by fit.
   - Common ground: same college 40, past employer 35, community 30, hometown or home state 20, city 10; the highest signal counts in full and each extra signal adds 5.
-  - **Only sourced facts can create a connection.**
+  - The list and draft queue surface one founder per company. Expand a company to find co-founders. The hiring filter and hiring bonus require a named role with an employer application path checked within 30 days.
 - **Grounded drafts** (`src/lib/draft.ts`, `src/app/api/draft`, `src/lib/llm.ts`): the local model gets only a facts pack, and Ollama constrains its output to a JSON schema. Every sentence is checked on the server and in the editor:
   - Citations match complete supported statements to the student, founder or company they describe. Names and model-suggested citations alone do not establish a match.
   - Uncited sentences get a red wavy underline.
   - Any number not in a cited fact is flagged; if the LLM invents one, the server falls back to the template.
+  - Drafts prioritise a sourced product detail that overlaps the selected student project.
   - A live coach scores length, the hook, a single question, subject length, clichés and spam words, with separate rules for follow-ups.
-- **Review queue**: "Draft top 10" writes first drafts one at a time in the background; step through them with <kbd>J</kbd> / <kbd>K</kbd>, <kbd>E</kbd> to edit and <kbd>S</kbd> to send a test. <kbd>Ctrl</kbd>+<kbd>K</kbd> opens a command palette.
+- **Review queue**: "Draft the top 10" writes first drafts for distinct companies in the background; step through them with <kbd>J</kbd> / <kbd>K</kbd>, <kbd>E</kbd> to edit and <kbd>S</kbd> to send a test. <kbd>Ctrl</kbd>+<kbd>K</kbd> opens a command palette.
 - **Safe sending** (`src/app/api/send`, `src/lib/session.ts`):
   - Changing the background flags existing drafts for review. CVs attach only when the user selects the displayed filename.
   - The user proves their address once through a signed link, which sets an http-only signed cookie.

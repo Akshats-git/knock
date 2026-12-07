@@ -20,9 +20,9 @@ pipeline/.venv/bin/python pipeline/email_finder.py pipeline/out/founders.json --
 ```
 
 The free plan has 50 credits a month. A verification costs 0.5 credits and a Domain Search costs 1, so
-`--no-domain-search` spends the whole allowance on checks: about 100, enough for the 53 current guesses
-and a second candidate where Hunter rejects the first. Without the flag, about 28 domain searches would
-use more than half the credits before any address is checked.
+`--no-domain-search` can spend the allowance on up to 100 checks. The recorded 69-founder sample used
+61 checks and 30.5 free credits. The app and its saved measurement run without a Hunter key. Repeating
+the Hunter measurement requires a free API key. The 13 additional founders are outside the email sample.
 
 `--write-app` copies the results into the app (`src/data/contacts.json`, `src/data/email-sample.json`)
 and the addresses into `data/private/contacts.json` (gitignored), so the Data page shows the new run.
