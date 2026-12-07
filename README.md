@@ -20,6 +20,14 @@ Knock helps an engineering student in India find founders of startups they would
 
 Details, sources and limits are in the [methodology Doc](https://docs.google.com/document/d/1dRPNCUPBBfwPMyaHLLJ2ywPWh4rycjpurHEL3st0UZk/edit) and [pipeline/README.md](pipeline/README.md).
 
+## Five-minute review
+
+1. `pnpm install && pnpm dev`, then open http://localhost:3000 and create an account. No keys or database are needed.
+2. On **Background**, type a college such as IIT Madras and a skill such as Python, then press **Confirm and rank**.
+3. On **Founders**, open any founder. The card shows why they rank where they do, each fact with its source and copied excerpt, and the email status. Catch-all founders get a next step.
+4. Open **Draft email**. Each claim in the letter is numbered and linked to its source. Without Ollama, the draft comes from a template that uses the same facts and passes the same checks.
+5. **Data** shows the email measurements and every fact in the pool.
+
 ## Run it
 
 ```bash
