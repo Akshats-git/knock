@@ -2,6 +2,7 @@ import { companies, facts, people } from "@/data/seed";
 import contactReview from "@/data/contact-review.json";
 import contactsJson from "@/data/contacts.json";
 import hiringLeads from "@/data/hiring-leads.json";
+import pageReview from "@/data/page-review.json";
 import type { ContactStatus, EmailStatus, Fact } from "./types";
 
 // Keep the pipeline snapshot reproducible. A published source outranks a guess or a mailbox check,
@@ -9,6 +10,7 @@ import type { ContactStatus, EmailStatus, Fact } from "./types";
 const publishedReviews = [
   ...contactReview.entries.filter(row => row.outcome === "published").map(row => ({ ...row, checkedAt: contactReview.checkedAt })),
   ...hiringLeads,
+  ...pageReview.entries.filter(row => row.outcome === "published"),
 ];
 export const sampleContacts: ContactStatus[] = (contactsJson as ContactStatus[]).map(contact => {
   if (contact.status === "source-confirmed" && contact.method.startsWith("published on https://")) {

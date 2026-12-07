@@ -1,0 +1,29 @@
+{
+  "run": "pipeline/out-pages/summary.json",
+  "checkedAt": "2026-12-07",
+  "pagesScanned": 4180,
+  "note": "Automated search of cited pages and company sitemaps. Each hit was opened and read before it was accepted. Hits that repeat an address already recorded as published are listed with outcome 'already-published'.",
+  "entries": [
+    {
+      "personId": "sourabh-agarwal",
+      "outcome": "published",
+      "sourceUrl": "https://hevodata.com/learn/author/sourabh/",
+      "observation": "Hevo's author page describes him as Co-Founder and CTO of Hevo Data and links his work address as a mailto contact. The page spells his surname Agrawal; the role and company identify the same founder.",
+      "checkedAt": "2026-12-07"
+    },
+    {
+      "personId": "amit-rg",
+      "outcome": "already-published",
+      "sourceUrl": "https://www.richpanel.com/learn/zendesk-review",
+      "observation": "A second Richpanel article offers his address for methodology questions, matching the address found on 6 December.",
+      "checkedAt": "2026-12-07"
+    },
+    {
+      "personId": "pranay-prateek",
+      "outcome": "already-published",
+      "sourceUrl": "https://signoz.io/about-us/",
+      "observation": "SigNoz's about page, which the 5 December run had already found.",
+      "checkedAt": "2026-12-07"
+    }
+  ]
+}
