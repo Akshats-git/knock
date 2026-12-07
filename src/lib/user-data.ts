@@ -1,4 +1,5 @@
 import "server-only";
+import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -17,7 +18,7 @@ function dir(uid: string) {
 
 async function atomicWrite(file: string, data: string | Buffer) {
   await mkdir(path.dirname(file), { recursive: true });
-  const tmp = `${file}.${process.pid}.${Date.now()}.tmp`;
+  const tmp = `${file}.${randomUUID()}.tmp`;
   await writeFile(tmp, data);
   await rename(tmp, file);
 }
@@ -31,15 +32,31 @@ async function readOrNull(file: string) {
   }
 }
 
-export async function readState(uid: string): Promise<unknown | null> {
+export async function readState(uid: string): Promise<{ savedAt?: string } | null> {
   const raw = await readOrNull(path.join(dir(uid), "state.json"));
   return raw ? JSON.parse(raw.toString("utf8")) : null;
 }
 
+// Requests can finish in a different order from the keystrokes that scheduled them.
+const stateWrites = new Map<string, Promise<boolean>>();
 export async function writeState(uid: string, json: string) {
-  if (json.length > MAX_STATE) throw new Error("Saved work is too large");
-  JSON.parse(json); // reject anything that is not JSON before it replaces good data
-  await atomicWrite(path.join(dir(uid), "state.json"), json);
+  if (Buffer.byteLength(json) > MAX_STATE) throw new Error("Saved work is too large");
+  const next = JSON.parse(json);
+  if (!next?.profile || typeof next.profile !== "object" || Array.isArray(next.profile)) throw new Error("Missing background");
+  const at = next.savedAt === undefined ? 0 : Date.parse(next.savedAt);
+  if (!Number.isFinite(at)) throw new Error("Invalid save date");
+  const write = (stateWrites.get(uid) ?? Promise.resolve()).catch(() => {}).then(async () => {
+    const previous = await readState(uid);
+    if (previous?.savedAt && Date.parse(previous.savedAt) > at) return false;
+    await atomicWrite(path.join(dir(uid), "state.json"), json);
+    return true;
+  });
+  stateWrites.set(uid, write);
+  try {
+    return await write;
+  } finally {
+    if (stateWrites.get(uid) === write) stateWrites.delete(uid);
+  }
 }
 
 export async function readCv(uid: string): Promise<{ id: string; name: string; bytes: Buffer } | null> {

@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { UserProfile } from "./types";
 import { EMPTY_PROFILE } from "@/data/sample-profiles";
+import { missingBackground } from "./background";
 import { followupDates } from "./pipeline";
 import { toast } from "sonner";
 
@@ -81,9 +82,26 @@ interface Ctx {
 }
 const StoreCtx = createContext<Ctx | null>(null);
 
+function restore(saved: Partial<KnockState> | null, fresh: KnockState): KnockState {
+  if (!saved) return fresh;
+  const next = {
+    ...fresh, ...saved,
+    cvOwner: saved.cvOwner ?? (saved.confirmed && saved.cvId ? saved.profile?.name?.trim() : undefined),
+    profileSource: (saved.profileSource as string) === "sample" || (saved.profileSource === "none" && (saved.profile?.colleges?.length || saved.profile?.pastCompanies?.length)) ? "manual" : saved.profileSource ?? "none",
+    profile: {
+      ...fresh.profile, ...saved.profile,
+      preferences: { ...fresh.profile.preferences, ...saved.profile?.preferences },
+    },
+  };
+  if (missingBackground(next.profile)) next.confirmed = false;
+  return next;
+}
+
 export function StoreProvider({ userId, userName, children }: { userId: string; userName: string; children: React.ReactNode }) {
   const KEY = `${LEGACY_KEY}:${userId}`;
   const [hydrated, setState] = useState<KnockState | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const ready = hydrated !== null;
   const state = hydrated ?? INITIAL;
 
@@ -102,69 +120,74 @@ export function StoreProvider({ userId, userName, children }: { userId: string; 
       }
     }
     const saved: Partial<KnockState> | null = raw ? JSON.parse(raw) : null;
-    const next = saved ? {
-      ...fresh, ...saved,
-      cvOwner: saved.cvOwner ?? (saved.confirmed && saved.cvId ? saved.profile?.name?.trim() : undefined),
-      profileSource: (saved.profileSource as string) === "sample" || (saved.profileSource === "none" && (saved.profile?.colleges?.length || saved.profile?.pastCompanies?.length)) ? "manual" : saved.profileSource ?? "none",
-      profile: {
-        ...fresh.profile, ...saved.profile,
-        preferences: { ...fresh.profile.preferences, ...saved.profile?.preferences },
-      },
-    } : fresh;
+    const next = restore(saved, fresh);
     snapshot.current = { raw, state: next };
     return next;
   }, [KEY, fresh]);
 
   useEffect(() => {
-    function refresh() {
+    let cancelled = false;
+    function readBrowser() {
+      try { return read(); } catch { return snapshot.current.state; }
+    }
+    async function load() {
       try {
-        setState(read());
-      } catch {
+        const res = await fetch("/api/state", { cache: "no-store", headers: { "X-Knock-Account": userId } });
+        if (cancelled) return;
+        if (res.status === 401) { window.location.reload(); return; }
+        if (!res.ok) throw new Error();
+        const { state: server } = await res.json() as { state: KnockState | null };
+        if (cancelled) return;
+        const local = readBrowser();
+        if (server && (!snapshot.current.raw || (server.savedAt ?? "") > (local.savedAt ?? ""))) {
+          const restored = restore(server, fresh);
+          snapshot.current.state = restored;
+          const raw = JSON.stringify(restored);
+          try {
+            localStorage.setItem(KEY, raw);
+            snapshot.current.raw = raw;
+          } catch { /* The server copy remains available in memory. */ }
+        } else if (snapshot.current.raw && (!server || (local.savedAt ?? "") > (server.savedAt ?? ""))) {
+          pushToServer(userId, JSON.stringify(local));
+        }
         setState(snapshot.current.state);
-        toast.error("Could not read the background saved in this browser.", { id: "storage-unavailable" });
+      } catch {
+        if (cancelled) return;
+        const local = readBrowser();
+        if (snapshot.current.raw) {
+          setState(local);
+          toast.error("Could not load your server copy. Showing the work saved in this browser.", { id: "load-failed" });
+        } else {
+          setLoadFailed(true);
+        }
       }
     }
-    let cancelled = false;
-    // The copy saved for this account on this machine follows you across browsers and ports.
-    fetch("/api/state", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
-      .catch(() => null)
-      .then((json: { state: KnockState | null } | null) => {
-        if (cancelled) return;
-        try {
-          const server = json?.state;
-          const local = localStorage.getItem(KEY);
-          const localAt: string = local ? JSON.parse(local).savedAt ?? "" : "";
-          if (server && (!local || (server.savedAt ?? "") > localAt)) localStorage.setItem(KEY, JSON.stringify(server));
-          else if (local && (!server || localAt > (server.savedAt ?? ""))) pushToServer(local);
-        } catch { /* fall back to whatever this browser has */ }
-        refresh();
-      });
-    const sync = (event: StorageEvent) => { if (event.key === KEY || event.key === null) refresh(); };
+    void load();
+    const sync = (event: StorageEvent) => {
+      if (event.key === KEY || event.key === null) setState(readBrowser());
+    };
     window.addEventListener("storage", sync);
     return () => { cancelled = true; window.removeEventListener("storage", sync); };
-  }, [read, KEY]);
+  }, [read, KEY, userId, fresh, loadAttempt]);
 
   const update = useCallback((fn: (s: KnockState) => KnockState) => {
     // Read the current account before applying a change, including changes from a second tab.
     let current = snapshot.current.state;
-    let canSave = true;
-    try { current = read(); } catch { canSave = false; }
+    try { current = read(); } catch { /* Use the in-memory copy when browser storage is unavailable. */ }
     let next = fn(current);
     if (next !== current) {
-      next = { ...next, savedAt: new Date().toISOString() };
+      const previous = Date.parse(current.savedAt ?? "") || 0;
+      next = { ...next, savedAt: new Date(Math.max(Date.now(), previous + 1)).toISOString() };
       snapshot.current.state = next;
       const raw = JSON.stringify(next);
       try {
-        if (canSave) {
-          localStorage.setItem(KEY, raw);
-          snapshot.current.raw = raw;
-        }
-      } catch { canSave = false; }
-      pushToServer(raw);
+        localStorage.setItem(KEY, raw);
+        snapshot.current.raw = raw;
+      } catch { /* Keep the in-memory update and send it to the server. */ }
+      pushToServer(userId, raw);
     }
     setState(next);
-  }, [KEY, read]);
+  }, [KEY, read, userId]);
   const setStage = useCallback((personId: string, stage: Stage, what?: string) => {
     update((s) => {
       const prev = s.pipeline[personId] ?? { stage: "shortlisted", notes: "", events: [] };
@@ -187,31 +210,50 @@ export function StoreProvider({ userId, userName, children }: { userId: string; 
   }, [fresh, update, userId]);
 
   const value = useMemo(() => ({ userId, state, ready, update, setStage, reset }), [userId, state, ready, update, setStage, reset]);
+  if (loadFailed && !ready) return (
+    <main className="mx-auto max-w-md p-8">
+      <h1 className="display text-2xl">Couldn’t load your saved work</h1>
+      <p className="my-4">Check your connection and try again.</p>
+      <button className="rounded-full bg-ink px-4 py-2 text-white" onClick={() => {
+        setLoadFailed(false);
+        setLoadAttempt(n => n + 1);
+      }}>Retry loading saved work</button>
+    </main>
+  );
   return <StoreCtx.Provider value={value}>{children}</StoreCtx.Provider>;
 }
 
 // Saves to this machine shortly after the last change, so typing does not send a request per key.
 // A save still waiting when the page is hidden or closed is sent straight away.
-let pending: { timer: ReturnType<typeof setTimeout>; raw: string } | null = null;
-function send(raw: string) {
-  return fetch("/api/state", { method: "PUT", body: raw, keepalive: raw.length < 60000 })
-    .then((r) => { if (!r.ok) throw new Error(); })
-    .catch(() => toast.error("Could not save your work to this machine. It is kept in this browser for now.", { id: "save-failed" }));
+let pending: { timer: ReturnType<typeof setTimeout>; raw: string; userId: string } | null = null;
+const saving = new Set<Promise<void>>();
+
+export async function flushSaves() {
+  if (pending) {
+    clearTimeout(pending.timer);
+    const { raw, userId } = pending;
+    pending = null;
+    const request = fetch("/api/state", {
+      method: "PUT", headers: { "X-Knock-Account": userId }, body: raw, keepalive: new Blob([raw]).size < 60000,
+    }).then(r => {
+      if (r.status === 409) return;
+      if (!r.ok) throw new Error();
+    }).catch(() => {
+      toast.error("Could not save your work to the server. Check your connection.", { id: "save-failed" });
+    }).finally(() => saving.delete(request));
+    saving.add(request);
+  }
+  await Promise.all(saving);
 }
-function flush() {
-  if (!pending) return;
-  clearTimeout(pending.timer);
-  const { raw } = pending;
-  pending = null;
-  void send(raw);
-}
-function pushToServer(raw: string) {
+
+function pushToServer(userId: string, raw: string) {
+  if (pending && pending.userId !== userId) void flushSaves();
   if (pending) clearTimeout(pending.timer);
-  pending = { raw, timer: setTimeout(flush, 400) };
+  pending = { userId, raw, timer: setTimeout(flushSaves, 400) };
 }
 if (typeof window !== "undefined") {
-  window.addEventListener("pagehide", flush);
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(); });
+  window.addEventListener("pagehide", flushSaves);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") void flushSaves(); });
 }
 
 export function useStore() {

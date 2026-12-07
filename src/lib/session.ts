@@ -29,8 +29,9 @@ export const sessionReady = tokenReady;
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /** The signed-in account (sign-in, not the test-send address), or null. */
-export async function currentAccount() {
-  return readAccountToken((await cookies()).get(ACCOUNT_COOKIE)?.value);
+export async function currentAccount(expectedId?: string | null) {
+  const account = await readAccountToken((await cookies()).get(ACCOUNT_COOKIE)?.value);
+  return expectedId != null && account?.uid !== expectedId ? null : account;
 }
 
 export async function setAccount(a: { uid: string; email: string; name: string }) {

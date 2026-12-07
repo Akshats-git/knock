@@ -1,5 +1,6 @@
 "use client";
 
+import { flushSaves } from "@/lib/store";
 import { finishAccountChange } from "@/lib/account-navigation";
 
 import { toast } from "sonner";
@@ -42,6 +43,7 @@ export function AccountMenu({ account, placement = "up", compact }: { account: A
   async function signOut() {
     setSigningOut(true);
     try {
+      await flushSaves();
       const res = await fetch("/api/auth/sign-out", { method: "POST" });
       if (!res.ok) throw new Error();
       finishAccountChange("/");
