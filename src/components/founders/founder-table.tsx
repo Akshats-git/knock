@@ -9,7 +9,7 @@ import type { Ranked } from "@/lib/score";
 import { STAGES, type Stage } from "@/lib/store";
 import { Monogram } from "./monogram";
 
-interface Props { rows: Ranked[]; rankOf: (r: Ranked) => number; stageOf: (id: string) => Stage | undefined; onOpen: (id: string) => void }
+interface Props { groups: Ranked[][]; rankOf: (r: Ranked) => number; stageOf: (id: string) => Stage | undefined; onOpen: (id: string) => void }
 
 const DOT: Record<string, string> = { green: "bg-verified", amber: "bg-amber", plain: "bg-faded/50", red: "bg-postmark" };
 const SHORT: Record<EmailAvailability, string> = { "source-confirmed": "Confirmed", "smtp-verified": "Accepted", "catch-all": "Catch-all", "pattern-guess": "Guessed", "not-found": "No email", unchecked: "Unchecked" };
@@ -38,16 +38,38 @@ function EmailDot({ r }: { r: Ranked }) {
 
 const stageLabel = (s?: Stage) => (s ? STAGES.find((x) => x.id === s)?.label : undefined);
 
+function MoreFounders({ company, rows, stageOf, onOpen }: Pick<Props, "stageOf" | "onOpen"> & { company: string; rows: Ranked[] }) {
+  if (!rows.length) return null;
+  return (
+    <details className="border-t border-rule-soft px-5 py-2 text-[13px] text-faded">
+      <summary className="cursor-pointer py-1 hover:text-ink">{rows.length} more at {company}</summary>
+      <ul className="mt-1 space-y-1 pb-1">
+        {rows.map((row) => {
+          const stage = stageLabel(stageOf(row.person.id));
+          return <li key={row.person.id}>
+            <button type="button" onClick={() => onOpen(row.person.id)} className="flex w-full flex-wrap items-center gap-x-3 rounded-lg px-2 py-2 text-left hover:bg-paper">
+              <span className="font-medium text-ink">{row.person.name}</span>
+              <span>{row.person.role}</span>
+              {stage && <Chip>{stage}</Chip>}
+              <span className="ml-auto"><EmailDot r={row} /></span>
+            </button>
+          </li>;
+        })}
+      </ul>
+    </details>
+  );
+}
+
 /** The three strongest matches, with the reason they rank there. */
-export function BestMatches({ rows, rankOf, stageOf, onOpen }: Props) {
+export function BestMatches({ groups, rankOf, stageOf, onOpen }: Props) {
   return (
     <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pt-1 pb-3 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0 md:pb-0">
-      {rows.map((r) => {
+      {groups.map(([r, ...others]) => {
         const top = r.common.signals[0];
         const stage = stageLabel(stageOf(r.person.id));
         return (
-          <SpotlightCard key={r.person.id} theme="light" spotlightColor="rgba(212, 42, 102, 0.12)" className="w-[82%] shrink-0 snap-start !rounded-[22px] !border-0 !bg-sheet !p-0 !shadow-panel md:w-auto">
-            <button type="button" onClick={() => onOpen(r.person.id)} className="group flex h-full w-full flex-col p-5 text-left">
+          <SpotlightCard key={r.company.id} theme="light" spotlightColor="rgba(212, 42, 102, 0.12)" className="flex w-[82%] shrink-0 snap-start flex-col !rounded-[22px] !border-0 !bg-sheet !p-0 !shadow-panel md:w-auto">
+            <button type="button" onClick={() => onOpen(r.person.id)} className="group flex w-full flex-1 flex-col p-5 text-left">
               <span className="flex items-start justify-between gap-3">
                 <span className="relative">
                   <Monogram name={r.person.name} size={52} className="!bg-pill" />
@@ -63,6 +85,7 @@ export function BestMatches({ rows, rankOf, stageOf, onOpen }: Props) {
                 {stage ? <Chip>{stage}</Chip> : <EmailDot r={r} />}
               </span>
             </button>
+            <MoreFounders company={r.company.name} rows={others} stageOf={stageOf} onOpen={onOpen} />
           </SpotlightCard>
         );
       })}
@@ -70,17 +93,17 @@ export function BestMatches({ rows, rankOf, stageOf, onOpen }: Props) {
   );
 }
 
-/** Every ranked founder, one row each. Rows stack on small screens. */
-export function FounderList({ rows, rankOf, stageOf, onOpen }: Props) {
+/** One ranked row per company, with the remaining founders available on expansion. */
+export function FounderList({ groups, rankOf, stageOf, onOpen }: Props) {
   return (
     <ul className="overflow-hidden rounded-[20px] bg-sheet shadow-panel">
       <li aria-hidden className="hidden grid-cols-[2.25rem_minmax(0,1.5fr)_minmax(0,1.2fr)_7.5rem_6.5rem_6rem] gap-4 border-b border-rule-soft px-5 py-2.5 text-[12px] text-faded md:grid">
         <span>#</span><span>Founder</span><span>Shared ground</span><span>Company fit</span><span>Email</span><span>Status</span>
       </li>
-      {rows.map((r) => {
+      {groups.map(([r, ...others]) => {
         const stage = stageLabel(stageOf(r.person.id));
         return (
-          <li key={r.person.id} className="border-b border-rule-soft last:border-0">
+          <li key={r.company.id} className="border-b border-rule-soft last:border-0">
             <button
               type="button"
               onClick={() => onOpen(r.person.id)}
@@ -108,6 +131,7 @@ export function FounderList({ rows, rankOf, stageOf, onOpen }: Props) {
               <span className="hidden md:block"><EmailDot r={r} /></span>
               <span className="hidden text-[12.5px] md:block">{stage && <Chip>{stage}</Chip>}</span>
             </button>
+            <MoreFounders company={r.company.name} rows={others} stageOf={stageOf} onOpen={onOpen} />
           </li>
         );
       })}

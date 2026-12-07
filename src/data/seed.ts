@@ -11,7 +11,13 @@ const CHECKED = "2026-12-06";
 const facts: Fact[] = [];
 let n = 0;
 function f(entity: EntityRef, type: FactType, value: string, sourceUrl: string, excerpt: string, checkedAt = CHECKED) {
-  facts.push({ id: `f${++n}`, entity, type, value, sourceUrl, excerpt, checkedAt });
+  const fact: Fact = { id: `f${++n}`, entity, type, value, sourceUrl, excerpt, checkedAt };
+  facts.push(fact);
+  return fact;
+}
+
+function verifiedJob(entity: EntityRef, value: string, sourceUrl: string, excerpt: string, checkedAt: string) {
+  f(entity, "hiring", value, sourceUrl, excerpt, checkedAt).jobListing = true;
 }
 
 const r = (engineering: number, teamSize: number | null, momentum: number, domain: number, founderSignal: number, location: number) => ({
@@ -22,7 +28,7 @@ export const companies: Company[] = [
   {
     id: "signoz", name: "SigNoz", domain: "signoz.io", city: "Bengaluru", remote: true, stage: "series-a", teamSize: 38,
     sectorTags: ["observability", "devtools", "open-source"], stackTags: ["go", "react", "typescript", "clickhouse", "opentelemetry"],
-    hiring: true, yc: "W21", lastFunding: { date: "2023-09", round: "Series A", amount: "$6.5M" },
+    yc: "W21", lastFunding: { date: "2023-09", round: "Series A", amount: "$6.5M" },
     description: "Open-source observability: logs, metrics and traces in one tool built on OpenTelemetry, self-hosted or cloud.",
     whySelected: "Deep backend and infra work, remote-friendly, actively hiring engineers in India time zones.",
     rubric: r(5, 5, 3, 5, 5, 5),
@@ -30,7 +36,7 @@ export const companies: Company[] = [
   {
     id: "plane", name: "Plane", domain: "plane.so", city: "Hyderabad", remote: false, stage: "seed", teamSize: null,
     sectorTags: ["devtools", "productivity", "open-source", "b2b-saas"], stackTags: ["python", "django", "react", "typescript", "nextjs"],
-    hiring: true, yc: null, lastFunding: { date: "2023", round: "Seed", amount: "$4M" },
+    yc: null, lastFunding: { date: "2023", round: "Seed", amount: "$4M" },
     description: "Open-source project management for software teams: issues, cycles and docs, self-hostable.",
     whySelected: "Open-core product with a large GitHub community; real full-stack work.",
     rubric: r(5, null, 3, 4, 3, 4),
@@ -38,7 +44,7 @@ export const companies: Company[] = [
   {
     id: "composio", name: "Composio", domain: "composio.dev", city: "Bengaluru", remote: false, stage: "series-a", teamSize: null,
     sectorTags: ["ai-agents", "devtools", "infra"], stackTags: ["python", "typescript", "llms"],
-    hiring: true, yc: null, lastFunding: { date: "2025-07", round: "Series A", amount: "$25M" },
+    yc: null, lastFunding: { date: "2025-07", round: "Series A", amount: "$25M" },
     description: "Integration layer that lets AI agents use hundreds of tools and APIs with managed auth.",
     whySelected: "Core AI-agents infrastructure, fresh Series A, engineering-led founders.",
     rubric: r(5, null, 5, 5, 5, 5),
@@ -46,7 +52,7 @@ export const companies: Company[] = [
   {
     id: "appsmith", name: "Appsmith", domain: "appsmith.com", city: "Bengaluru", remote: true, stage: "series-b", teamSize: null,
     sectorTags: ["devtools", "low-code", "open-source", "b2b-saas"], stackTags: ["java", "react", "typescript", "mongodb"],
-    hiring: false, yc: null, lastFunding: { date: "2022", round: "Series B", amount: "$41M" },
+    yc: null, lastFunding: { date: "2022", round: "Series B", amount: "$41M" },
     description: "Open-source low-code builder for internal tools: drag widgets, connect databases and APIs, ship admin panels.",
     whySelected: "Mature open-source codebase and repeat founders with public bios.",
     rubric: r(5, null, 2, 4, 5, 5),
@@ -54,7 +60,7 @@ export const companies: Company[] = [
   {
     id: "hoppscotch", name: "Hoppscotch", domain: "hoppscotch.io", city: "Kochi", remote: true, stage: "seed", teamSize: null,
     sectorTags: ["devtools", "open-source", "api"], stackTags: ["typescript", "vue", "nodejs", "graphql"],
-    hiring: false, yc: null, lastFunding: { date: "2021-12", round: "Seed", amount: "$3M" },
+    yc: null, lastFunding: { date: "2021-12", round: "Seed", amount: "$3M" },
     description: "Open-source API development platform, a lightweight browser-first alternative to Postman.",
     whySelected: "Started as one developer's side project; strong open-source culture outside the metros.",
     rubric: r(5, null, 2, 4, 4, 4),
@@ -62,7 +68,7 @@ export const companies: Company[] = [
   {
     id: "bolna", name: "Bolna", domain: "bolna.ai", city: "Bengaluru", remote: false, stage: "seed", teamSize: 21,
     sectorTags: ["voice-ai", "ai-agents", "b2b-saas"], stackTags: ["python", "llms", "speech", "websockets"],
-    hiring: true, yc: "F25", lastFunding: { date: "2026-01", round: "Seed", amount: "$6.3M" },
+    yc: "F25", lastFunding: { date: "2026-01", round: "Seed", amount: "$6.3M" },
     description: "Platform to build, test and run multilingual voice agents for Indian enterprises.",
     whySelected: "Recent seed, YC, and real-time systems work in Indian languages.",
     rubric: r(5, 5, 5, 5, 5, 5),
@@ -70,7 +76,7 @@ export const companies: Company[] = [
   {
     id: "sarvam", name: "Sarvam AI", domain: "sarvam.ai", city: "Bengaluru", remote: false, stage: "series-a", teamSize: null,
     sectorTags: ["llms", "voice-ai", "research"], stackTags: ["python", "pytorch", "llms", "speech"],
-    hiring: true, yc: null, lastFunding: { date: "2023-12", round: "Series A", amount: "$41M" },
+    yc: null, lastFunding: { date: "2023-12", round: "Series A", amount: "$41M" },
     description: "Builds language and speech models for Indian languages, plus the platform to deploy them.",
     whySelected: "Frontier model work in India; founders with deep research and public-infrastructure records.",
     rubric: r(5, null, 4, 5, 5, 5),
@@ -78,7 +84,7 @@ export const companies: Company[] = [
   {
     id: "smallest", name: "Smallest.ai", domain: "smallest.ai", city: "Bengaluru", remote: false, stage: "series-a", teamSize: null,
     sectorTags: ["voice-ai", "llms", "b2b-saas"], stackTags: ["python", "pytorch", "speech", "cuda"],
-    hiring: true, yc: null, lastFunding: { date: "2026-07", round: "Series A", amount: "$13M" },
+    yc: null, lastFunding: { date: "2026-07", round: "Series A", amount: "$13M" },
     description: "Small, fast speech and voice-agent models for enterprises that need low latency.",
     whySelected: "Model-efficiency work, fresh Series A, engineer founders.",
     rubric: r(5, null, 5, 5, 4, 5),
@@ -86,7 +92,7 @@ export const companies: Company[] = [
   {
     id: "atlan", name: "Atlan", domain: "atlan.com", city: "Singapore / Delhi", remote: true, stage: "later", teamSize: null,
     sectorTags: ["data", "b2b-saas"], stackTags: ["go", "react", "typescript", "kubernetes"],
-    hiring: true, yc: null, lastFunding: null,
+    yc: null, lastFunding: null,
     description: "Metadata and data-governance workspace that helps data teams find, trust and document their data.",
     whySelected: "Large, established data-infra company founded by Indian founders; good for a stable first role.",
     rubric: r(4, null, 3, 3, 5, 4),
@@ -94,7 +100,7 @@ export const companies: Company[] = [
   {
     id: "clueso", name: "Clueso", domain: "clueso.io", city: "Bengaluru", remote: false, stage: "series-a", teamSize: 25,
     sectorTags: ["ai-video", "b2b-saas", "ai-agents"], stackTags: ["python", "typescript", "react", "llms", "ffmpeg"],
-    hiring: true, yc: "W23", lastFunding: { date: "2026-10", round: "Series A", amount: "$10M" },
+    yc: "W23", lastFunding: { date: "2026-10", round: "Series A", amount: "$10M" },
     description: "Turns raw screen recordings into polished product videos and documentation with AI voiceover and edits.",
     whySelected: "Young IIT Madras founding team, fresh Series A, small team where interns own features.",
     rubric: r(5, 5, 5, 4, 5, 5),
@@ -102,7 +108,7 @@ export const companies: Company[] = [
   {
     id: "pipeshift", name: "Pipeshift", domain: "pipeshift.com", city: "San Francisco / India", remote: true, stage: "seed", teamSize: 10,
     sectorTags: ["infra", "llms", "devtools"], stackTags: ["python", "cuda", "kubernetes", "llms"],
-    hiring: true, yc: "S24", lastFunding: { date: "2025-01", round: "Seed", amount: "$2.5M" },
+    yc: "S24", lastFunding: { date: "2025-01", round: "Seed", amount: "$2.5M" },
     description: "Infrastructure to run open-source AI models in production with high GPU efficiency.",
     whySelected: "GPU and inference engineering at seed stage.",
     rubric: r(5, 5, 4, 5, 2, 3),
@@ -110,7 +116,7 @@ export const companies: Company[] = [
   {
     id: "dodo", name: "Dodo Payments", domain: "dodopayments.com", city: "Bengaluru", remote: true, stage: "pre-seed", teamSize: null,
     sectorTags: ["payments", "fintech-infra", "b2b-saas"], stackTags: ["rust", "typescript", "react", "postgres"],
-    hiring: true, yc: null, lastFunding: { date: "2025-02", round: "Pre-seed", amount: "$1.1M" },
+    yc: null, lastFunding: { date: "2025-02", round: "Pre-seed", amount: "$1.1M" },
     description: "Payments, billing and tax handling so digital products can sell to customers in many countries.",
     whySelected: "Fintech infrastructure at the earliest stage; generalist engineers needed.",
     rubric: r(5, null, 4, 4, 3, 5),
@@ -118,7 +124,7 @@ export const companies: Company[] = [
   {
     id: "dashtoon", name: "Dashverse (Dashtoon)", domain: "dashtoon.com", city: "Bengaluru", remote: false, stage: "seed", teamSize: null,
     sectorTags: ["generative-ai", "consumer", "media"], stackTags: ["python", "pytorch", "react", "diffusion"],
-    hiring: true, yc: null, lastFunding: { date: "2023-11", round: "Seed", amount: "$5M" },
+    yc: null, lastFunding: { date: "2023-11", round: "Seed", amount: "$5M" },
     description: "AI-assisted comic and story creation, with a reader app for the stories made on it.",
     whySelected: "Consumer generative AI with image-model work.",
     rubric: r(4, null, 3, 3, 4, 5),
@@ -126,7 +132,7 @@ export const companies: Company[] = [
   {
     id: "exponent", name: "Exponent Energy", domain: "exponent.energy", city: "Bengaluru", remote: false, stage: "series-b", teamSize: null,
     sectorTags: ["climate", "ev", "hardware"], stackTags: ["embedded", "c", "python", "iot"],
-    hiring: true, yc: null, lastFunding: { date: "2026-06", round: "Growth", amount: "₹200 crore" },
+    yc: null, lastFunding: { date: "2026-06", round: "Growth", amount: "₹200 crore" },
     description: "Rapid-charging batteries and chargers for electric commercial vehicles.",
     whySelected: "Hardware plus software at scale; founded by former Ather leaders.",
     rubric: r(3, null, 5, 3, 3, 5),
@@ -134,7 +140,7 @@ export const companies: Company[] = [
   {
     id: "neysa", name: "Neysa", domain: "neysa.ai", city: "Mumbai", remote: false, stage: "series-a", teamSize: null,
     sectorTags: ["infra", "cloud", "llms"], stackTags: ["kubernetes", "go", "python", "gpus"],
-    hiring: true, yc: null, lastFunding: { date: "2024-10", round: "Series A", amount: "$30M" },
+    yc: null, lastFunding: { date: "2024-10", round: "Series A", amount: "$30M" },
     description: "AI cloud: GPU infrastructure and a platform to train and serve models for Indian enterprises.",
     whySelected: "Infrastructure depth in Mumbai, led by a founder who has built a cloud company before.",
     rubric: r(4, null, 4, 4, 5, 4),
@@ -142,7 +148,7 @@ export const companies: Company[] = [
   {
     id: "gnani", name: "Gnani.ai", domain: "gnani.ai", city: "Bengaluru", remote: false, stage: "series-b", teamSize: null,
     sectorTags: ["voice-ai", "llms", "b2b-saas"], stackTags: ["python", "speech", "llms"],
-    hiring: true, yc: null, lastFunding: { date: "2025", round: "Series B", amount: "₹68 crore" },
+    yc: null, lastFunding: { date: "2025", round: "Series B", amount: "₹68 crore" },
     description: "Voice-first AI platform for customer conversations in Indian languages.",
     whySelected: "Long-running speech AI company with fresh Series B.",
     rubric: r(4, null, 4, 4, 3, 5),
@@ -150,7 +156,7 @@ export const companies: Company[] = [
   {
     id: "revrag", name: "RevRag", domain: "revrag.ai", city: "Bengaluru", remote: false, stage: "seed", teamSize: null,
     sectorTags: ["ai-agents", "fintech-infra", "b2b-saas"], stackTags: ["python", "llms", "voice"],
-    hiring: true, yc: null, lastFunding: { date: "2025", round: "Seed", amount: "$2.5M" },
+    yc: null, lastFunding: { date: "2025", round: "Seed", amount: "$2.5M" },
     description: "AI relationship managers that live inside lending apps and guide borrowers.",
     whySelected: "Seed-stage AI agents in fintech.",
     rubric: r(4, null, 4, 4, 2, 5),
@@ -158,7 +164,7 @@ export const companies: Company[] = [
   {
     id: "profound", name: "Profound", domain: "profound.me", city: "Bengaluru", remote: false, stage: "seed", teamSize: null,
     sectorTags: ["consumer", "ai-agents", "networking"], stackTags: ["typescript", "react", "llms"],
-    hiring: true, yc: null, lastFunding: { date: "2026-08", round: "Seed", amount: "$1.5M" },
+    yc: null, lastFunding: { date: "2026-08", round: "Seed", amount: "$1.5M" },
     description: "AI-native professional networking app.",
     whySelected: "Brand-new team with founders from Swiggy, Cleartrip and Delhivery; early-hire upside.",
     rubric: r(4, null, 5, 3, 4, 5),
@@ -166,7 +172,7 @@ export const companies: Company[] = [
   {
     id: "richpanel", name: "Richpanel", domain: "richpanel.com", city: "Bengaluru", remote: false, stage: "seed", teamSize: 20,
     sectorTags: ["ai-agents", "b2b-saas"], stackTags: ["vue", "nodejs", "typescript"],
-    hiring: true, yc: null, lastFunding: null,
+    yc: null, lastFunding: null,
     description: "Customer support software that lets retailers test AI agents on support tickets and hand difficult cases to people.",
     whySelected: "I would like to build the tests that decide when a support agent can act on a customer's request.",
     rubric: r(5, 5, 3, 4, 3, 5),
@@ -174,7 +180,7 @@ export const companies: Company[] = [
   {
     id: "rocketlane", name: "Rocketlane", domain: "rocketlane.com", city: "Chennai", remote: false, stage: "series-b", teamSize: null,
     sectorTags: ["b2b-saas", "productivity"], stackTags: ["react", "java", "typescript"],
-    hiring: true, yc: null, lastFunding: { date: "2024-06", round: "Series B", amount: "$24M" },
+    yc: null, lastFunding: { date: "2024-06", round: "Series B", amount: "$24M" },
     description: "A shared workspace for services teams and their customers to manage onboarding and project delivery.",
     whySelected: "The Chennai role describes owning a feature across React and Java, the kind of full-stack work I would want to learn.",
     rubric: r(5, null, 3, 4, 5, 5),
@@ -183,7 +189,7 @@ export const companies: Company[] = [
   {
     id: "truefoundry", name: "TrueFoundry", domain: "truefoundry.com", city: "Bengaluru", remote: true, stage: "series-a", teamSize: null,
     sectorTags: ["infra", "llms", "devtools", "cloud"], stackTags: ["python", "kubernetes", "llms"],
-    hiring: true, yc: null, lastFunding: { date: "2025-02", round: "Venture round", amount: "$19M" },
+    yc: null, lastFunding: { date: "2025-02", round: "Venture round", amount: "$19M" },
     description: "A platform for deploying and running machine learning models and AI agents on a company's own cloud.",
     whySelected: "I want to learn how a model goes from a notebook to a service that runs reliably on Kubernetes.",
     rubric: r(5, null, 4, 5, 5, 5),
@@ -191,7 +197,7 @@ export const companies: Company[] = [
   {
     id: "hevo", name: "Hevo Data", domain: "hevodata.com", city: "Bengaluru", remote: false, stage: "series-a", teamSize: null,
     sectorTags: ["data", "b2b-saas"], stackTags: [],
-    hiring: true, yc: null, lastFunding: { date: "2020-07", round: "Series A", amount: "$8M" },
+    yc: null, lastFunding: { date: "2020-07", round: "Series A", amount: "$8M" },
     description: "No-code data pipelines that copy data from business tools and databases into a warehouse.",
     whySelected: "Its Bengaluru engineering team is hiring, and data connectors are a good place to learn data engineering.",
     rubric: r(5, null, 3, 4, 3, 5),
@@ -199,7 +205,7 @@ export const companies: Company[] = [
   {
     id: "simplismart", name: "Simplismart", domain: "simplismart.ai", city: "Bengaluru", remote: false, stage: "series-b", teamSize: 58,
     sectorTags: ["infra", "llms", "cloud"], stackTags: ["python", "kubernetes", "gpus", "llms"],
-    hiring: false, yc: null, lastFunding: { date: "2026-10", round: "Series B", amount: "$14M" },
+    yc: null, lastFunding: { date: "2026-10", round: "Series B", amount: "$14M" },
     description: "Infrastructure for running AI models in production with fewer GPUs.",
     whySelected: "Inference optimisation is deep systems work, and the team of 58 is still small.",
     rubric: r(5, 5, 5, 5, 4, 5),
@@ -207,7 +213,7 @@ export const companies: Company[] = [
   {
     id: "scaler", name: "Scaler", domain: "scaler.com", city: "Bengaluru", remote: false, stage: "later", teamSize: null,
     sectorTags: ["edtech"], stackTags: [],
-    hiring: false, yc: null, lastFunding: null,
+    yc: null, lastFunding: null,
     description: "Online programmes that train working engineers and students for software careers; it grew out of InterviewBit.",
     whySelected: "The founders were competitive programmers, and the product is built for students like me.",
     rubric: r(3, null, 2, 3, 4, 5),
@@ -215,7 +221,7 @@ export const companies: Company[] = [
   {
     id: "sprinto", name: "Sprinto", domain: "sprinto.com", city: "Bengaluru", remote: true, stage: "series-b", teamSize: null,
     sectorTags: ["security", "b2b-saas"], stackTags: [],
-    hiring: true, yc: null, lastFunding: { date: "2024-04", round: "Series B", amount: "$20M" },
+    yc: null, lastFunding: { date: "2024-04", round: "Series B", amount: "$20M" },
     description: "Software that automates security compliance checks such as SOC 2 and ISO 27001 for growing companies.",
     whySelected: "Compliance automation means building integrations that check real cloud setups, and it lists engineering roles in India.",
     rubric: r(4, null, 4, 3, 4, 5),
@@ -223,7 +229,7 @@ export const companies: Company[] = [
   {
     id: "cashfree", name: "Cashfree Payments", domain: "cashfree.com", city: "Bengaluru", remote: false, stage: "later", teamSize: 700,
     sectorTags: ["payments", "fintech-infra", "api"], stackTags: [],
-    hiring: true, yc: "S17", lastFunding: null,
+    yc: "S17", lastFunding: null,
     description: "Payment collection and payout APIs for Indian businesses.",
     whySelected: "Payments infrastructure at Indian scale, with founders from IIT Kharagpur and IIIT Hyderabad.",
     rubric: r(4, 2, 3, 4, 4, 5),
@@ -231,7 +237,7 @@ export const companies: Company[] = [
   {
     id: "hasura", name: "Hasura", domain: "hasura.io", city: "Bengaluru", remote: true, stage: "later", teamSize: null,
     sectorTags: ["devtools", "api", "open-source", "data"], stackTags: ["graphql", "postgres"],
-    hiring: false, yc: null, lastFunding: null,
+    yc: null, lastFunding: null,
     description: "An open-source engine that turns databases into GraphQL APIs; its careers page now points to its AI product, PromptQL.",
     whySelected: "A widely used open-source engine built from Bengaluru by an IIT Madras founder.",
     rubric: r(5, null, 2, 5, 4, 4),
@@ -239,7 +245,7 @@ export const companies: Company[] = [
   {
     id: "nanonets", name: "Nanonets", domain: "nanonets.com", city: "Bengaluru", remote: false, stage: "series-b", teamSize: 102,
     sectorTags: ["ai-agents", "llms", "b2b-saas"], stackTags: ["python", "llms"],
-    hiring: true, yc: "W17", lastFunding: null,
+    yc: "W17", lastFunding: null,
     description: "AI that reads invoices and other documents and automates the finance workflows around them.",
     whySelected: "Applied deep learning on messy documents, with an engineering role in Bengaluru.",
     rubric: r(5, 5, 3, 4, 4, 4),
@@ -247,7 +253,7 @@ export const companies: Company[] = [
   {
     id: "emergent", name: "Emergent", domain: "emergent.sh", city: "Bengaluru", remote: false, stage: "later", teamSize: 200,
     sectorTags: ["ai-agents", "devtools", "llms"], stackTags: ["llms", "react"],
-    hiring: true, yc: "S24", lastFunding: { date: "2026-07", round: "Series C", amount: "$130M" },
+    yc: "S24", lastFunding: { date: "2026-07", round: "Series C", amount: "$130M" },
     description: "An AI coding agent that lets people without coding experience build and ship apps.",
     whySelected: "Most of its team works in Bengaluru, and it lists a frontend role open to new graduates.",
     rubric: r(5, 5, 5, 5, 4, 5),
@@ -255,7 +261,7 @@ export const companies: Company[] = [
   {
     id: "enterpret", name: "Enterpret", domain: "enterpret.com", city: "Bengaluru", remote: false, stage: "series-a", teamSize: null,
     sectorTags: ["llms", "data", "b2b-saas"], stackTags: ["python", "llms"],
-    hiring: true, yc: null, lastFunding: { date: "2024-12", round: "Series A", amount: "$20.8M" },
+    yc: null, lastFunding: { date: "2024-12", round: "Series A", amount: "$20.8M" },
     description: "Turns customer feedback from support tickets, reviews and calls into structured insight for product teams.",
     whySelected: "Its own job board lists an onsite backend engineering internship in Bengaluru.",
     rubric: r(4, null, 4, 4, 3, 5),
@@ -263,7 +269,7 @@ export const companies: Company[] = [
   {
     id: "cloudsek", name: "CloudSEK", domain: "cloudsek.com", city: "Bengaluru", remote: false, stage: "series-b", teamSize: null,
     sectorTags: ["security", "b2b-saas"], stackTags: [],
-    hiring: true, yc: null, lastFunding: { date: "2025-05", round: "Series A2 and B1", amount: "$19M" },
+    yc: null, lastFunding: { date: "2025-05", round: "Series A2 and B1", amount: "$19M" },
     description: "Monitors the internet for threats to a company, such as leaked credentials and fake apps.",
     whySelected: "Its own job board lists a frontend SDE internship in Bengaluru, and the founder started in security research.",
     rubric: r(4, null, 4, 3, 3, 5),
@@ -272,7 +278,7 @@ export const companies: Company[] = [
   {
     id: "skyroot", name: "Skyroot Aerospace", domain: "skyroot.in", city: "Hyderabad", remote: false, stage: "later", teamSize: null,
     sectorTags: ["hardware", "research"], stackTags: [],
-    hiring: true, yc: null, lastFunding: null,
+    yc: null, lastFunding: null,
     description: "Builds the Vikram family of small-satellite launch rockets, designed and assembled in Hyderabad.",
     whySelected: "Rare rocket engineering work in India, founded by two former ISRO engineers, and its careers page asks for engineers.",
     rubric: r(5, null, 5, 3, 5, 3),
@@ -280,7 +286,7 @@ export const companies: Company[] = [
   {
     id: "darwinbox", name: "Darwinbox", domain: "darwinbox.com", city: "Hyderabad", remote: false, stage: "later", teamSize: null,
     sectorTags: ["b2b-saas", "productivity"], stackTags: [],
-    hiring: false, yc: null, lastFunding: null,
+    yc: null, lastFunding: null,
     description: "Cloud HR software for large employers: hiring, payroll, performance and employee records in one system.",
     whySelected: "A Hyderabad product company selling to large enterprises, started by an IIT Madras alumnus.",
     rubric: r(4, null, 4, 2, 4, 4),
@@ -288,7 +294,7 @@ export const companies: Company[] = [
   {
     id: "chargebee", name: "Chargebee", domain: "chargebee.com", city: "Chennai", remote: false, stage: "later", teamSize: null,
     sectorTags: ["b2b-saas", "payments", "fintech-infra"], stackTags: [],
-    hiring: false, yc: null, lastFunding: null,
+    yc: null, lastFunding: null,
     description: "Subscription billing and revenue software for software businesses, started in Chennai.",
     whySelected: "One of the best-known SaaS companies built from Chennai; billing systems are serious backend work.",
     rubric: r(4, null, 3, 3, 4, 4),
@@ -296,7 +302,7 @@ export const companies: Company[] = [
   {
     id: "testmu", name: "TestMu AI (formerly LambdaTest)", domain: "testmuai.com", city: "Noida", remote: false, stage: "later", teamSize: null,
     sectorTags: ["devtools", "cloud", "b2b-saas"], stackTags: [],
-    hiring: false, yc: null, lastFunding: null,
+    yc: null, lastFunding: null,
     description: "Cloud testing platform: runs web and app tests across thousands of browsers and devices, now with AI test agents.",
     whySelected: "Developer tooling with a large engineering team in Noida, run by its founders since 2017.",
     rubric: r(5, null, 4, 4, 4, 4),
@@ -304,7 +310,7 @@ export const companies: Company[] = [
   {
     id: "mindtickle", name: "Mindtickle", domain: "mindtickle.com", city: "Pune", remote: false, stage: "later", teamSize: null,
     sectorTags: ["b2b-saas", "edtech"], stackTags: [],
-    hiring: false, yc: null, lastFunding: null,
+    yc: null, lastFunding: null,
     description: "Software that trains and coaches sales teams, started in Pune by a group that ran online treasure hunts.",
     whySelected: "A Pune-born product company; the CEO came from product roles at PubMatic and Microsoft.",
     rubric: r(4, null, 3, 2, 4, 4),
@@ -313,7 +319,7 @@ export const companies: Company[] = [
   {
     id: "zocket", name: "Zocket", domain: "zocket.com", city: "Chennai", remote: false, stage: "seed", teamSize: null,
     sectorTags: ["generative-ai", "b2b-saas", "media"], stackTags: [],
-    hiring: false, yc: null, lastFunding: { date: "2022-03", round: "Seed", amount: "$3M" },
+    yc: null, lastFunding: { date: "2022-03", round: "Seed", amount: "$3M" },
     description: "Builds software that helps marketing teams generate ad creatives and manage campaigns across platforms.",
     whySelected: "Its Chennai engineering team builds Bacon, an AI tool for generating brand-specific ad creatives.",
     rubric: r(5, null, 3, 4, 4, 4),
@@ -321,7 +327,7 @@ export const companies: Company[] = [
   {
     id: "haber", name: "Haber", domain: "haberwater.com", city: "Pune", remote: false, stage: "later", teamSize: null,
     sectorTags: ["hardware", "data", "climate"], stackTags: [],
-    hiring: false, yc: null, lastFunding: { date: "2024-12", round: "Series C (equity and debt)", amount: "$44M" },
+    yc: null, lastFunding: { date: "2024-12", round: "Series C (equity and debt)", amount: "$44M" },
     description: "Uses industrial automation and AI to monitor plant processes and improve how factories use water and chemicals.",
     whySelected: "Factory automation connects software and sensor data to measurable changes in industrial resource use.",
     rubric: r(5, null, 3, 4, 4, 4),
@@ -329,7 +335,7 @@ export const companies: Company[] = [
   {
     id: "agnext", name: "AgNext", domain: "agnext.com", city: "Mohali", remote: false, stage: "series-b", teamSize: null,
     sectorTags: ["data", "hardware", "logistics"], stackTags: [],
-    hiring: false, yc: null, lastFunding: null,
+    yc: null, lastFunding: null,
     description: "Builds tools that use AI and diagnostics to measure food quality across agricultural supply chains.",
     whySelected: "Food-quality measurement gives sensor and data engineering a concrete use in procurement and traceability.",
     rubric: r(5, null, 3, 4, 4, 3),
@@ -337,7 +343,7 @@ export const companies: Company[] = [
   {
     id: "spyne", name: "Spyne", domain: "spyne.ai", city: "Gurugram", remote: false, stage: "series-a", teamSize: null,
     sectorTags: ["ai-agents", "generative-ai", "b2b-saas"], stackTags: [],
-    hiring: true, yc: null, lastFunding: { date: "2025-02", round: "Series A", amount: "$16M" },
+    yc: null, lastFunding: { date: "2025-02", round: "Series A", amount: "$16M" },
     description: "Builds AI software for car dealerships, including photo editing, vehicle merchandising and customer conversations.",
     whySelected: "Its Gurugram Product Builder internship covers interfaces, APIs, integrations and deployment.",
     rubric: r(5, null, 4, 4, 4, 4),
@@ -345,7 +351,7 @@ export const companies: Company[] = [
   {
     id: "curebay", name: "CureBay", domain: "curebay.com", city: "Bhubaneswar", remote: false, stage: "series-b", teamSize: null,
     sectorTags: ["healthtech", "data"], stackTags: [],
-    hiring: false, yc: null, lastFunding: { date: "2026-10", round: "Pre-Series C (equity and debt)", amount: "about ₹100 crore" },
+    yc: null, lastFunding: { date: "2026-10", round: "Pre-Series C (equity and debt)", amount: "about ₹100 crore" },
     description: "Connects rural patients to consultations, diagnostics and pharmacy services through a network of assisted clinics and a shared technology platform.",
     whySelected: "The software has to coordinate care across rural clinics, remote providers and diagnostics partners.",
     rubric: r(4, null, 5, 4, 5, 3),
@@ -763,7 +769,7 @@ const ZOCKET_KALAARI = "https://kalaari.com/insights-from-the-frontlines/why-we-
 const ZOCKET_FOUNDERS = "https://inc42.com/company/zocket/people/";
 const ZOCKET_GOBUMPR = "Karthik, Nandha, Sundar, and Mukund are seasoned 2x founders, having successfully exited their previous venture, GoBumpr.";
 f("company:zocket", "location", "Engineering hub in Chennai", ZOCKET_ABOUT, "Chennai Engineering and AI hub. Where the platform is built", CSV_CHECKED);
-f("company:zocket", "product", "Bacon generates ad creatives for brands", ZOCKET_ABOUT, "Bacon, our creative engine, learns your brand from a single URL.", CSV_CHECKED);
+f("company:zocket", "product", "Builds Bacon to generate ad creatives for brands", ZOCKET_ABOUT, "Bacon, our creative engine, learns your brand from a single URL.", CSV_CHECKED);
 f("company:zocket", "funding", "Raised a $3M seed round in March 2022", "https://www.vccircle.com/kalaari-leads-3-mn-bet-on-one-year-old-saas-firm-zocket", "raised seed funding of $3 million", CSV_CHECKED);
 f("person:karthik-venkateswaran", "role", "Co-founder and CEO of Zocket", ZOCKET_KALAARI, "Karthik Venkateswaran, Co-Founder and CEO at Zocket", CSV_CHECKED);
 f("person:mukund-srivathsan", "role", "Co-founder of Zocket", ZOCKET_FOUNDERS, "Mukund Srivathsan Founder", CSV_CHECKED);
@@ -778,7 +784,7 @@ const HABER_ACCEL = "https://www.accel.com/companies/haber";
 const HABER_TOI = "https://timesofindia.indiatimes.com/city/pune/how-a-pune-startup-is-using-ai-to-rewrite-the-rules-of-green-chemistry/articleshow/126253939.cms";
 const HABER_EXPERIENCE = "Raghavan, a former engineer at Zynga and United Healthcare";
 f("company:haber", "location", "Pune", HABER_TOI, "Haber opened an AI Green Chemistry Lab at its Pune campus", CSV_CHECKED);
-f("company:haber", "product", "AI automation for industrial processes", HABER_ACCEL, "AI-driven automation to maximize efficiency & output in process industries", CSV_CHECKED);
+f("company:haber", "product", "Uses AI to automate industrial processes", HABER_ACCEL, "AI-driven automation to maximize efficiency & output in process industries", CSV_CHECKED);
 f("company:haber", "funding", "Raised $44M in Series C equity and debt in December 2024", "https://www.financialexpress.com/business/sme-industrial-ai-startup-haber-raises-44-million-from-creaegis-beenext-accel-3689427/", "a mix of $38 million in equity and $6 million in debt", CSV_CHECKED);
 f("person:vipin-raghavan", "role", "Co-founder and CEO of Haber", "https://www.tiepune.org/in-sync-edition-1/", "Vipin Raghavan Co-founder and CEO at Haber", CSV_CHECKED);
 f("person:vipin-raghavan", "past_employer", "Zynga", HABER_TOI, HABER_EXPERIENCE, CSV_CHECKED);
@@ -788,7 +794,7 @@ f("person:priya-venkat", "role", "Co-founder of Haber", HABER_ACCEL, "Founders P
 const AGNEXT_ABOUT = "https://agnext.com/about";
 const AGNEXT_FOUNDER = "https://www.weforum.org/people/taranjeet-bhamra/";
 f("company:agnext", "location", "Office in Mohali, Punjab", AGNEXT_ABOUT, "Mohali, Punjab", CSV_CHECKED);
-f("company:agnext", "product", "AI-assisted measurement of food quality", AGNEXT_ABOUT, "a food intelligence platform combining diagnostics, AI, and automation", CSV_CHECKED);
+f("company:agnext", "product", "Uses AI and diagnostics to measure food quality", AGNEXT_ABOUT, "a food intelligence platform combining diagnostics, AI, and automation", CSV_CHECKED);
 f("company:agnext", "funding", "The Hashgraph Group announced an investment in April 2025", "https://www.prnewswire.com/news-releases/the-hashgraph-group-invests-in-agnext-technologies-pioneering-ai-driven-agricultural-solutions-on-hedera-302422071.html", "The Hashgraph Group Invests in AgNext Technologies", CSV_CHECKED);
 f("person:taranjeet-singh-bhamra", "role", "Founder and CEO of AgNext", AGNEXT_FOUNDER, "Taranjeet Singh Bhamra is the Founder & CEO of AgNext Technologies", CSV_CHECKED);
 f("person:taranjeet-singh-bhamra", "college", "IIT Kharagpur", AGNEXT_FOUNDER, "A graduate of IIT Kharagpur and IIM Calcutta", CSV_CHECKED);
@@ -797,9 +803,9 @@ f("person:sparsh-kaur", "role", "Founder and Chief of Staff at AgNext", AGNEXT_A
 
 const SPYNE_VERTEX = "https://vertexholdings.com/news/vertex-ventures-sea-india-leads-spyne-s-usd-16m-series-a-round/";
 f("company:spyne", "location", "Gurugram", "https://careers.spyne.ai/jobs", "2018 founded in Gurugram, India", CSV_CHECKED);
-f("company:spyne", "product", "AI photography for car dealerships", "https://www.accel.com/companies/spyne", "AI-powered car photography solutions for dealerships", CSV_CHECKED);
+f("company:spyne", "product", "Builds AI photography tools for car dealerships", "https://www.accel.com/companies/spyne", "AI-powered car photography solutions for dealerships", CSV_CHECKED);
 f("company:spyne", "funding", "Raised $16M in Series A funding in February 2025", SPYNE_VERTEX, "has raised $16 million in a Series A funding round", CSV_CHECKED);
-f("company:spyne", "hiring", "Lists an on-site Product Builder internship in Gurugram", "https://careers.spyne.ai/jobs/product-builder-intern-fb5a83", "Can work on-site in Gurugram.", CSV_CHECKED);
+verifiedJob("company:spyne", "Lists an on-site Product Builder internship in Gurugram", "https://careers.spyne.ai/jobs/product-builder-intern-fb5a83", "Can work on-site in Gurugram.", CSV_CHECKED);
 f("person:sanjay-varnwal", "role", "Co-founder and CEO of Spyne", SPYNE_VERTEX, "Sanjay Varnwal, Co-Founder and CEO of Spyne", CSV_CHECKED);
 f("person:sanjay-varnwal", "college", "IIT Kharagpur", "https://inc42.com/person/sanjaykv/", "Alumni- Indian Institute of Technology, Kharagpur", CSV_CHECKED);
 f("person:deepti-prasad", "role", "Co-founder of Spyne", SPYNE_VERTEX, "by Sanjay Varnwal and Deepti Prasad", CSV_CHECKED);
@@ -810,7 +816,7 @@ const CUREBAY_TEAM = "https://curebay.com/our-team";
 const CUREBAY_SHOBHAN_COLLEGES = "alumnus of NIT Rourkela and XIM Bhubaneswar";
 const CUREBAY_SANJAY_EMPLOYERS = "TCS, CISCO, TIBCO, Nielsen and NielsenIQ";
 f("company:curebay", "location", "Bhubaneswar", CUREBAY_BII, "Bhubaneswar", CSV_CHECKED);
-f("company:curebay", "product", "A healthcare platform linking hubs, clinics and assisted eClinics", CUREBAY_BII, "a three-tier model of hubs, clinics, and assisted eClinics", CSV_CHECKED);
+f("company:curebay", "product", "Links hubs, clinics and assisted eClinics through its healthcare platform", CUREBAY_BII, "a three-tier model of hubs, clinics, and assisted eClinics", CSV_CHECKED);
 f("company:curebay", "funding", "Raised about ₹100 crore in pre-Series C equity and debt in October 2026", "https://www.vccircle.com/ivycapleads-pre-series-c-funding-in-healthcare-platform-curebay", "secured about Rs 100 crore ($10.5 million) in a pre-Series C funding round", CSV_CHECKED);
 f("person:priyadarshi-mohapatra", "role", "Founder and CEO of CureBay", CUREBAY_BII, "Priyadarshi Mohapatra | Founder, CEO", CSV_CHECKED);
 f("person:priyadarshi-mohapatra", "past_employer", "Microsoft", "https://elevarequity.com/scribbles/meet-an-epic-entrepreneur-priyadarshi-mohapatra-curebay/", "at companies like Google, Microsoft, SAP, Avaya, Sun Microsystems, and Titan", CSV_CHECKED);
@@ -823,5 +829,19 @@ f("person:sanjay-swain", "role", "Co-founder and CTO of CureBay", CUREBAY_BII, "
 for (const employer of ["TCS", "Cisco", "TIBCO", "Nielsen", "NielsenIQ"]) {
   f("person:sanjay-swain", "past_employer", employer, CUREBAY_TEAM, CUREBAY_SANJAY_EMPLOYERS, CSV_CHECKED);
 }
+
+// Current product evidence and named India job listings checked on 7 December.
+const REVIEW_CHECKED = "2026-12-07";
+f("company:signoz", "product", "Brings traces, metrics and logs into one OpenTelemetry platform", "https://signoz.io/", "SigNoz Cloud brings your traces, metrics, and logs into one OpenTelemetry-native platform.", REVIEW_CHECKED);
+f("company:bolna", "product", "Builds AI voice agents for phone calls", "https://www.bolna.ai/", "Build conversational AI voice agents for phone calls without code", REVIEW_CHECKED);
+f("company:appsmith", "product", "Builds an open-source developer tool for internal applications", "https://docs.appsmith.com/", "Appsmith is an open-source developer tool that enables the rapid development of these applications.", REVIEW_CHECKED);
+f("company:dodo", "product", "Handles payments, tax and billing for software businesses", "https://docs.dodopayments.com/introduction", "Dodo Payments handles payments, tax, and billing.", REVIEW_CHECKED);
+f("company:plane", "product", "Brings project planning, documentation and workflows into a single workspace", "https://plane.so/", "Plane brings projects, docs, and AI-powered workflows into one unified workspace", REVIEW_CHECKED);
+verifiedJob("company:plane", "Lists a Python backend engineer role involving the Hyderabad team", "https://plane.so/careers/00beeb42-56c0-48ce-9082-9fba93836b54", "Work daily with product and frontend engineers across San Francisco and Hyderabad", REVIEW_CHECKED);
+verifiedJob("company:richpanel", "Lists a Distinguished Full Stack Engineer role in Bengaluru", "https://www.richpanel.com/careers/distinguished-full-stack-engineer", "Distinguished Full Stack Engineer", REVIEW_CHECKED);
+verifiedJob("company:rocketlane", "Lists an on-site Lead Full Stack Engineer role in Chennai", "https://careers.kula.ai/rocketlane/51310-lead-fullstack?jobs=true", "Lead Software Engineer – Full Stack", REVIEW_CHECKED);
+verifiedJob("company:hevo", "Lists an Associate Software Development Engineer internship in Bengaluru", "https://hevodata.com/careers/", "Associate Software Development Engineer (SDE) Intern Bengaluru, India", REVIEW_CHECKED);
+verifiedJob("company:enterpret", "Lists an on-site backend software engineering internship in Bengaluru", "https://job-boards.greenhouse.io/enterpret/jobs/7847134003", "[Backend, Onsite] Software Engineering Intern", REVIEW_CHECKED);
+verifiedJob("company:cloudsek", "Lists a frontend SDE internship in Bengaluru", "https://job-boards.greenhouse.io/cloudsek/jobs/6200261004", "SDE Intern - Frontend", REVIEW_CHECKED);
 
 export { facts };

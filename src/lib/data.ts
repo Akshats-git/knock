@@ -58,19 +58,18 @@ export const EMAIL_BADGE: Record<EmailAvailability, { label: string; tone: "gree
 };
 
 /** What a student can do when the address cannot be confirmed. Null when no step is needed. */
-export function contactNextStep(status: EmailAvailability, name: string, companyId: string, domain: string) {
+export function contactNextStep(status: EmailAvailability, name: string, domain: string, hiringUrl?: string) {
   if (status === "source-confirmed" || status === "smtp-verified") return null;
-  const hiring = facts.find((f) => f.entity === `company:${companyId}` && f.type === "hiring");
   const search = `https://www.google.com/search?q=${encodeURIComponent(`"${name}" "@${domain}"`)}`;
   const first = name.split(" ")[0];
-  const apply = hiring ? ", or apply through the company's hiring page" : "";
+  const apply = hiringUrl ? ", or apply through the company's hiring page" : "";
   const text =
     status === "catch-all"
       ? `${domain} accepts mail for any address, so a wrong guess would not bounce. It would simply go unread. Check for an address ${first} has published before sending${apply}.`
       : status === "not-found"
         ? `The mail server rejected every format tried. Look for an address ${first} has published${apply}.`
         : `Look for an address ${first} has published${apply}.`;
-  return { text, search, hiringUrl: hiring?.sourceUrl ?? null };
+  return { text, search, hiringUrl };
 }
 
 export function fmtDate(iso: string) {

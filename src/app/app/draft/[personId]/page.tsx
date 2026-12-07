@@ -17,7 +17,7 @@ import { SendTest } from "@/components/draft/send-test";
 import { useDraftSession } from "@/components/draft/use-draft-session";
 import { Monogram } from "@/components/founders/monogram";
 import { EMAIL_BADGE, companies, companyById, contacts, facts, people, personById } from "@/lib/data";
-import { commonGround, rankFounders } from "@/lib/score";
+import { commonGround, groupFounders, rankForDiscovery, rankFounders } from "@/lib/score";
 import { requestDraft } from "@/lib/drafting";
 import { useQueue } from "@/lib/queue";
 import { buildPack, checkBody, coach } from "@/lib/draft";
@@ -178,7 +178,12 @@ function DraftPage({ kind, setKind, mail }: { kind: Kind; setKind: (k: Kind) => 
 
   // Review list: every founder with a first draft, in the user's rank order. J/K move through it.
   const reviewIds = useMemo(
-    () => batchReview ? queue.done : (state.confirmed ? rankFounders(state.profile, people, companies, facts, contacts, new Set(state.dismissed)).map((r) => r.person.id).filter((id) => state.drafts[id]?.profileRevision === state.profileRevision) : []),
+    () => {
+      if (batchReview) return queue.done;
+      if (!state.confirmed) return [];
+      const ranked = rankForDiscovery(rankFounders(state.profile, people, companies, facts, contacts, new Set(state.dismissed)));
+      return groupFounders(ranked).flat().map(r => r.person.id).filter(id => state.drafts[id]?.profileRevision === state.profileRevision);
+    },
     [batchReview, queue.done, state.confirmed, state.profile, state.dismissed, state.drafts, state.profileRevision],
   );
   const at = reviewIds.indexOf(personId);

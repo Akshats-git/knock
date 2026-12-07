@@ -137,8 +137,8 @@ function Strip({ ranking, stats, hidden }: { ranking: ReturnType<typeof sampleRa
         <div className={`${card} -ml-14 w-[240px] self-start`}>
           <div className="text-[13px] font-semibold">Founder emails</div>
           <div className="text-[11.5px] text-faded">How far the search got</div>
-          <div className="wide tabular mt-3 text-[34px]">{stats.confirmed}<span className="text-faded"> / {stats.founders}</span></div>
-          <div className="text-[11.5px] text-faded">published or accepted by the mail server; the rest are labelled catch-all or rejected</div>
+          <div className="wide tabular mt-3 text-[34px]">{stats.confirmed}<span className="text-faded"> / {stats.emailSampleSize}</span></div>
+          <div className="text-[11.5px] text-faded">published or accepted by the mail server in the email sample</div>
         </div>
 
         <Tile className="h-[280px] w-[220px] bg-night">

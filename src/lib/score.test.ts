@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { canonCollege, canonCompany, stateOf } from "./normalize";
-import { rankFounders, commonGround, companyFit, monthsSince } from "./score";
+import { rankFounders, commonGround, companyFit, groupFounders, monthsSince } from "./score";
 import { companies, facts, people } from "@/data/seed";
 import { contacts, sampleContacts } from "./data";
 import review from "@/data/contact-review.json";
@@ -77,6 +77,26 @@ describe("ranking", () => {
     const r = rankFounders(SAMPLE_PROFILES.riya, people, companies, facts, C, new Set(["company:clueso"]));
     expect(r.some((x) => x.company.id === "clueso")).toBe(false);
   });
+
+  it("keeps the highest-ranked founder first in each distinct company", () => {
+    const ranked = rankFounders(SAMPLE_PROFILES.riya, people, companies, facts, C);
+    const groups = groupFounders(ranked);
+    expect(groups).toHaveLength(companies.length);
+    for (const [first, ...others] of groups) {
+      expect(first).toBe(ranked.find(row => row.company.id === first.company.id));
+      expect(others.every(row => row.company.id === first.company.id && row.total <= first.total)).toBe(true);
+    }
+  });
+
+  it("uses recent employer listings and retires them after 30 days", () => {
+    const on = (date: string) => rankFounders(SAMPLE_PROFILES.riya, people, companies, facts, C, new Set(), new Date(date));
+    const current = on("2026-12-07T12:00:00Z");
+    expect(current.find(row => row.company.id === "spyne")?.hiring).toMatchObject({ jobListing: true, checkedAt: "2026-12-07" });
+    expect(current.find(row => row.company.id === "signoz")?.hiring).toBeUndefined();
+    const old = on("2027-01-07T12:00:00Z").find(row => row.company.id === "spyne");
+    expect(old?.hiring).toBeUndefined();
+    expect(old?.fit.parts.find(part => part.label === "Why now")?.got).toBe(0);
+  });
 });
 
 
@@ -107,7 +127,7 @@ it("ranks founders discovered through hiring leads and preserves the measured co
 
 it("uses the ranking date, full place names and exact technology matches", () => {
   const user = { ...SAMPLE_PROFILES.riya, skills: ["C", "PostgreSQL"], preferences: { stages: [], cities: ["Del"], remoteOk: false } };
-  const org = { ...companies[0], city: "Singapore / Delhi", stackTags: ["c++", "postgres"], hiring: false, lastFunding: { date: "2026-10", round: "Seed", amount: "" } };
+  const org = { ...companies[0], city: "Singapore / Delhi", stackTags: ["c++", "postgres"], lastFunding: { date: "2026-10", round: "Seed", amount: "" } };
   const parts = (date: Date) => Object.fromEntries(companyFit(user, org, date).parts.map(part => [part.label, part.got]));
   expect(parts(new Date("2026-11-01"))).toMatchObject({ Location: 0, Stack: 8, "Why now": 10 });
   expect(parts(new Date("2027-11-01"))["Why now"]).toBe(0);

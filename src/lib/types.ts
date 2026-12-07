@@ -23,6 +23,7 @@ export interface Fact {
   sourceUrl: string;
   excerpt: string;
   checkedAt: string; // ISO date
+  jobListing?: true; // A named role with an application path on an employer-controlled board.
 }
 
 export interface Rubric {
@@ -44,7 +45,6 @@ export interface Company {
   teamSize: number | null;
   sectorTags: string[];
   stackTags: string[];
-  hiring: boolean;
   yc: string | null; // batch, e.g. "W23"
   lastFunding: { date: string; round: string; amount: string } | null;
   description: string; // written in our own words

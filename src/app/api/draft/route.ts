@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { llmJSON } from "@/lib/llm";
 import { companyById, facts, personById } from "@/lib/data";
-import { commonGround } from "@/lib/score";
-import { CLICHES, SLOT_ORDER, aRole, buildPack, checkBody, matchesBackground, fixNameCase, frameLetter, relevantProject, slotProblem, templateDraft, templateSlots, templateSubject, type SlotName } from "@/lib/draft";
+import { commonGround, isRecentJobCheck } from "@/lib/score";
+import { CLICHES, SLOT_ORDER, aRole, buildPack, checkBody, matchesBackground, fixNameCase, frameLetter, preferredCompanyFact, relevantProject, slotProblem, templateDraft, templateSlots, templateSubject, type SlotName } from "@/lib/draft";
 
 export const maxDuration = 180;
 
@@ -62,7 +62,8 @@ export async function POST(req: Request) {
   }) ?? null;
   const project = relevantProject(profile, company, pack);
   const projectId = project ? `u:project:${profile.projects.indexOf(project)}` : null;
-  const writerFacts = pack.filter(f => !f.id.startsWith("u:project:") || f.id === projectId);
+  const writerFacts = pack.filter(f => (!f.id.startsWith("u:project:") || f.id === projectId)
+    && (f.kind !== "hiring" || (f.jobListing && f.checkedAt && isRecentJobCheck(f.checkedAt))));
   const writerProfile = { ...profile, headline: pack.some(f => f.id === "u:headline") ? profile.headline : "" };
   const first = person.name.split(" ")[0];
   const names = [profile.name, person.name, first, profile.name.split(" ")[0]];
@@ -76,6 +77,7 @@ export async function POST(req: Request) {
 
   if (kind === "first") {
     const hookTerm = hook ? hook.label.replace(/^(Ex-|From )/, "") : null;
+    const companyFact = preferredCompanyFact(writerFacts, project);
     const fallback = templateSlots({ user: writerProfile, company, hook, ask, pack });
     const user = [
       `STUDENT: ${profile.name}. ${writerProfile.headline}`,
@@ -83,7 +85,7 @@ export async function POST(req: Request) {
       "",
       `Write these, each as ONE sentence. You are ${profile.name.split(" ")[0]} writing TO ${first}: every sentence except the ask uses "I" or "my", and calls ${first} "you". Never write ${first}'s name.`,
       `- hook: ${hook ? `open with what you share, for example "Like you, I ..." (${hook.detail.replace(/^You and \w+ both/, "you both").replace(/^You /, "you ")}). It must contain the words "${hookTerm}". Say only that you share it: you did not work or study together, so never write "we" or describe what ${first} did there.` : "introduce yourself in one line using your one-liner."}`,
-      `- company: "I read that ${company.name} ..." or "I noticed ${company.name} ...", using a fact about ${company.name}.`,
+      `- company: "I read that ${company.name} ...". ${companyFact ? `Use this product fact: ${companyFact.text}` : "Use a sourced product or technical detail if available. Leave this empty if the only details are funding, historical milestones, or generic praise."}`,
       `- built: "I built ..." using the selected project ${project?.name ?? "(none; leave empty)"}, with its full detail and its numbers exactly as written (15 to 35 words).`,
       `- extra: "My work is mostly in ..." naming two or three of your skills that fit ${company.name}.`,
       `- ask: one question that ${ASK_SPEC[ask](company.name)}. 12 to 25 words, ends with "?".`,
@@ -102,9 +104,10 @@ export async function POST(req: Request) {
         SLOT_ORDER.map((k: SlotName) => {
           const text = fixNameCase(String(llm.data[k] ?? "").replace(/\s+/g, " ").trim(), pack);
           if (k === "built" && !project) return [k, ""];
-          const problem = k === "built" && project && !text.toLowerCase().includes(project.name.toLowerCase())
-            ? "does not name the selected project"
-            : slotProblem(k, text, ctx);
+          const wrongProduct = k === "company" && companyFact && !checkBody(text, writerFacts, names).some(s => s.factIds.includes(companyFact.id));
+          const problem = wrongProduct ? "does not use the selected product fact"
+            : k === "built" && project && !text.toLowerCase().includes(project.name.toLowerCase()) ? "does not name the selected project"
+              : slotProblem(k, text, ctx);
           if (problem) {
             if (fallback[k] || text) replaced.push({ slot: k, reason: problem });
             return [k, fallback[k]];

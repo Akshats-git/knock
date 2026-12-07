@@ -65,6 +65,13 @@ export function commonGround(user: UserProfile, person: Person, company: Company
 
 export interface FitPart { label: string; got: number; max: number; why: string }
 
+const DAY_MS = 86_400_000;
+
+export function isRecentJobCheck(checkedAt: string, now = new Date()) {
+  const days = Math.floor(now.getTime() / DAY_MS) - Date.parse(checkedAt) / DAY_MS;
+  return days >= 0 && days <= 30;
+}
+
 export function monthsSince(yyyyMm: string, now = new Date()): number | null {
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(yyyyMm)) return null;
   const [y, m] = yyyyMm.split("-").map(Number);
@@ -72,7 +79,7 @@ export function monthsSince(yyyyMm: string, now = new Date()): number | null {
 }
 
 /** Score 2: company fit, 0-100. */
-export function companyFit(user: UserProfile, company: Company, now = new Date()) {
+export function companyFit(user: UserProfile, company: Company, now = new Date(), hiring?: Fact) {
   const parts: FitPart[] = [];
   const interests = new Set(user.interests.map(canonTag));
   const domainHits = company.sectorTags.filter((t) => interests.has(canonTag(t)));
@@ -82,7 +89,7 @@ export function companyFit(user: UserProfile, company: Company, now = new Date()
   const skills = new Set(user.skills.map(skill => toSkillTag(skill) ?? skill.trim().toLowerCase()));
   const stackHits = company.stackTags.filter((t) => skills.has(toSkillTag(t) ?? t.toLowerCase()));
   parts.push({ label: "Stack", got: Math.round(25 * Math.min(1, stackHits.length / 3)), max: 25,
-    why: stackHits.length ? `You already use ${stackHits.map(skillLabel).join(", ")}.` : "Its stack does not overlap your skills yet." });
+    why: stackHits.length ? `You already use ${stackHits.map(skillLabel).join(", ")}.` : company.stackTags.length ? "Its recorded stack does not overlap your skills." : "Stack details are unconfirmed." });
 
   const stageOk = user.preferences.stages.length === 0 || user.preferences.stages.includes(company.stage);
   parts.push({ label: "Stage", got: stageOk ? 15 : 0, max: 15, why: stageOk ? `${company.stage} matches your preference.` : `${company.stage} is outside your preferred stages.` });
@@ -93,9 +100,8 @@ export function companyFit(user: UserProfile, company: Company, now = new Date()
 
   const months = company.lastFunding && monthsSince(company.lastFunding.date, now);
   const fresh = months !== null && months >= 0 && months <= 6;
-  const signal = company.hiring || fresh;
-  parts.push({ label: "Why now", got: signal ? 10 : 0, max: 10,
-    why: fresh ? `Raised ${company.lastFunding!.round} ${months === 0 ? "this month" : `${months} month${months === 1 ? "" : "s"} ago`}.` : company.hiring ? "Hiring now." : "No recent hiring or funding signal." });
+  parts.push({ label: "Why now", got: hiring || fresh ? 10 : 0, max: 10,
+    why: hiring ? `${hiring.value} (checked ${hiring.checkedAt}).` : fresh ? `Raised ${company.lastFunding!.round} ${months === 0 ? "this month" : `${months} month${months === 1 ? "" : "s"} ago`}.` : "No recent job listing or funding signal." });
 
   return { score: parts.reduce((s, p) => s + p.got, 0), parts };
 }
@@ -112,6 +118,7 @@ export interface Ranked {
   person: Person;
   company: Company;
   contact: ContactStatus | null;
+  hiring?: Fact;
   common: ReturnType<typeof commonGround>;
   fit: ReturnType<typeof companyFit>;
   reach: number;
@@ -122,19 +129,40 @@ export function hasSharedGround(row: Ranked) {
   return row.common.signals.some(signal => signal.kind !== "city");
 }
 
+/** Mailbox status can break a tie between co-founders, but does not replace shared ground. */
+export function rankForDiscovery(rows: Ranked[]) {
+  return rows.some(hasSharedGround) ? rows : [...rows].sort((a, b) =>
+    b.fit.score - a.fit.score || a.company.id.localeCompare(b.company.id) || b.reach - a.reach || a.person.id.localeCompare(b.person.id),
+  );
+}
+
+/** Preserve rank order within and across companies. */
+export function groupFounders(rows: Ranked[]) {
+  const groups = new Map<string, Ranked[]>();
+  for (const row of rows) {
+    const group = groups.get(row.company.id);
+    if (group) group.push(row);
+    else groups.set(row.company.id, [row]);
+  }
+  return [...groups.values()];
+}
+
 /** Final rank = 0.5 x common ground + 0.4 x fit + 0.1 x reachability. */
 export function rankFounders(user: UserProfile, people: Person[], companies: Company[], facts: Fact[], contacts: ContactStatus[], dismissed: Set<string> = new Set(), now = new Date()): Ranked[] {
   const byId = new Map(companies.map((c) => [c.id, c]));
+  const hiringByEntity = new Map(facts.filter(f => f.type === "hiring" && f.jobListing && isRecentJobCheck(f.checkedAt, now))
+    .map(f => [f.entity, f]));
   return people
     .filter((p) => !dismissed.has(p.id) && !dismissed.has(`company:${p.companyId}`))
     .map((person) => {
       const company = byId.get(person.companyId)!;
       const contact = contacts.find((c) => c.personId === person.id) ?? null;
+      const hiring = hiringByEntity.get(`company:${company.id}`);
       const common = commonGround(user, person, company, facts);
-      const fit = companyFit(user, company, now);
+      const fit = companyFit(user, company, now, hiring);
       const reach = REACH[contact?.status ?? "not-found"];
       const total = Math.round(0.5 * common.score + 0.4 * fit.score + 10 * reach);
-      return { person, company, contact, common, fit, reach, total };
+      return { person, company, contact, hiring, common, fit, reach, total };
     })
     .sort((a, b) => b.total - a.total || b.common.score - a.common.score || a.person.name.localeCompare(b.person.name));
 }

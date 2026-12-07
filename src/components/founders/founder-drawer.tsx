@@ -10,7 +10,7 @@ import { Button, Chip, buttonCls } from "@/components/ui";
 import { Monogram } from "./monogram";
 import CountUp from "@/components/reactbits/CountUp";
 import DecryptedText from "@/components/reactbits/DecryptedText";
-import { EMAIL_BADGE, contactNextStep, factsFor, host } from "@/lib/data";
+import { EMAIL_BADGE, contactNextStep, factsFor, fmtDate, host } from "@/lib/data";
 import { monthsSince, type Ranked } from "@/lib/score";
 import { useStore } from "@/lib/store";
 import type { Fact } from "@/lib/types";
@@ -23,6 +23,7 @@ function FactRow({ f, highlight }: { f: Fact; highlight?: boolean }) {
         <a href={f.sourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 underline decoration-rule underline-offset-2 hover:text-ink">
           {host(f.sourceUrl)} <ExternalLink size={11} />
         </a>
+        {f.type === "hiring" && <span>Checked {fmtDate(f.checkedAt)}</span>}
       </div>
       <blockquote className="mt-1.5 border-l-2 border-rule pl-3 font-serif text-[14px] leading-snug italic text-faded">“{f.excerpt}”</blockquote>
     </li>
@@ -71,14 +72,14 @@ export function FounderDrawer({ row, onClose }: { row: Ranked | null; onClose: (
 }
 
 function DrawerBody({ row, onClose }: { row: Ranked; onClose: () => void }) {
-  const { person, company, common, fit, contact } = row;
+  const { person, company, common, fit, contact, hiring } = row;
   const personFacts = factsFor(`person:${person.id}`);
   const companyFacts = factsFor(`company:${company.id}`);
   const proving = new Set(common.signals.flatMap((s) => s.factIds));
   const months = company.lastFunding && monthsSince(company.lastFunding.date);
   const emailStatus = contact?.status ?? "unchecked";
   const badge = EMAIL_BADGE[emailStatus];
-  const next = contactNextStep(emailStatus, person.name, company.id, company.domain);
+  const next = contactNextStep(emailStatus, person.name, company.domain, hiring?.sourceUrl);
 
   return (
     <div className="flex-1 overflow-y-auto">
@@ -179,7 +180,7 @@ function DrawerBody({ row, onClose }: { row: Ranked; onClose: () => void }) {
                 {company.lastFunding.round} {company.lastFunding.amount}, {company.lastFunding.date}
               </Chip>
             )}
-            {company.hiring && <Chip tone="green">Hiring</Chip>}
+            {hiring && <a className="rounded-full focus-visible:outline" href={hiring.sourceUrl} target="_blank" rel="noreferrer"><Chip tone="green">View open role <ExternalLink size={11} /></Chip></a>}
             {company.yc && <Chip>YC {company.yc}</Chip>}
             <Chip>{company.city}</Chip>
           </div>

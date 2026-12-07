@@ -12,7 +12,7 @@ import { FounderDrawer } from "@/components/founders/founder-drawer";
 import { FilterBar, NO_FILTERS, activeCount, filtersFromQuery, type Filters } from "@/components/founders/filters";
 import { BestMatches, FounderList, TableSkeleton } from "@/components/founders/founder-table";
 import { companies, contacts, facts, people } from "@/lib/data";
-import { hasSharedGround, rankFounders, type Ranked } from "@/lib/score";
+import { groupFounders, hasSharedGround, rankForDiscovery, rankFounders, type Ranked } from "@/lib/score";
 import { useStore } from "@/lib/store";
 import { useQueue } from "@/lib/queue";
 
@@ -33,10 +33,10 @@ export default function FoundersPage() {
   const { queue, start } = useQueue();
 
   const ranked = useMemo(
-    () => (state.confirmed ? rankFounders(state.profile, people, companies, facts, contacts, new Set(state.dismissed)) : []),
+    () => (state.confirmed ? rankForDiscovery(rankFounders(state.profile, people, companies, facts, contacts, new Set(state.dismissed))) : []),
     [state.confirmed, state.profile, state.dismissed],
   );
-  const rankIndex = useMemo(() => new Map(ranked.map((r, i) => [r.person.id, i + 1])), [ranked]);
+  const rankIndex = useMemo(() => new Map(groupFounders(ranked).map(([r], i) => [r.company.id, i + 1])), [ranked]);
 
   const rows = ranked.filter((r) => {
     const q = filters.q.trim().toLowerCase();
@@ -44,7 +44,7 @@ export default function FoundersPage() {
     if (filters.sector && !r.company.sectorTags.includes(filters.sector)) return false;
     if (filters.stage && r.company.stage !== filters.stage) return false;
     if (filters.city && !r.company.city.split(" / ").includes(filters.city)) return false;
-    if (filters.hiring && !r.company.hiring) return false;
+    if (filters.hiring && !r.hiring) return false;
     if (filters.connectedOnly && !hasSharedGround(r)) return false;
     if (filters.email && (r.contact?.status ?? "unchecked") !== filters.email) return false;
     return true;
@@ -62,12 +62,13 @@ export default function FoundersPage() {
     );
 
   const connected = ranked.filter(hasSharedGround).length;
-  const next = rows.filter((r) => !state.drafts[r.person.id]).slice(0, 10).map((r) => r.person.id);
-  const rankOf = (r: Ranked) => rankIndex.get(r.person.id) ?? 0;
+  const groups = groupFounders(rows);
+  const draftedCompanies = new Set(ranked.filter(r => state.drafts[r.person.id]).map(r => r.company.id));
+  const next = groups.filter(([r]) => !draftedCompanies.has(r.company.id)).slice(0, 10).map(([r]) => r.person.id);
+  const rankOf = (r: Ranked) => rankIndex.get(r.company.id) ?? 0;
   const stageOf = (id: string) => state.pipeline[id]?.stage;
-  // Best matches lead only the unfiltered list, and only founders you actually share something with.
-  const best = active || filters.q ? [] : rows.filter(hasSharedGround).slice(0, 3);
-  const rest = rows.filter((r) => !best.includes(r));
+  const best = active || filters.q || !groups.length || !hasSharedGround(groups[0][0]) ? [] : groups.slice(0, 3);
+  const rest = groups.slice(best.length);
 
   return (
     <div className="mx-auto max-w-[1280px] pb-16">
@@ -75,7 +76,8 @@ export default function FoundersPage() {
         title="Founders"
         sub={
           <>
-            <CountUp to={ranked.length} duration={0.9} /> ranked for you, {connected} with shared ground.
+            <CountUp to={ranked.length} duration={0.9} /> founders ranked for you, {connected} with shared ground, across {rankIndex.size} companies.
+            {ranked.length > 0 && !connected && " Ordered by company fit."}
             {state.dismissed.length > 0 && (
               <>
                 {" "}
@@ -127,13 +129,13 @@ export default function FoundersPage() {
             {best.length > 0 && (
               <section aria-label="Best matches">
                 <h2 className="mb-3 text-[13px] font-semibold tracking-wide text-rose-deep">Best matches</h2>
-                <BestMatches rows={best} rankOf={rankOf} stageOf={stageOf} onOpen={setOpenId} />
+                <BestMatches groups={best} rankOf={rankOf} stageOf={stageOf} onOpen={setOpenId} />
               </section>
             )}
             {rest.length > 0 && (
-              <section aria-label="All founders">
+              <section aria-label="Ranked companies">
                 {best.length > 0 && <h2 className="mb-3 text-[13px] font-semibold tracking-wide text-faded">Everyone else</h2>}
-                <FounderList rows={rest} rankOf={rankOf} stageOf={stageOf} onOpen={setOpenId} />
+                <FounderList groups={rest} rankOf={rankOf} stageOf={stageOf} onOpen={setOpenId} />
               </section>
             )}
           </div>

@@ -18,6 +18,8 @@ export interface PackFact {
   text: string; // full statement given to the writer
   keys: string[]; // terms that, if present in a sentence, cite this fact
   sourceUrl?: string;
+  checkedAt?: string;
+  jobListing?: true;
   kind?: Fact["type"];
   owner?: string;
 }
@@ -40,7 +42,7 @@ export function buildPack(user: UserProfile, person: Person, company: Company, f
   for (const f of facts.filter((x) => x.entity === `person:${person.id}` && x.type !== "role"))
     pack.push({ id: f.id, who: "founder", label: f.value, text: `${person.name}: ${f.value}.`, kind: f.type, owner: person.name, keys: factKeys(f), sourceUrl: f.sourceUrl });
   for (const f of facts.filter((x) => x.entity === `company:${company.id}`))
-    pack.push({ id: f.id, who: "company", kind: f.type, owner: company.name, label: f.value, text: `${company.name}: ${f.value}.`, keys: factKeys(f), sourceUrl: f.sourceUrl });
+    pack.push({ id: f.id, who: "company", kind: f.type, owner: company.name, label: f.value, text: `${company.name}: ${f.value}.`, keys: factKeys(f), sourceUrl: f.sourceUrl, checkedAt: f.checkedAt, jobListing: f.jobListing });
   return pack;
 }
 
@@ -96,6 +98,14 @@ export function relevantProject(user: UserProfile, company: Company, pack?: Pack
     if (score > bestScore) { best = project; bestScore = score; }
   }
   return best;
+}
+
+export function preferredCompanyFact(pack: PackFact[], project?: UserProfile["projects"][number]) {
+  const terms = new Set((project && `${project.name} ${project.summary}`.toLowerCase().match(/[a-z0-9]{4,}/g)) || []);
+  for (const word of ["about", "build", "built", "from", "into", "that", "their", "through", "using", "with"]) terms.delete(word);
+  const overlap = (fact: PackFact) => [...terms].filter(term => hasKey(fact.label, term)).length;
+  return pack.filter(fact => fact.who === "company" && fact.kind === "product")
+    .sort((a, b) => overlap(b) - overlap(a) || (b.checkedAt ?? "").localeCompare(a.checkedAt ?? ""))[0];
 }
 
 /** Deterministic writer. Used when no LLM is configured or it fails. */
@@ -210,16 +220,9 @@ export function templateSlots(opts: { user: UserProfile; company: Company; hook:
   else if (hook?.kind === "hometown") hookLine = `I'm ${aRole(user.headline)}. Like you, I'm ${hook.label.replace(/^From/, "from")}.`;
   else hookLine = user.headline ? `I'm ${aRole(user.headline)}.` : "";
 
-  let companyLine: string;
-  const companyFact = pack.find((p) => p.who === "company" && /^Raised|^Hiring|^Open-sourced|^Grew/.test(p.label));
-  if (companyFact) {
-    const v = companyFact.label;
-    if (v.startsWith("Hiring")) companyLine = `I saw that ${company.name} is ${lc(v)}.`;
-    else if (v.startsWith("Open-sourced")) companyLine = `I liked learning that ${company.name} was ${lc(v)}.`;
-    else companyLine = `I read that ${company.name} ${lc(v)}.`;
-  } else companyLine = `I would like to learn more about your work.`;
-
   const project = relevantProject(user, company, pack);
+  const companyFact = preferredCompanyFact(pack, project);
+  const companyLine = companyFact ? `I read that ${company.name} ${lc(companyFact.label)}.` : "I would like to learn more about your work.";
   const built = project ? `Recently I built ${project.name}, ${project.summary.replace(/\.$/, "")}.` : "";
   const top = pack.find(f => f.id === "u:skills")?.keys.slice(0, 3) ?? [];
   const extra = top.length ? `Most of my work is in ${top.length > 1 ? top.slice(0, -1).join(", ") + " and " + top.at(-1) : top[0]}.` : "";

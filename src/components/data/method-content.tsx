@@ -61,6 +61,9 @@ export function MethodContent() {
             <p>
               A recruiter spreadsheet surfaced Zocket, Haber, AgNext, Spyne and CureBay. Public sources support each company and founder entry. The spreadsheet contributed company leads only, and the new founders&apos; work emails are unchecked.
             </p>
+            <p>
+              A role counts toward the hiring filter and ranking only if it has an employer application path and was checked within the past 30 days. The 7 December review found seven such listings, including four internships.
+            </p>
             <p className="text-faded">
               The original seed was re-checked on {fmtDate("2026-12-06")}. Each fact has an excerpt from the source and its own checked date. A fact about a team can support a match with a founder when the source identifies that founder.
               {` ${personFacts.length}`} founder facts and {facts.length - personFacts.length} company facts in total.
@@ -193,9 +196,7 @@ export function MethodContent() {
             </ul>
             <h3 className="font-semibold">Projected cost per 1,000 founders</h3>
             <p className="mt-1 text-faded">
-              The sample spent $0 on verification. As a planning scenario, one month of worker capacity budgeted at $5–10 plus 1,000–2,000 paid fallback checks
-              budgeted at $5 per 1,000 gives $10–20 per 1,000 founders. This assumes that volume fits in one month and excludes research labour.
-              Actual cost per usable contact depends on how many addresses the verifier can resolve.
+              The sample spent $0 through Hunter&apos;s free API. The 6 December planning estimates per 1,000 founders are $0 in vendor fees for public sources and guesses, about $8 for one check per candidate, and $49 for a month of Hunter search and verification. Separately, two minutes of review per founder would take 33 hours 20 minutes, or ₹10,000 at ₹300 per hour.
             </p>
           </div>
         </section>

@@ -3,10 +3,12 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import { Button } from "@/components/ui";
 import { PageHeader } from "@/components/app-shell/page-header";
 import { ConfirmBar } from "@/components/background/confirm-bar";
 import { CvUpload } from "@/components/background/cv-drop";
 import { Details } from "@/components/background/details";
+import { SAMPLE_PROFILES } from "@/data/sample-profiles";
 import { companies, contacts, facts, people } from "@/lib/data";
 import { missingBackground } from "@/lib/background";
 import { hasSharedGround, rankFounders } from "@/lib/score";
@@ -102,7 +104,11 @@ export default function BackgroundPage() {
   if (!ready) return null;
   return (
     <div className="mx-auto max-w-[1080px] px-4 pb-10 md:px-10">
-      <PageHeader title="Your background" sub="What Knock uses to rank founders and write your emails. Nothing is used until you confirm it." className="" />
+      <PageHeader title="Your background" sub="What Knock uses to rank founders and write your emails. Nothing is used until you confirm it." className="">
+        {state.profileSource === "none" && !parsing && (
+          <Button onClick={() => set({ ...SAMPLE_PROFILES.riya, email: p.email })}>Use Riya’s sample profile</Button>
+        )}
+      </PageHeader>
       <CvUpload parsing={parsing} cvName={state.cvName} onFile={onFile} />
       <div aria-hidden className="mt-10 mb-6 flex items-end justify-center gap-2 text-ink">
         <span className="hand -rotate-3 text-[26px] leading-none">{state.cvName ? "check what we read" : "or fill it in yourself"}</span>
