@@ -52,6 +52,20 @@ export const EMAIL_BADGE: Record<EmailStatus, { label: string; tone: "green" | "
   "not-found": { label: "Not found", tone: "red", help: "No address could be found or checked." },
 };
 
+/** What a student can do when the address cannot be confirmed. Null when no step is needed. */
+export function contactNextStep(status: EmailStatus, name: string, companyId: string, domain: string) {
+  if (status !== "catch-all" && status !== "not-found" && status !== "pattern-guess") return null;
+  const hiring = facts.find((f) => f.entity === `company:${companyId}` && f.type === "hiring");
+  const search = `https://www.google.com/search?q=${encodeURIComponent(`"${name}" "@${domain}"`)}`;
+  const text =
+    status === "catch-all"
+      ? `${domain} accepts mail for any address, so a wrong guess would not bounce. It would simply go unread. Check for an address ${name.split(" ")[0]} has published before sending, or apply through the company's hiring page.`
+      : status === "not-found"
+        ? `The mail server rejected every format tried. Look for an address ${name.split(" ")[0]} has published, or apply through the company's hiring page.`
+        : `This address is unchecked. Look for one ${name.split(" ")[0]} has published before sending.`;
+  return { text, search, hiringUrl: hiring?.sourceUrl ?? null };
+}
+
 export function fmtDate(iso: string) {
   return new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 }

@@ -9,7 +9,7 @@ import { Button, Chip, buttonCls } from "@/components/ui";
 import { Monogram } from "./monogram";
 import CountUp from "@/components/reactbits/CountUp";
 import DecryptedText from "@/components/reactbits/DecryptedText";
-import { EMAIL_BADGE, factsFor, host } from "@/lib/data";
+import { EMAIL_BADGE, contactNextStep, factsFor, host } from "@/lib/data";
 import { monthsSince, type Ranked } from "@/lib/score";
 import { useStore } from "@/lib/store";
 import type { Fact } from "@/lib/types";
@@ -76,6 +76,7 @@ function DrawerBody({ row, onClose }: { row: Ranked; onClose: () => void }) {
   const proving = new Set(common.signals.flatMap((s) => s.factIds));
   const months = company.lastFunding && monthsSince(company.lastFunding.date);
   const badge = EMAIL_BADGE[contact?.status ?? "not-found"];
+  const next = contactNextStep(contact?.status ?? "not-found", person.name, company.id, company.domain);
 
   return (
     <div className="flex-1 overflow-y-auto">
@@ -143,6 +144,15 @@ function DrawerBody({ row, onClose }: { row: Ranked; onClose: () => void }) {
           </div>
           <p className="mt-1.5 text-[12.5px] text-faded">{badge.help}</p>
           {contact?.sourceUrl && <a className="mt-1 inline-block text-[13px] underline" href={contact.sourceUrl} target="_blank" rel="noreferrer">View published contact evidence</a>}
+          {next && (
+            <div className="mt-3 rounded-lg bg-[#fff4d6] px-3.5 py-3 text-[13px]">
+              <p>{next.text}</p>
+              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+                <a className="underline" href={next.search} target="_blank" rel="noreferrer">Search for a published address</a>
+                {next.hiringUrl && <a className="underline" href={next.hiringUrl} target="_blank" rel="noreferrer">Open the hiring page</a>}
+              </div>
+            </div>
+          )}
         </section>
 
         <section>

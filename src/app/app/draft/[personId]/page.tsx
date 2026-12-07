@@ -274,6 +274,12 @@ function DraftPage({ kind, setKind, mail }: { kind: Kind; setKind: (k: Kind) => 
                 <span className="font-medium">{person.name}</span>
                 <Chip tone={badge.tone === "plain" ? "outline" : badge.tone} title={badge.help}>{badge.label}</Chip>
               </div>
+              {(contact?.status === "catch-all" || contact?.status === "not-found") && (
+                <p className="mt-1.5 pl-[76px] text-[12.5px] text-faded max-sm:pl-0">
+                  {contact.status === "catch-all" ? "This address cannot be confirmed: a wrong guess would go unread, not bounce." : "The mail server rejected every format tried."}{" "}
+                  The founder card has a search link and the company&apos;s hiring page.
+                </p>
+              )}
               <div className="mt-2 flex items-center gap-3">
                 <label htmlFor="subject" className="w-16 shrink-0 text-faded">Subject</label>
                 <input
