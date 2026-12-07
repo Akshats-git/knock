@@ -8,6 +8,18 @@ Knock helps an engineering student in India find founders of startups they would
 
 [Methodology Google Doc](https://docs.google.com/document/d/1dRPNCUPBBfwPMyaHLLJ2ywPWh4rycjpurHEL3st0UZk/edit) · [Founder-email follow-up sample](src/data/contact-review.json)
 
+## Results
+
+| | |
+| --- | --- |
+| Sample | 60 founders at 31 Indian startups, 196 facts, each with a source link, a copied excerpt and a checked date |
+| Founder emails | 35 of 60 (58%) published by the founder or company, or accepted by the mail server. 24 sit on catch-all domains, where no mailbox check can confirm an address. One was rejected. |
+| How | Published sources first, then the company's address format, then a mailbox check through Hunter's free verifier (port 25 is blocked at home). 49 checks, 24.5 free credits, $0 spent, no founder ever emailed. |
+| Cost per 1,000 lookups | $0 for published sources and guesses, about $8 to check one guess per founder, about $49 for Hunter search plus checks. Human review (about 33 hours) costs more than any vendor. |
+| Tests | 37 unit tests and 6 browser tests |
+
+Details, sources and limits are in the [methodology Doc](https://docs.google.com/document/d/1dRPNCUPBBfwPMyaHLLJ2ywPWh4rycjpurHEL3st0UZk/edit) and [pipeline/README.md](pipeline/README.md).
+
 ## Run it
 
 ```bash
