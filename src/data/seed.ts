@@ -268,6 +268,47 @@ export const companies: Company[] = [
     whySelected: "Its own job board lists a frontend SDE internship in Bengaluru, and the founder started in security research.",
     rubric: r(4, null, 4, 3, 3, 5),
   },
+  // Batch added 2026-12-07: companies outside Bengaluru, to reduce the sample's city skew.
+  {
+    id: "skyroot", name: "Skyroot Aerospace", domain: "skyroot.in", city: "Hyderabad", remote: false, stage: "later", teamSize: null,
+    sectorTags: ["hardware", "research"], stackTags: [],
+    hiring: true, yc: null, lastFunding: null,
+    description: "Builds the Vikram family of small-satellite launch rockets, designed and assembled in Hyderabad.",
+    whySelected: "Rare rocket engineering work in India, founded by two former ISRO engineers, and its careers page asks for engineers.",
+    rubric: r(5, null, 5, 3, 5, 3),
+  },
+  {
+    id: "darwinbox", name: "Darwinbox", domain: "darwinbox.com", city: "Hyderabad", remote: false, stage: "later", teamSize: null,
+    sectorTags: ["b2b-saas", "productivity"], stackTags: [],
+    hiring: false, yc: null, lastFunding: null,
+    description: "Cloud HR software for large employers: hiring, payroll, performance and employee records in one system.",
+    whySelected: "A Hyderabad product company selling to large enterprises, started by an IIT Madras alumnus.",
+    rubric: r(4, null, 4, 2, 4, 4),
+  },
+  {
+    id: "chargebee", name: "Chargebee", domain: "chargebee.com", city: "Chennai", remote: false, stage: "later", teamSize: null,
+    sectorTags: ["b2b-saas", "payments", "fintech-infra"], stackTags: [],
+    hiring: false, yc: null, lastFunding: null,
+    description: "Subscription billing and revenue software for software businesses, started in Chennai.",
+    whySelected: "One of the best-known SaaS companies built from Chennai; billing systems are serious backend work.",
+    rubric: r(4, null, 3, 3, 4, 4),
+  },
+  {
+    id: "testmu", name: "TestMu AI (formerly LambdaTest)", domain: "testmuai.com", city: "Noida", remote: false, stage: "later", teamSize: null,
+    sectorTags: ["devtools", "cloud", "b2b-saas"], stackTags: [],
+    hiring: false, yc: null, lastFunding: null,
+    description: "Cloud testing platform: runs web and app tests across thousands of browsers and devices, now with AI test agents.",
+    whySelected: "Developer tooling with a large engineering team in Noida, run by its founders since 2017.",
+    rubric: r(5, null, 4, 4, 4, 4),
+  },
+  {
+    id: "mindtickle", name: "Mindtickle", domain: "mindtickle.com", city: "Pune", remote: false, stage: "later", teamSize: null,
+    sectorTags: ["b2b-saas", "edtech"], stackTags: [],
+    hiring: false, yc: null, lastFunding: null,
+    description: "Software that trains and coaches sales teams, started in Pune by a group that ran online treasure hunts.",
+    whySelected: "A Pune-born product company; the CEO came from product roles at PubMatic and Microsoft.",
+    rubric: r(4, null, 3, 2, 4, 4),
+  },
 ];
 
 export const people: Person[] = [
@@ -331,6 +372,16 @@ export const people: Person[] = [
   { id: "varun-sharma", companyId: "enterpret", name: "Varun Sharma", role: "Co-founder & CEO", colleges: [], pastCompanies: ["LinkedIn", "Amplitude", "Scale AI"], hometown: null, communities: [] },
   { id: "arnav-sharma", companyId: "enterpret", name: "Arnav Sharma", role: "Co-founder", colleges: [], pastCompanies: ["Uber"], hometown: null, communities: [] },
   { id: "rahul-sasi", companyId: "cloudsek", name: "Rahul Sasi", role: "Founder & CTO", colleges: [], pastCompanies: ["iSIGHT Partners"], hometown: null, communities: [] },
+  // Batch added 2026-12-07
+  { id: "pawan-kumar-chandana", companyId: "skyroot", name: "Pawan Kumar Chandana", role: "Co-founder & CEO", colleges: ["IIT Kharagpur"], pastCompanies: ["ISRO"], hometown: null, communities: [] },
+  { id: "naga-bharath-daka", companyId: "skyroot", name: "Naga Bharath Daka", role: "Co-founder & COO", colleges: ["IIT Madras"], pastCompanies: ["ISRO"], hometown: null, communities: [] },
+  { id: "jayant-paleti", companyId: "darwinbox", name: "Jayant Paleti", role: "Co-founder", colleges: ["IIT Madras"], pastCompanies: ["Deloitte", "Ernst & Young"], hometown: null, communities: ["Shaastra"] },
+  { id: "rohit-chennamaneni", companyId: "darwinbox", name: "Rohit Chennamaneni", role: "Co-founder", colleges: [], pastCompanies: [], hometown: null, communities: [] },
+  { id: "krish-subramanian", companyId: "chargebee", name: "Krish Subramanian", role: "Co-founder & CEO", colleges: [], pastCompanies: ["Cognizant"], hometown: null, communities: [] },
+  { id: "rajaraman-santhanam", companyId: "chargebee", name: "Rajaraman Santhanam", role: "Co-founder", colleges: [], pastCompanies: [], hometown: null, communities: [] },
+  { id: "asad-khan", companyId: "testmu", name: "Asad Khan", role: "Co-founder & CEO", colleges: [], pastCompanies: ["360logica"], hometown: null, communities: [] },
+  { id: "jay-singh", companyId: "testmu", name: "Jay Singh", role: "Co-founder & Chief Customer Officer", colleges: [], pastCompanies: [], hometown: null, communities: [] },
+  { id: "krishna-depura", companyId: "mindtickle", name: "Krishna Depura", role: "Co-founder & CEO", colleges: [], pastCompanies: ["PubMatic", "Microsoft", "Tejas Networks", "Infinera"], hometown: null, communities: [] },
 ];
 
 // ---------- Facts: person ----------
@@ -606,5 +657,49 @@ f("person:rahul-sasi", "role", "Founder and CTO of CloudSEK", CLOUDSEK_ABOUT, "R
 f("person:rahul-sasi", "past_employer", "iSIGHT Partners", "https://www.onmanorama.com/news/business/2026/02/02/us-visa-denied-kerala-b-tech-dropout-cybersecurity-state-connecticut-rahul-sasi-cloudsek.html", "Rahul secured a cybersecurity internship with US-based iSIGHT Partners");
 f("company:cloudsek", "funding", "Raised $19M across Series A2 and B1, May 2025", CLOUDSEK_ABOUT, "In May 2025, CloudSEK raised $19 million across its Series A2 and B1 rounds");
 f("company:cloudsek", "hiring", "Lists a frontend SDE internship in Bengaluru", "https://job-boards.greenhouse.io/cloudsek", "SDE Intern - Frontend");
+
+
+// ---------- Batch added 2026-12-07 (outside Bengaluru) ----------
+const SKYROOT_ABOUT = "https://www.skyroot.in/about-skyroot";
+const OUTLOOK_SKYROOT = "https://www.outlookbusiness.com/news/pawan-chandana-the-iit-graduate-who-left-isro-to-build-indias-first-private-orbital-rocket";
+const IBT_SKYROOT = "https://www.ibtimes.co.in/pawan-chandana-bharath-daka-duo-behind-indias-historic-vikram-1-mission-903977";
+f("person:pawan-kumar-chandana", "role", "Co-founder and CEO of Skyroot Aerospace", SKYROOT_ABOUT, "Pawan Kumar Chandana Co-Founder & CEO");
+f("person:pawan-kumar-chandana", "college", "IIT Kharagpur", OUTLOOK_SKYROOT, "enrolled at IIT Kharagpur in 2007, completing a dual BTech-MTech in Mechanical Engineering");
+f("person:pawan-kumar-chandana", "past_employer", "ISRO", OUTLOOK_SKYROOT, "in 2012, Chandana joined ISRO straight out of college at a modest salary.");
+f("person:naga-bharath-daka", "role", "Co-founder and COO of Skyroot Aerospace", SKYROOT_ABOUT, "Naga Bharath Daka Co-Founder & COO");
+f("person:naga-bharath-daka", "college", "IIT Madras", IBT_SKYROOT, "An alumnus of the Indian Institute of Technology (IIT) Madras, Daka holds a master's degree in Microelectronics and VLSI Design.");
+f("person:naga-bharath-daka", "past_employer", "ISRO", OUTLOOK_SKYROOT, "In June 2018, Chandana and fellow ISRO engineer Naga Bharath Daka formally co-founded Skyroot Aerospace in Hyderabad.");
+f("company:skyroot", "location", "Hyderabad", IBT_SKYROOT, "Former ISRO scientists Pawan Kumar Chandana and Naga Bharath Daka founded Hyderabad-based Skyroot Aerospace in 2018");
+f("company:skyroot", "hiring", "Hiring across engineering, operations and business", "https://www.skyroot.in/careers", "We're seeking exceptional talent across engineering, operations, and business functions who share our mission to open space for all.");
+
+const IITM_JAYANT = "https://acr.iitm.ac.in/latestyaas/shri-jayant-paleti/";
+f("person:jayant-paleti", "college", "IIT Madras", IITM_JAYANT, "in Biotechnology from the Indian Institute of Technology Madras in 2007");
+f("person:jayant-paleti", "community", "Shaastra", IITM_JAYANT, "where he was actively engaged in campus life as Literary Secretary, a coordinator of Shaastra");
+f("person:jayant-paleti", "past_employer", "Deloitte", IITM_JAYANT, "Before co-founding Darwinbox, Shri Jayant built a strong foundation in finance and strategy through roles at Modelytics, Deloitte, and Ernst and Young");
+f("person:jayant-paleti", "past_employer", "Ernst & Young", IITM_JAYANT, "Before co-founding Darwinbox, Shri Jayant built a strong foundation in finance and strategy through roles at Modelytics, Deloitte, and Ernst and Young");
+f("person:jayant-paleti", "role", "Co-founder of Darwinbox", IITM_JAYANT, "In 2015, Shri Jayant co-founded Darwinbox, a cloud-based HR technology platform");
+f("person:rohit-chennamaneni", "role", "Co-founder of Darwinbox", "https://india.entrepreneur.com/en-in/growth-strategies/the-talent-provider/441827", "Rohit Chennamaneni , Co-founder, of Darwinbox states");
+f("company:darwinbox", "location", "Hyderabad", "https://inc42.com/startups/darwinbox-growth-story/", "While we were based out of Hyderabad, we also studied the HRtech market in India");
+
+const ENT_CHARGEBEE = "https://india.entrepreneur.com/news-and-trends/how-1-ex-cognizant-and-3-former-zoho-employees-went-on-to/371734";
+f("person:krish-subramanian", "role", "Co-founder and CEO of Chargebee", "https://www.chargebee.com/company/", "Krish Subramanian, CEO & Co-founder at Chargebee");
+f("person:krish-subramanian", "past_employer", "Cognizant", ENT_CHARGEBEE, "Back then, Subramanian was working with Cognizant");
+f("person:rajaraman-santhanam", "role", "Co-founder of Chargebee", ENT_CHARGEBEE, "said Rajaraman Santhanam, chief operating officer and co-founder of one of India’s latest entrants to the Unicorn club, Chargebee.");
+f("company:chargebee", "founded", "Founded in Chennai in 2011", "https://research.contrary.com/company/chargebee", "Chargebee was founded in 2011 in the southern Indian city of Chennai by four friends");
+
+const TESTMU_ABOUT = "https://www.testmuai.com/about/";
+f("person:asad-khan", "role", "Co-founder and CEO of TestMu AI (formerly LambdaTest)", TESTMU_ABOUT, "Asad Khan is the Co-Founder and CEO of TestMu AI.");
+f("person:asad-khan", "past_employer", "360logica", TESTMU_ABOUT, "Asad Khan is the Co-Founder and CEO of TestMu AI. He previously co-founded 360logica, a software testing company acquired by Saksoft.");
+f("person:jay-singh", "role", "Co-founder and Chief Customer Officer of TestMu AI", TESTMU_ABOUT, "Jay Singh Co-Founder & Chief Customer Officer");
+f("company:testmu", "location", "Offices in Noida and Bengaluru", TESTMU_ABOUT, "It also has a second San Francisco office and offices in Noida and Bengaluru in India, and in Dubai.");
+f("company:testmu", "founded", "Founded in 2017 as LambdaTest", TESTMU_ABOUT, "TestMu AI, then LambdaTest, was founded in 2017 by Asad Khan, Jay Singh, Mayank Bhola and Mudit Singh.");
+
+const MT_KRISHNA = "https://www.mindtickle.com/leadership/krishna-depura/";
+f("person:krishna-depura", "role", "Co-founder and CEO of Mindtickle", MT_KRISHNA, "Krishna, as the CEO and co-founder, has been setting the vision and direction for the company.");
+f("person:krishna-depura", "past_employer", "PubMatic", MT_KRISHNA, "Prior to founding Mindtickle, Krishna most recently was the Director of Product Management at PubMatic.");
+f("person:krishna-depura", "past_employer", "Microsoft", MT_KRISHNA, "Additionally, Krishna has also worked with leading companies and startups, including Microsoft, Tejas Networks and Infinera.");
+f("person:krishna-depura", "past_employer", "Tejas Networks", MT_KRISHNA, "Additionally, Krishna has also worked with leading companies and startups, including Microsoft, Tejas Networks and Infinera.");
+f("person:krishna-depura", "past_employer", "Infinera", MT_KRISHNA, "Additionally, Krishna has also worked with leading companies and startups, including Microsoft, Tejas Networks and Infinera.");
+f("company:mindtickle", "location", "Pune and San Francisco", "https://india.entrepreneur.com/news-and-trends/three-pivots-and-a-billion-dollar-valuation-later/417448", "Initially, the Pune and San Francisco-based company played a lot in the mid-market");
 
 export { facts };
