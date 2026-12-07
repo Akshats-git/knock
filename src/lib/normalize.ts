@@ -52,6 +52,11 @@ const COMPANY_ALIASES: Record<string, string[]> = {
   "Ola": ["ola", "ola cabs", "ani technologies"],
   Meta: ["meta", "facebook", "meta platforms"],
   Grofers: ["grofers", "blinkit"],
+  ISRO: ["isro", "indian space research organisation", "indian space research organization"],
+  "Ernst & Young": ["ernst & young", "ernst and young", "ey"],
+  Deloitte: ["deloitte"],
+  Cognizant: ["cognizant"],
+  PubMatic: ["pubmatic"],
 };
 
 /** Employer -> parent, so an intern at Microsoft Research shares ground with ex-Microsoft. */
