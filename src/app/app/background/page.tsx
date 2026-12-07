@@ -99,7 +99,8 @@ export default function BackgroundPage() {
 
   const missing = parsing ? "Reading your CV…" : missingBackground(p);
   const canConfirm = !missing && !parsing && ready;
-  const shared = useMemo(() => (canConfirm ? rankFounders(p, people, companies, facts, contacts, new Set(state.dismissed)).filter(hasSharedGround).length : 0), [p, canConfirm, state.dismissed]);
+  const needsConfirmation = !state.confirmed || !canConfirm;
+  const shared = useMemo(() => (needsConfirmation && canConfirm ? rankFounders(p, people, companies, facts, contacts, new Set(state.dismissed)).filter(hasSharedGround).length : 0), [p, canConfirm, needsConfirmation, state.dismissed]);
 
   if (!ready) return null;
   return (
@@ -118,17 +119,18 @@ export default function BackgroundPage() {
         </svg>
       </div>
       <Details p={p} set={set} />
-      <ConfirmBar
-        shared={shared}
-        confirmed={state.confirmed && canConfirm}
-        canConfirm={canConfirm}
-        missing={missing}
-        onConfirm={() => {
-          if (!canConfirm) return;
-          update((s) => missingBackground(s.profile) ? s : ({ ...s, confirmed: true, cvOwner: s.cvId ? s.profile.name.trim() : undefined }));
-          router.push("/app/founders");
-        }}
-      />
+      {needsConfirmation && (
+        <ConfirmBar
+          shared={shared}
+          canConfirm={canConfirm}
+          missing={missing}
+          onConfirm={() => {
+            if (!canConfirm) return;
+            update((s) => missingBackground(s.profile) ? s : ({ ...s, confirmed: true, cvOwner: s.cvId ? s.profile.name.trim() : undefined }));
+            router.push("/app/founders");
+          }}
+        />
+      )}
     </div>
   );
 }

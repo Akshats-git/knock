@@ -76,7 +76,8 @@ No database is needed: seed data ships in the repo, and each account's state is 
   - Any number not in a cited fact is flagged; if the LLM invents one, the server falls back to the template.
   - Drafts prioritise a sourced product detail that overlaps the selected student project.
   - A live coach scores length, the hook, a single question, subject length, clichés and spam words, with separate rules for follow-ups.
-- **Review queue**: "Draft the top 10" writes first drafts for distinct companies in the background; step through them with <kbd>J</kbd> / <kbd>K</kbd>, <kbd>E</kbd> to edit and <kbd>S</kbd> to send a test. <kbd>Ctrl</kbd>+<kbd>K</kbd> opens a command palette.
+- **Review queue**: "Draft the top 10" writes first drafts for distinct companies in the background. Open "Review drafts" and use the arrows to step through them.
+- **Pipeline**: Drag a card to change its stage. Moving it to Sent schedules the day 4 and day 9 follow-ups. Move is available on touch screens and when using the keyboard.
 - **Safe sending** (`src/app/api/send`, `src/lib/session.ts`):
   - Changing the background flags existing drafts for review. CVs attach only when the user selects the displayed filename.
   - The user proves their address once through a signed link, which sets an http-only signed cookie.

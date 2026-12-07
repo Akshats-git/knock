@@ -78,7 +78,7 @@ export default function FoundersPage() {
           <>
             <CountUp to={ranked.length} duration={0.9} /> founders ranked for you, {connected} with shared ground, across {rankIndex.size} companies.
             {ranked.length > 0 && !connected && " Ordered by company fit."}
-            {state.dismissed.length > 0 && (
+            {ranked.length > 0 && state.dismissed.length > 0 && (
               <>
                 {" "}
                 <button type="button" className="font-medium text-ink underline decoration-rule underline-offset-4 hover:decoration-ink" onClick={() => update((s) => ({ ...s, dismissed: [] }))}>Show {state.dismissed.length} hidden</button>
@@ -98,16 +98,21 @@ export default function FoundersPage() {
 
       <div className="px-4 md:px-10">
         <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <label className="relative block lg:w-72">
-            <Search size={15} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-faded" />
-            <input
-              value={filters.q}
-              onChange={(e) => setFilters({ ...filters, q: e.target.value })}
-              placeholder="Search founders or companies"
-              aria-label="Search founders or companies"
-              className="h-9 w-full rounded-full bg-sheet pr-3 pl-9 text-[13.5px] shadow-[inset_0_0_0_1.5px_var(--ink)] outline-none placeholder:text-faded/70 focus:shadow-[inset_0_0_0_2px_var(--ink)]"
-            />
-          </label>
+          <div className="flex items-center gap-2 lg:w-72 lg:shrink-0">
+            <label className="relative block min-w-0 flex-1">
+              <Search size={15} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-faded" />
+              <input
+                value={filters.q}
+                onChange={(e) => setFilters({ ...filters, q: e.target.value })}
+                placeholder="Search founders or companies"
+                aria-label="Search founders or companies"
+                className="h-9 w-full rounded-full bg-sheet pr-3 pl-9 text-[13.5px] shadow-[inset_0_0_0_1.5px_var(--ink)] outline-none placeholder:text-faded/70 focus:shadow-[inset_0_0_0_2px_var(--ink)]"
+              />
+            </label>
+            {(active > 0 || filters.q) && (
+              <Button variant="ghost" size="sm" aria-label="Clear search and filters" onClick={() => setFilters(NO_FILTERS)}>Clear</Button>
+            )}
+          </div>
           <div className="lg:hidden">
             <Button size="sm" onClick={() => setShowFilters((v) => !v)} aria-expanded={showFilters}>
               <SlidersHorizontal size={14} /> Filters{active ? ` (${active})` : ""}
@@ -121,7 +126,6 @@ export default function FoundersPage() {
         {rows.length === 0 ? (
           <div className="rounded-xl bg-sheet px-6 py-14 text-center shadow-panel">
             <p className="text-[15px]">{ranked.length ? "No founders match this search and these filters." : "All founders are hidden."}</p>
-            {(active > 0 || filters.q) && <Button className="mt-4" onClick={() => setFilters(NO_FILTERS)}>Clear search and filters</Button>}
             {!ranked.length && state.dismissed.length > 0 && <Button className="mt-4" onClick={() => update(s => ({ ...s, dismissed: [] }))}>Show hidden founders</Button>}
           </div>
         ) : (

@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { clsx } from "clsx";
-import { Search } from "lucide-react";
 import { Wordmark } from "@/components/brand/wordmark";
 import { AccountMenu, type Account } from "./account-menu";
 import { NAV, isActive } from "./nav";
@@ -12,12 +11,7 @@ export function MobileTopBar({ account }: { account: Account }) {
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-rule bg-sheet/90 px-4 backdrop-blur-md md:hidden">
       <Wordmark href="/app" />
-      <div className="flex items-center gap-1">
-        <button type="button" onClick={() => window.dispatchEvent(new Event("knock:palette"))} className="rounded-lg p-2 text-faded hover:text-ink" aria-label="Search">
-          <Search size={18} />
-        </button>
-        <AccountMenu account={account} placement="down" compact />
-      </div>
+      <AccountMenu account={account} placement="down" compact />
     </header>
   );
 }

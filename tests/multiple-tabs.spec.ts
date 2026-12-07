@@ -10,7 +10,7 @@ test("a second tab sees background edits, and signing out in one tab signs out t
   await second.getByRole("textbox", { name: "One line about you" }).fill("Edited in the second tab");
   await page.goto("/app/background");
   await expect(page.getByRole("textbox", { name: "One line about you" })).toHaveValue("Edited in the second tab");
-  await expect(page.getByRole("link", { name: /See founders/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Confirm and rank" })).toHaveCount(0);
   await second.getByRole("button", { name: `Account menu for ${profile.name}` }).click();
   await second.getByRole("menuitem", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/sign-in\?next=/);

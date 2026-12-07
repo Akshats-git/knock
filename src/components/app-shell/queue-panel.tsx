@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { Check, Loader2, X } from "lucide-react";
@@ -8,9 +9,10 @@ import { Button, buttonCls } from "@/components/ui";
 import { personById } from "@/lib/data";
 import { useQueue } from "@/lib/queue";
 
-/** Floating progress for the review queue: "Drafting 3 of 10", then a link into keyboard review. */
+/** Floating progress for the review queue and a link into batch review. */
 export function QueuePanel() {
   const { queue, stop, clear } = useQueue();
+  const reviewing = useSearchParams().get("review") === "1";
   const reduce = useReducedMotion();
   const total = queue.ids.length;
   const finished = queue.done.length + queue.failed.length;
@@ -38,25 +40,29 @@ export function QueuePanel() {
                 {queue.running && current ? `Writing to ${current.name}` : queue.failed.length ? `${queue.failed.length} could not be written` : "Review them one by one."}
               </p>
             </div>
-            <button onClick={clear} className="rounded p-1 text-faded hover:bg-rule-soft hover:text-ink" aria-label="Dismiss review queue">
-              <X size={14} />
-            </button>
+            {!queue.running && (
+              <button type="button" onClick={clear} className="rounded p-1 text-faded hover:bg-rule-soft hover:text-ink" aria-label="Dismiss review queue">
+                <X size={14} />
+              </button>
+            )}
           </div>
           <div className="mt-2 h-1 overflow-hidden rounded-full bg-rule-soft" aria-hidden>
             <div className="h-full origin-left rounded-full bg-rose transition-transform duration-300" style={{ transform: `scaleX(${total ? finished / total : 0})` }} />
           </div>
-          <div className="mt-2.5 flex items-center gap-2">
-            {first && (
-              <Link href={`/app/draft/${first}?review=1`} className={buttonCls("primary", "sm")}>
+          {(queue.running || (first && !reviewing)) && (
+            <div className="mt-2.5 flex items-center gap-2">
+              {first && !reviewing && (
+                <Link href={`/app/draft/${first}?review=1`} className={buttonCls("primary", "sm")}>
                   {queue.running ? <Loader2 size={13} className="animate-spin motion-reduce:animate-none" /> : <Check size={13} />} Review drafts
-              </Link>
-            )}
-            {queue.running && (
-              <Button size="sm" variant="ghost" onClick={stop}>
-                Stop
-              </Button>
-            )}
-          </div>
+                </Link>
+              )}
+              {queue.running && (
+                <Button size="sm" variant="ghost" onClick={stop}>
+                  Stop
+                </Button>
+              )}
+            </div>
+          )}
         </motion.div>
       )}
     </AnimatePresence>

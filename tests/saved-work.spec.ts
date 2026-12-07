@@ -31,7 +31,7 @@ test("background and drafts survive a new browser and edits to the background", 
   // Editing the background keeps the draft and the confirmation.
   await page.goto("/app/background");
   await page.getByRole("textbox", { name: "One line about you" }).fill("A new one-liner");
-  await expect(page.getByRole("link", { name: /See founders/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Confirm and rank" })).toHaveCount(0);
   await page.goto("/app/draft/pranay-prateek");
   await expect(page.getByText("A saved draft.")).toBeVisible();
 
@@ -109,8 +109,10 @@ test("typing while a CV is being read keeps the manual correction", async ({ pag
   const headline = page.getByRole("textbox", { name: "One line about you" });
   await headline.fill("Keep this correction");
   release();
-  await expect(page.getByRole("link", { name: /See founders/ })).toBeVisible();
-  await expect.poll(async () => (await (await page.request.get("/api/state")).json()).state.profile.headline).toBe("Keep this correction");
+  await expect.poll(async () => {
+    const { state } = await (await page.request.get("/api/state")).json();
+    return { headline: state.profile.headline, confirmed: state.confirmed };
+  }).toEqual({ headline: "Keep this correction", confirmed: true });
   await page.reload();
   await expect(headline).toHaveValue("Keep this correction");
   await expect(page.getByText("pending.pdf")).toHaveCount(0);

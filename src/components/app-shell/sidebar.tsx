@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { clsx } from "clsx";
-import { Search } from "lucide-react";
 import { Wordmark } from "@/components/brand/wordmark";
 import { AccountMenu, type Account } from "./account-menu";
 import { NAV, isActive } from "./nav";
@@ -13,15 +12,7 @@ export function Sidebar({ account, counts }: { account: Account; counts: Partial
   return (
     <aside className="sticky top-0 hidden h-dvh flex-col border-r border-rule bg-sheet px-3 pt-5 pb-3 md:flex">
       <Wordmark href="/app" className="px-2" />
-      <button
-        type="button"
-        onClick={() => window.dispatchEvent(new Event("knock:palette"))}
-        className="mt-7 flex h-9 items-center gap-2 rounded-lg bg-paper px-2.5 text-[13px] text-faded shadow-[inset_0_0_0_1px_var(--rule)] transition-colors hover:text-ink"
-      >
-        <Search size={14} /> Search
-        <span className="ml-auto rounded-[5px] bg-sheet px-1.5 text-[11px] shadow-[inset_0_0_0_1px_var(--rule)]">Ctrl K</span>
-      </button>
-      <nav className="mt-5 flex flex-col gap-0.5" aria-label="Main">
+      <nav className="mt-7 flex flex-col gap-0.5" aria-label="Main">
         {NAV.map(({ href, label, icon: Icon }) => {
           const active = isActive(path, href);
           const n = counts[href];

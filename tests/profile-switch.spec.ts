@@ -49,7 +49,7 @@ test("changing the sender requires a new letter and drops the previous attachmen
   await page.getByRole("textbox", { name: "Your name", exact: true }).fill("Riya Menon");
   await button("Add a project").click();
   await page.getByRole("textbox", { name: "Project name" }).last().fill("tracelite");
-  await page.getByRole("textbox", { name: "What it does" }).last().fill("a tiny OpenTelemetry exporter for Python scripts");
+  await page.getByRole("textbox", { name: "Project details" }).last().fill("a tiny OpenTelemetry exporter for Python scripts");
   await confirm.click();
   await page.waitForURL("**/app/founders");
   await page.goto(draftPath);
