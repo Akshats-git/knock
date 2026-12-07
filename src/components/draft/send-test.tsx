@@ -10,7 +10,7 @@ import type { useDraftSession } from "./use-draft-session";
 
 export function SendTest({ personId, subject, body, kind, disabled, session, sessionError, refresh }: { personId: string; subject: string; body: string; kind: string; disabled?: boolean } & ReturnType<typeof useDraftSession>) {
   const { userId, state, update } = useStore();
-  const [attach, setAttach] = useState(false);
+  const [selectedCv, setSelectedCv] = useState<string | null>(null);
   const attachment = state.profileSource === "cv" && state.cvName && state.cvId;
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
@@ -67,7 +67,7 @@ export function SendTest({ personId, subject, body, kind, disabled, session, ses
       fd.append("body", body);
       fd.append("expectedEmail", session.email);
       fd.append("accountId", userId);
-      if (attach && attachment) fd.append("cv", await loadCv(userId, attachment));
+      if (attachment && selectedCv === attachment) fd.append("cv", await loadCv(userId, attachment));
       const res = await fetch("/api/send", { method: "POST", body: fd });
       const j = await res.json();
       if (!res.ok) {
@@ -114,7 +114,7 @@ export function SendTest({ personId, subject, body, kind, disabled, session, ses
     <div className="relative">
       {attachment && (
         <label className="mb-2 flex items-center gap-2 text-[13px]">
-          <input type="checkbox" checked={attach} onChange={(e) => setAttach(e.target.checked)} />
+          <input type="checkbox" checked={selectedCv === attachment} onChange={(e) => setSelectedCv(e.target.checked ? attachment : null)} />
           Attach {state.cvName}
         </label>
       )}

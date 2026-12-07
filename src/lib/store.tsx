@@ -262,7 +262,7 @@ export function useStore() {
   return c;
 }
 
-// CV bytes live in IndexedDB so the test send can attach them.
+// IndexedDB caches the PDF selected for a test send.
 const DB = "knock";
 function idb(): Promise<IDBDatabase> {
   return new Promise((res, rej) => {
@@ -272,17 +272,27 @@ function idb(): Promise<IDBDatabase> {
     r.onerror = () => rej(r.error);
   });
 }
-export async function storeCv(userId: string, attachment: { id: string; file: File } | null) {
-  // Keep a copy on this machine too, so the CV is still there in another browser or after clearing storage.
-  if (attachment) {
-    const fd = new FormData();
-    fd.append("cv", attachment.file);
-    fd.append("id", attachment.id);
-    await fetch("/api/state/cv", { method: "PUT", body: fd }).then((r) => { if (!r.ok) throw new Error("Could not save the CV."); });
-  } else {
-    void fetch("/api/state/cv", { method: "DELETE" }).catch(() => {});
+export async function storeCv(userId: string, attachment: { id: string; file: File } | null, signal?: AbortSignal) {
+  const headers = { "X-Knock-Account": userId };
+  if (!attachment) {
+    await Promise.all([
+      fetch("/api/state/cv", { method: "DELETE", headers }).then(r => { if (!r.ok) throw new Error("Could not remove the CV."); }),
+      storeLocal(userId, null).catch(() => {}),
+    ]);
+    return;
   }
-  await storeLocal(userId, attachment);
+  const fd = new FormData();
+  fd.append("cv", attachment.file);
+  fd.append("id", attachment.id);
+  const [remote, local] = await Promise.allSettled([
+    fetch("/api/state/cv", { method: "PUT", body: fd, headers, signal }).then(r => { if (!r.ok) throw new Error("Could not save the CV."); }),
+    storeLocal(userId, attachment),
+  ]);
+  if (signal?.aborted) throw signal.reason;
+  if (remote.status === "rejected") {
+    if (local.status === "rejected") throw remote.reason;
+    toast.info("Your PDF is saved in this browser only. Upload it again to use it on another device.");
+  }
 }
 
 async function storeLocal(userId: string, attachment: { id: string; file: File } | null) {
@@ -303,7 +313,7 @@ async function storeLocal(userId: string, attachment: { id: string; file: File }
 export async function loadCv(userId: string, expectedId: string): Promise<File> {
   const local = await loadLocal(userId, expectedId).catch(() => null);
   if (local) return local;
-  const res = await fetch("/api/state/cv", { cache: "no-store" });
+  const res = await fetch(`/api/state/cv?id=${encodeURIComponent(expectedId)}`, { cache: "no-store", headers: { "X-Knock-Account": userId } });
   if (!res.ok || res.headers.get("X-Cv-Id") !== expectedId) throw new Error("This attachment is unavailable. Upload the PDF again or uncheck the attachment.");
   const file = new File([await res.blob()], decodeURIComponent(res.headers.get("X-Cv-Name") ?? "cv.pdf"), { type: "application/pdf" });
   await storeLocal(userId, { id: expectedId, file }).catch(() => {});

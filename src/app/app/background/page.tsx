@@ -65,7 +65,7 @@ export default function BackgroundPage() {
       if (!res.ok) throw new Error(json.error);
       if (attempt.signal.aborted) return;
       const cvId = crypto.randomUUID();
-      const saved = await storeCv(userId, { id: cvId, file }).then(() => true, () => false);
+      const saved = await storeCv(userId, { id: cvId, file }, attempt.signal).then(() => true, () => false);
       if (attempt.signal.aborted) return;
       if (!saved) toast.error("Your CV was read, but the file could not be saved.");
       update((s) => {

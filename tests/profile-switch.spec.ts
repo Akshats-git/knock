@@ -7,6 +7,9 @@ const draftPath = "/app/draft/pranay-prateek";
 test.use({ baseURL: base, serviceWorkers: "block" });
 test("changing the sender requires a new letter and drops the previous attachment", async ({ page, context }) => {
   test.setTimeout(180_000);
+  await context.addInitScript(() => Object.defineProperty(window, "indexedDB", {
+    get() { throw new DOMException("Storage disabled", "SecurityError"); },
+  }));
   const sends: Buffer[] = [];
   await context.route("**/api/session", route => route.fulfill({
     json: { smtp: true, email: "reviewer@example.test", llm: { ready: false } },
