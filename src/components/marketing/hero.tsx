@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef } from "react";
-import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
+import { motion, useScroll, useTransform, type MotionValue } from "motion/react";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { clsx } from "clsx";
 import { GraduationCap, MailCheck, MessageCircle, PenLine } from "lucide-react";
 import { PillCta } from "./pill-cta";

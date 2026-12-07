@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef } from "react";
-import { motion, useInView, useReducedMotion } from "motion/react";
+import { motion, useInView } from "motion/react";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { Postmark } from "@/components/brand/postmark";
 import type { SampleLetter } from "@/lib/landing";
 import { HeroLetter } from "./hero-letter";

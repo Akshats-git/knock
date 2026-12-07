@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 /** The round postmark that lands on a letter after a test send. */
 export function Postmark({ label, date, replay, size = 118, className }: { label: string; date: string; replay: string; size?: number; className?: string }) {
