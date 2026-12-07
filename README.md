@@ -1,5 +1,7 @@
 # Knock
 
+**[▶ Watch the 4-minute demo video](https://drive.google.com/file/d/15hdkTvvYzB1TmLtLksYkAwZQo2in0NY4/view?usp=sharing)**: the full flow, with a voice-over.
+
 Write to founders who might write back.
 
 Knock helps engineering students in India find startups where their work fits. It shows which founders share their background and drafts a short email with citations for review.
