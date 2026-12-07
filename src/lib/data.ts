@@ -46,7 +46,7 @@ export function host(url: string) {
 
 export const EMAIL_BADGE: Record<EmailStatus, { label: string; tone: "green" | "amber" | "plain" | "red"; help: string }> = {
   "source-confirmed": { label: "Source-confirmed", tone: "green", help: "A founder or company publisher listed the address. Current mailbox delivery is untested." },
-  "smtp-verified": { label: "SMTP-verified", tone: "green", help: "The mail server accepted this mailbox; nothing was sent." },
+  "smtp-verified": { label: "Mailbox accepted", tone: "green", help: "A verifier asked the mail server, which accepted this exact mailbox (Hunter's verifier for this sample). Nothing was sent, and acceptance is not proof of delivery." },
   "catch-all": { label: "Catch-all", tone: "amber", help: "The domain accepts any address, so the mailbox cannot be confirmed." },
   "pattern-guess": { label: "Pattern guess", tone: "plain", help: "Built from the most common founder format. Unverified." },
   "not-found": { label: "Not found", tone: "red", help: "No address could be found or checked." },

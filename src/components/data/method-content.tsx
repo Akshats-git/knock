@@ -148,7 +148,7 @@ export function MethodContent() {
                 <Row k="Paid credits used" v="0" />
               </dl>
               <p className="mt-3 text-[12px] text-faded">
-                Published or SMTP-verified after review: {Math.round((((byStatus["source-confirmed"] ?? 0) + (byStatus["smtp-verified"] ?? 0)) / s.founders) * 100)}%.{" "}
+                Published or accepted by the mail server: {Math.round((((byStatus["source-confirmed"] ?? 0) + (byStatus["smtp-verified"] ?? 0)) / s.founders) * 100)}%.{" "}
                 {(byStatus["pattern-guess"] ?? 0) > 0 && `${byStatus["pattern-guess"]} addresses remain pattern guesses. Their mailbox status is unknown.`}
                 {s.verifierNote && ` The verifier stopped early: ${s.verifierNote}.`}
               </p>

@@ -12,7 +12,7 @@ import { Monogram } from "./monogram";
 interface Props { rows: Ranked[]; rankOf: (r: Ranked) => number; stageOf: (id: string) => Stage | undefined; onOpen: (id: string) => void }
 
 const DOT: Record<string, string> = { green: "bg-verified", amber: "bg-amber", plain: "bg-faded/50", red: "bg-postmark" };
-const SHORT: Record<string, string> = { "source-confirmed": "Confirmed", "smtp-verified": "Verified", "catch-all": "Catch-all", "pattern-guess": "Guessed", "not-found": "No email" };
+const SHORT: Record<string, string> = { "source-confirmed": "Confirmed", "smtp-verified": "Accepted", "catch-all": "Catch-all", "pattern-guess": "Guessed", "not-found": "No email" };
 
 export function FitBar({ score, className, label }: { score: number; className?: string; label?: string }) {
   return (
