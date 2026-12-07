@@ -21,7 +21,7 @@ import { commonGround, rankFounders } from "@/lib/score";
 import { requestDraft } from "@/lib/drafting";
 import { useQueue } from "@/lib/queue";
 import { buildPack, checkBody, coach } from "@/lib/draft";
-import { recordDraft, useStore, type AskMode, type Draft } from "@/lib/store";
+import { recordDraft, replySubject, withDraft, useStore, type AskMode, type Draft } from "@/lib/store";
 
 type Kind = Draft["kind"];
 const KIND_LABEL: Record<Kind, string> = { first: "First email", followup1: "Day 4 follow-up", followup2: "Day 9 follow-up" };
@@ -44,9 +44,14 @@ function DraftSequence() {
   const { userId, state } = useStore();
   const { personId } = useParams<{ personId: string }>();
   const mail = useDraftSession(userId);
-  const requested = useSearchParams().get("kind");
+  const queryKind = useSearchParams().get("kind");
+  // Switch the editor in the click event. The router may publish the changed URL a render later.
+  const [tab, setTab] = useState({ query: queryKind, selected: queryKind });
+  if (tab.query !== queryKind) setTab({ query: queryKind, selected: queryKind });
+  const requested = tab.selected;
   const kind = (requested === "followup1" || requested === "followup2") && state.drafts[personId]?.profileRevision === state.profileRevision ? requested : "first";
   function setKind(next: Kind) {
+    setTab({ query: queryKind, selected: next });
     const url = new URL(window.location.href);
     if (next === "first") url.searchParams.delete("kind");
     else url.searchParams.set("kind", next);
@@ -122,7 +127,7 @@ function DraftPage({ kind, setKind, mail }: { kind: Kind; setKind: (k: Kind) => 
         });
         if (controller.signal.aborted) return;
         // A follow-up replies in the first email's thread, so it carries that email's subject, whoever wrote it.
-        if (kind !== "first" && first?.subject) d.subject = `Re: ${first.subject.replace(/^Re:\s*/i, "")}`;
+        if (kind !== "first" && first) d.subject = replySubject(first.subject);
         d.generatedSubject = d.subject;
         if (opts?.keepEdits && draft && (edited !== undefined || draft.subject !== draft.generatedSubject)) {
           setRewrite(d);
@@ -152,7 +157,7 @@ function DraftPage({ kind, setKind, mail }: { kind: Kind; setKind: (k: Kind) => 
   const setBody = (patch: Partial<Draft>) => update((s) => {
     const current = s.drafts[key];
     if (!current || !s.confirmed || current.profileRevision !== state.profileRevision || s.profileRevision !== state.profileRevision) return s;
-    return { ...s, drafts: { ...s.drafts, [key]: { ...current, ...patch, testSentAt: undefined, testSentLabel: undefined, updatedAt: new Date().toISOString() } } };
+    return withDraft(s, personId, key, { ...current, ...patch, testSentAt: undefined, testSentLabel: undefined, updatedAt: new Date().toISOString() });
   });
 
   const profileName = state.profile.name;
@@ -246,7 +251,10 @@ function DraftPage({ kind, setKind, mail }: { kind: Kind; setKind: (k: Kind) => 
         <section className="min-w-0">
           <div className="mb-3 inline-flex rounded-full bg-sheet p-1 shadow-panel" role="tablist" aria-label="Email in sequence">
             {(Object.keys(KIND_LABEL) as Kind[]).map((k) => {
-              const due = k !== "first" ? state.pipeline[personId]?.followups?.[k === "followup1" ? "day4" : "day9"] : undefined;
+              const item = state.pipeline[personId];
+              const day = k === "followup1" ? "day4" : "day9";
+              const pending = k !== "first" && item?.stage === "sent" && !item.followupsSent?.[day] && !item.followupsSent?.day9;
+              const due = pending ? item.followups?.[day] : undefined;
               return (
                 <button
                   key={k}

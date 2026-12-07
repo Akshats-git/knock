@@ -48,6 +48,30 @@ test("opens a reminder in its follow-up tab and advances it after marking it sen
   await page.getByRole("link", { name: "Day 4 follow-up in 4 days" }).click();
   await expect(page.getByRole("tab", { name: /Day 4/ })).toHaveAttribute("aria-selected", "true");
   await page.getByRole("button", { name: "Mark follow-up as sent" }).click();
+  await expect(page.getByRole("tab", { name: /Day 4/ })).toHaveAccessibleName("Day 4 follow-up");
   await page.getByRole("link", { name: "Pipeline", exact: true }).click();
   await expect(page.getByRole("link", { name: "Day 9 follow-up in 9 days" })).toBeVisible();
+  await page.getByRole("combobox", { name: /Status for/ }).selectOption("replied");
+  await page.getByRole("link", { name: /Open draft for/ }).click();
+  await expect(page.getByRole("tab", { name: /Day 9/ })).toHaveAccessibleName("Day 9 follow-up");
+});
+
+test("editing the first subject updates prepared replies and keeps a custom follow-up subject", async ({ page }) => {
+  await page.route("**/api/draft", route => route.fulfill({ json: {
+    subject: "Original subject", body: "Test letter.", factIds: [], claims: [], source: "template",
+  } }));
+  await startConfirmed(page);
+  await page.goto("/app/draft/pranay-prateek");
+  const subject = page.getByLabel("Subject", { exact: true });
+  await page.getByRole("tab", { name: "Day 4 follow-up" }).click();
+  await expect(subject).toHaveValue("Re: Original subject");
+  await page.getByRole("tab", { name: "Day 9 follow-up" }).click();
+  await expect(subject).toHaveValue("Re: Original subject");
+  await subject.fill("My own final subject");
+  await page.getByRole("tab", { name: "First email" }).click();
+  await subject.fill("A corrected subject");
+  await page.getByRole("tab", { name: "Day 4 follow-up" }).click();
+  await expect(subject).toHaveValue("Re: A corrected subject");
+  await page.getByRole("tab", { name: "Day 9 follow-up" }).click();
+  await expect(subject).toHaveValue("My own final subject");
 });

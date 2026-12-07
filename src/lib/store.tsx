@@ -62,6 +62,26 @@ export interface KnockState {
 
 const INITIAL: KnockState = { profile: EMPTY_PROFILE, profileSource: "none", confirmed: false, drafts: {}, pipeline: {}, dismissed: [], cvName: null, cvId: null, profileRevision: "initial" };
 const LEGACY_KEY = "knock:v1";
+export function replySubject(subject: string) {
+  return subject.trim() ? `Re: ${subject.replace(/^(?:Re:\s*)+/i, "")}` : "";
+}
+
+export function withDraft(state: KnockState, personId: string, key: string, draft: Draft): KnockState {
+  const drafts = { ...state.drafts, [key]: draft };
+  const previous = state.drafts[personId];
+  if (key === personId && previous && previous.subject !== draft.subject) {
+    for (const [kind, day] of [["followup1", "day4"], ["followup2", "day9"]] as const) {
+      const replyKey = `${personId}:${kind}`;
+      const reply = drafts[replyKey];
+      if (!reply || reply.profileRevision !== draft.profileRevision || state.pipeline[personId]?.followupsSent?.[day]) continue;
+      if (reply.subject !== (reply.generatedSubject ?? replySubject(previous.subject))) continue;
+      const subject = replySubject(draft.subject);
+      drafts[replyKey] = { ...reply, subject, generatedSubject: subject, updatedAt: draft.updatedAt, testSentAt: undefined, testSentLabel: undefined };
+    }
+  }
+  return { ...state, drafts };
+}
+
 /** Commit the draft and its tracker event together, only for the background that requested it. */
 export function recordDraft(state: KnockState, personId: string, key: string, draft: Draft, revision: string): KnockState {
   if (!state.confirmed || state.profileRevision !== revision) return state;
@@ -69,7 +89,12 @@ export function recordDraft(state: KnockState, personId: string, key: string, dr
   const pipeline = draft.kind === "first" && item.stage === "shortlisted"
     ? { ...state.pipeline, [personId]: { ...item, stage: "drafted" as const, events: [...item.events, { at: draft.updatedAt, what: "Drafted first email" }] } }
     : state.pipeline;
-  return { ...state, pipeline, drafts: { ...state.drafts, [key]: { ...draft, profileRevision: revision } } };
+  const first = state.drafts[personId];
+  if (draft.kind !== "first" && first?.profileRevision === revision) {
+    const subject = replySubject(first.subject);
+    draft = { ...draft, subject, generatedSubject: subject };
+  }
+  return withDraft({ ...state, pipeline }, personId, key, { ...draft, profileRevision: revision });
 }
 
 interface Ctx {
