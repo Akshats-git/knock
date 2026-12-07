@@ -10,38 +10,54 @@ Knock helps engineering students in India find startups where their work fits. I
 
 ## Setup
 
-You need **Node.js 22** and **pnpm 9**. The demo requires no API keys, external accounts or database server. Next.js fetches the site’s fonts from Google Fonts when it first compiles the pages.
+### 1. Install the app
+
+You need **Node.js 22** and **pnpm 9**. Knock stores its data locally. Next.js fetches the site’s fonts from Google Fonts when it first compiles the pages.
 
 ```bash
 git clone https://github.com/Akshats-git/knock.git
 cd knock
 pnpm install --frozen-lockfile
+```
+
+### 2. Set up Ollama for drafts and CV reading
+
+Install Ollama on the machine running Knock. If the Ollama service is already running, go straight to the model download. Otherwise, run `ollama serve` and leave that terminal open. [Download Ollama](https://ollama.com/download)
+
+In a second terminal, pull the model (about 4.7 GB).
+
+```bash
+ollama pull qwen2.5:7b
+```
+
+Knock finds `qwen2.5:7b` at `http://localhost:11434` by default. Local drafts and CV reading require no API key.
+
+### 3. Configure test email
+
+From the `knock` directory, copy the example configuration.
+
+```bash
+cp .env.example .env.local
+```
+
+In `.env.local`, set `SESSION_SECRET` to a long random value (`openssl rand -hex 32` generates one). Fill in `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, and `SMTP_FROM` for your mail provider. For Gmail, use `smtp.gmail.com` on port `587`, your Gmail address as `SMTP_USER` and in `SMTP_FROM`, and a Gmail app password as `SMTP_PASS`. Keep `APP_URL=http://localhost:3000` for the local verification links.
+
+### 4. Start Knock
+
+```bash
 pnpm dev
 ```
 
-Open http://localhost:3000 and create a local Knock account. Sign-up works without an email confirmation in preview mode.
+Open http://localhost:3000 and create a local Knock account. For a production build on your machine, use `pnpm build` and `pnpm start` with the same `.env.local`.
 
-### Optional: local AI drafts
-
-Drafts and CV reading can use an open-source model running on your machine through [Ollama](https://ollama.com). The default fallback reads text-based PDFs with rules and writes drafts from templates.
-
-```bash
-ollama pull qwen2.5:7b   # about 4.7 GB
-ollama serve
-```
-
-### Optional: real test emails
-
-Without mail settings, the send step shows a preview. To send a real test email to your own inbox, copy `.env.example` to `.env.local`, fill in the SMTP values (for example, Gmail with an app password), and set `SESSION_SECRET` to a long random string. Click **Send test to me**, enter your address, and follow the confirmation link in your inbox. Then click **Send test to me** again. A test email reached the author’s inbox on 6 December 2026.
-
-For `pnpm build` followed by `pnpm start`, set and keep a `SESSION_SECRET` in `.env.local` so local sign-in works across restarts.
+If Ollama is unavailable, Knock uses template drafts and rules-based CV reading. Without SMTP credentials, the send step shows a preview.
 
 ## Try it in five minutes
 
 1. On **Background**, choose **Use Riya’s sample profile**, then **Confirm and rank**.
 2. On **Founders**, open **Pranay Prateek at SigNoz**. Check the shared college and its source.
-3. Choose **Draft email**. Check the citation for each sentence.
-4. Choose **Preview test email**.
+3. Choose **Draft email**. Check the citations and look for **Written by qwen2.5:7b on this machine** to confirm the model wrote the draft.
+4. Choose **Send test to me**, enter your own email, and open the verification link in your inbox. Back in Knock, choose **Send test to me** again. In preview mode, choose **Preview test email** instead. A test email reached the author’s inbox on 6 December 2026.
 5. Open **Pipeline** to review the test event and try the manual outreach stages. Moving a card to **Sent** creates day 4 and day 9 reminders.
 6. Open **Data** to see the email results and the evidence for each fact.
 
