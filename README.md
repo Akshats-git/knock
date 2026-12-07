@@ -14,6 +14,7 @@ Knock helps an engineering student in India find founders of startups they would
 pnpm install
 pnpm dev            # http://localhost:3000
 pnpm test           # matching, data and drafting-check tests
+pnpm test:e2e       # browser tests; starts the dev server if one is not running
 ```
 
 The demo runs without API keys. With no mail settings, the send step opens a preview. Drafting and CV reading use an open-source model on your own machine through [Ollama](https://ollama.com):
@@ -32,9 +33,9 @@ If Ollama is not running, drafts come from a deterministic template and CVs are 
 | `SESSION_SECRET` | Signs the account and verified-address cookies. Required in production |
 | `APP_URL` | Base URL used in verification links |
 
-The browser regression can be run against the local app with `pnpm exec playwright test tests/profile-switch.spec.ts`. It checks profile replacement and attachment bytes while capturing test sends inside the browser.
+The browser tests in `tests/` cover saved work across browsers, a second tab, founder ranking, draft review and a sender change with a CV attachment. Test sends are captured inside the browser, so nothing is mailed. Run `pnpm exec playwright install chromium` once first. Set `KNOCK_TEST_URL` to test a server that is already running elsewhere.
 
-No database is needed: seed data ships in the repo, and user state lives in the browser.
+No database is needed: seed data ships in the repo, and each account's state is kept in the browser and in a private file on the server.
 
 **Accounts** (`src/lib/accounts.ts`, `src/app/api/auth`, `src/proxy.ts`): sign up with name, email and password. New accounts have individual records under `data/private/accounts/` (gitignored). Existing accounts in `data/private/accounts.json` remain readable. Passwords are hashed with scrypt, and the session is a signed http-only cookie. `/app` requires an account. Each account's background, drafts, pipeline and CV are cached in the browser and saved under `data/private/users/` on the server, so another browser on the same installation can restore them. A hosted version would move accounts and state to Postgres.
 
@@ -43,7 +44,7 @@ No database is needed: seed data ships in the repo, and user state lives in the 
 - **Data** (`src/data/seed.ts`): 31 hand-picked companies, 60 founders and 196 facts. Each fact has a source URL, an excerpt and a checked date.
   - On 6 Dec every excerpt was re-checked against its live page. Facts that no reachable source supported were removed.
   - A fact is attributed to one founder only if the sentence names that founder, never from a team's combined history.
-  - The YC directory helped identify companies, and 20 facts cite YC pages. A Wellfound lead surfaced Richpanel and a LinkedIn lead surfaced Rocketlane. The [hiring lead review](src/data/hiring-leads.json) pairs each discovery link with the employer listing and a founder-authored contact source. Richpanel’s own board corroborated senior Bengaluru roles. The internship stayed unconfirmed.
+  - The YC directory helped identify companies, and 24 facts cite YC pages. A Wellfound lead surfaced Richpanel and a LinkedIn lead surfaced Rocketlane. The [hiring lead review](src/data/hiring-leads.json) pairs each discovery link with the employer listing and a founder-authored contact source. Richpanel’s own board corroborated senior Bengaluru roles. The internship stayed unconfirmed.
   - Unknown values stay null, and the selection rubric leaves unknown criteria out instead of guessing them.
 - **Matching** (`src/lib/score.ts`, `src/lib/normalize.ts`): alias tables merge spellings such as "IITM" and "Indian Institute of Technology Madras", or "Flipkart Internet Pvt Ltd" and "Flipkart". Rank = 0.5 × common ground + 0.4 × company fit + 0.1 × reachability.
   - Common ground: same college 40, past employer 35, community 30, hometown or home state 20, city 10; the highest signal counts in full and each extra signal adds 5.
