@@ -94,7 +94,7 @@ export function SendTest({ personId, subject, body, kind, disabled, session, ses
     setVerifyError("");
     setPhase("linking");
     try {
-      const res = await fetch("/api/verify/start", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email, next: location.pathname + location.search }) });
+      const res = await fetch("/api/verify/start", { method: "POST", headers: { "content-type": "application/json", "X-Knock-Account": userId }, body: JSON.stringify({ email, next: location.pathname + location.search }) });
       const j = await res.json();
       if (!res.ok) throw new Error(j.error);
       if (j.mode === "preview") {

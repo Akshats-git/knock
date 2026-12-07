@@ -3,7 +3,7 @@ import { sendMail, smtpConfigured, reserveDailySend } from "@/lib/mailer";
 
 /** Send a one-time link that proves the user owns this address. */
 export async function POST(req: Request) {
-  const account = await currentAccount();
+  const account = await currentAccount(req.headers.get("X-Knock-Account"));
   if (!account) return Response.json({ error: "Sign in again to confirm your test address." }, { status: 401 });
   const body = await req.json().catch(() => null);
   const addr = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";

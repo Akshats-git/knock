@@ -1,5 +1,6 @@
 "use client";
 
+import { authReturnPath } from "@/lib/auth-return";
 import { finishAccountChange } from "@/lib/account-navigation";
 
 import Link from "next/link";
@@ -17,7 +18,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
   const [error, setError] = useState<{ msg: string; field?: string } | null>(null);
   const isUp = mode === "sign-up";
   const nextParam = params.get("next");
-  const next = nextParam && /^\/app(?:[/?#]|$)/.test(nextParam) ? nextParam : "/app/background";
+  const next = authReturnPath(nextParam);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -44,6 +45,8 @@ export function AuthForm({ mode }: { mode: Mode }) {
   return (
     <div className="w-full max-w-[380px]">
       <h1 className="display text-[40px]">{isUp ? "Create your account" : "Welcome back"}</h1>
+
+      {next.startsWith("/api/verify/confirm?") && <p className="mt-3 text-faded">Sign in to the account that requested this verification link.</p>}
 
       <form onSubmit={submit} className="mt-9 space-y-4" noValidate>
         {isUp && (
@@ -72,7 +75,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
 
       <p className="mt-8 text-[14px] text-faded">
         {isUp ? "Already have an account? " : "New to Knock? "}
-        <Link href={`/${isUp ? "sign-in" : "sign-up"}${nextParam ? `?next=${encodeURIComponent(nextParam)}` : ""}`} className="font-medium text-ink underline decoration-rule underline-offset-4 hover:decoration-ink">
+        <Link href={`/${isUp ? "sign-in" : "sign-up"}${nextParam ? `?next=${encodeURIComponent(next)}` : ""}`} className="font-medium text-ink underline decoration-rule underline-offset-4 hover:decoration-ink">
           {isUp ? "Sign in" : "Create an account"}
         </Link>
       </p>
