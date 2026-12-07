@@ -1,0 +1,268 @@
+[
+  {
+    "personId": "karthik-venkateswaran",
+    "status": "catch-all",
+    "method": "hunter reported a catch-all domain",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07",
+    "mailboxChecks": [
+      {
+        "provider": "hunter",
+        "outcome": "catch-all",
+        "detail": "accept_all",
+        "score": 80,
+        "pattern": "first@"
+      }
+    ],
+    "domainCheck": {
+      "provider": "hunter",
+      "outcome": "catch-all",
+      "detail": "accept_all",
+      "score": 80
+    },
+    "publisherCandidateUrl": null
+  },
+  {
+    "personId": "mukund-srivathsan",
+    "status": "catch-all",
+    "method": "A domain check found that mail is accepted for arbitrary recipients",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07",
+    "mailboxChecks": [],
+    "domainCheck": {
+      "provider": "hunter",
+      "outcome": "catch-all",
+      "detail": "accept_all",
+      "score": 80
+    },
+    "publisherCandidateUrl": null
+  },
+  {
+    "personId": "nandha-kumar-ravi",
+    "status": "catch-all",
+    "method": "A domain check found that mail is accepted for arbitrary recipients",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07",
+    "mailboxChecks": [],
+    "domainCheck": {
+      "provider": "hunter",
+      "outcome": "catch-all",
+      "detail": "accept_all",
+      "score": 80
+    },
+    "publisherCandidateUrl": null
+  },
+  {
+    "personId": "sundar-natesan",
+    "status": "catch-all",
+    "method": "A domain check found that mail is accepted for arbitrary recipients",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07",
+    "mailboxChecks": [],
+    "domainCheck": {
+      "provider": "hunter",
+      "outcome": "catch-all",
+      "detail": "accept_all",
+      "score": 80
+    },
+    "publisherCandidateUrl": null
+  },
+  {
+    "personId": "vipin-raghavan",
+    "status": "smtp-verified",
+    "method": "hunter reported recipient acceptance",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07",
+    "mailboxChecks": [
+      {
+        "provider": "hunter",
+        "outcome": "accepted",
+        "detail": "valid",
+        "score": 92,
+        "pattern": "first@"
+      }
+    ],
+    "domainCheck": null,
+    "publisherCandidateUrl": null
+  },
+  {
+    "personId": "priya-venkat",
+    "status": "smtp-verified",
+    "method": "hunter reported recipient acceptance",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07",
+    "mailboxChecks": [
+      {
+        "provider": "hunter",
+        "outcome": "accepted",
+        "detail": "valid",
+        "score": 88,
+        "pattern": "first@"
+      }
+    ],
+    "domainCheck": null,
+    "publisherCandidateUrl": null
+  },
+  {
+    "personId": "taranjeet-singh-bhamra",
+    "status": "smtp-verified",
+    "method": "hunter reported recipient acceptance",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07",
+    "mailboxChecks": [
+      {
+        "provider": "hunter",
+        "outcome": "accepted",
+        "detail": "valid",
+        "score": 88,
+        "pattern": "first@"
+      }
+    ],
+    "domainCheck": null,
+    "publisherCandidateUrl": null
+  },
+  {
+    "personId": "sparsh-kaur",
+    "status": "smtp-verified",
+    "method": "hunter reported recipient acceptance",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07",
+    "mailboxChecks": [
+      {
+        "provider": "hunter",
+        "outcome": "accepted",
+        "detail": "valid",
+        "score": 92,
+        "pattern": "first@"
+      }
+    ],
+    "domainCheck": null,
+    "publisherCandidateUrl": null
+  },
+  {
+    "personId": "sanjay-varnwal",
+    "status": "catch-all",
+    "method": "hunter reported a catch-all domain",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07",
+    "mailboxChecks": [
+      {
+        "provider": "hunter",
+        "outcome": "catch-all",
+        "detail": "accept_all",
+        "score": 79,
+        "pattern": "first@"
+      }
+    ],
+    "domainCheck": {
+      "provider": "hunter",
+      "outcome": "catch-all",
+      "detail": "accept_all",
+      "score": 79
+    },
+    "publisherCandidateUrl": null
+  },
+  {
+    "personId": "deepti-prasad",
+    "status": "catch-all",
+    "method": "A domain check found that mail is accepted for arbitrary recipients",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07",
+    "mailboxChecks": [],
+    "domainCheck": {
+      "provider": "hunter",
+      "outcome": "catch-all",
+      "detail": "accept_all",
+      "score": 79
+    },
+    "publisherCandidateUrl": null
+  },
+  {
+    "personId": "priyadarshi-mohapatra",
+    "status": "smtp-verified",
+    "method": "hunter reported recipient acceptance",
+    "pattern": "first.last@",
+    "mxProvider": "microsoft-365",
+    "checkedAt": "2026-12-07",
+    "mailboxChecks": [
+      {
+        "provider": "hunter",
+        "outcome": "rejected",
+        "detail": "invalid",
+        "score": 0,
+        "pattern": "first@"
+      },
+      {
+        "provider": "hunter",
+        "outcome": "accepted",
+        "detail": "valid",
+        "score": 100,
+        "pattern": "first.last@"
+      }
+    ],
+    "domainCheck": null,
+    "publisherCandidateUrl": null
+  },
+  {
+    "personId": "shobhan-mahapatra",
+    "status": "smtp-verified",
+    "method": "hunter reported recipient acceptance",
+    "pattern": "first.last@",
+    "mxProvider": "microsoft-365",
+    "checkedAt": "2026-12-07",
+    "mailboxChecks": [
+      {
+        "provider": "hunter",
+        "outcome": "rejected",
+        "detail": "invalid",
+        "score": 0,
+        "pattern": "first@"
+      },
+      {
+        "provider": "hunter",
+        "outcome": "accepted",
+        "detail": "valid",
+        "score": 89,
+        "pattern": "first.last@"
+      }
+    ],
+    "domainCheck": null,
+    "publisherCandidateUrl": null
+  },
+  {
+    "personId": "sanjay-swain",
+    "status": "smtp-verified",
+    "method": "hunter reported recipient acceptance",
+    "pattern": "first.last@",
+    "mxProvider": "microsoft-365",
+    "checkedAt": "2026-12-07",
+    "mailboxChecks": [
+      {
+        "provider": "hunter",
+        "outcome": "rejected",
+        "detail": "invalid",
+        "score": 0,
+        "pattern": "first@"
+      },
+      {
+        "provider": "hunter",
+        "outcome": "accepted",
+        "detail": "valid",
+        "score": 100,
+        "pattern": "first.last@"
+      }
+    ],
+    "domainCheck": null,
+    "publisherCandidateUrl": null
+  }
+]

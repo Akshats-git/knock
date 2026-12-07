@@ -1,0 +1,80 @@
+[
+  {
+    "personId": "karthik-venkateswaran",
+    "name": "Karthik Venkateswaran",
+    "companyId": "zocket",
+    "domain": "zocket.com"
+  },
+  {
+    "personId": "mukund-srivathsan",
+    "name": "Mukund Srivathsan",
+    "companyId": "zocket",
+    "domain": "zocket.com"
+  },
+  {
+    "personId": "nandha-kumar-ravi",
+    "name": "Nandha Kumar Ravi",
+    "companyId": "zocket",
+    "domain": "zocket.com"
+  },
+  {
+    "personId": "sundar-natesan",
+    "name": "Sundar Natesan",
+    "companyId": "zocket",
+    "domain": "zocket.com"
+  },
+  {
+    "personId": "vipin-raghavan",
+    "name": "Vipin Raghavan",
+    "companyId": "haber",
+    "domain": "haberwater.com"
+  },
+  {
+    "personId": "priya-venkat",
+    "name": "Priya Venkat",
+    "companyId": "haber",
+    "domain": "haberwater.com"
+  },
+  {
+    "personId": "taranjeet-singh-bhamra",
+    "name": "Taranjeet Singh Bhamra",
+    "companyId": "agnext",
+    "domain": "agnext.com"
+  },
+  {
+    "personId": "sparsh-kaur",
+    "name": "Sparsh Kaur",
+    "companyId": "agnext",
+    "domain": "agnext.com"
+  },
+  {
+    "personId": "sanjay-varnwal",
+    "name": "Sanjay Varnwal",
+    "companyId": "spyne",
+    "domain": "spyne.ai"
+  },
+  {
+    "personId": "deepti-prasad",
+    "name": "Deepti Prasad",
+    "companyId": "spyne",
+    "domain": "spyne.ai"
+  },
+  {
+    "personId": "priyadarshi-mohapatra",
+    "name": "Priyadarshi Mohapatra",
+    "companyId": "curebay",
+    "domain": "curebay.com"
+  },
+  {
+    "personId": "shobhan-mahapatra",
+    "name": "Shobhan Mahapatra",
+    "companyId": "curebay",
+    "domain": "curebay.com"
+  },
+  {
+    "personId": "sanjay-swain",
+    "name": "Sanjay Swain",
+    "companyId": "curebay",
+    "domain": "curebay.com"
+  }
+]

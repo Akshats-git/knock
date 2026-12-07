@@ -1,25 +1,25 @@
 {
   "summary": {
-    "founders": 69,
-    "domains": 36,
+    "founders": 82,
+    "domains": 41,
     "smtpChecks": false,
     "verifier": "hunter",
     "freeCreditsUsed": {
       "searches": 0,
-      "verifications": 61
+      "verifications": 73
     },
     "verifierNote": null,
     "byStatus": {
       "source-confirmed": 2,
-      "catch-all": 29,
-      "smtp-verified": 37,
+      "catch-all": 35,
+      "smtp-verified": 44,
       "not-found": 1
     },
     "providers": {
-      "google-workspace": 32,
-      "microsoft-365": 4
+      "google-workspace": 36,
+      "microsoft-365": 5
     },
-    "domainsWithPublishedAddress": 27,
+    "domainsWithPublishedAddress": 31,
     "domainsWithLearnedPattern": 1,
     "avgSecondsPerDomain": 11.1,
     "runDate": "2026-12-07"
@@ -456,6 +456,84 @@
       "learnedFrom": null,
       "catchAll": true,
       "seconds": 15.8
+    },
+    {
+      "domain": "zocket.com",
+      "mxProvider": "google-workspace",
+      "publishedAddresses": 3,
+      "roleAddresses": [
+        "careers",
+        "press",
+        "support"
+      ],
+      "learnedPattern": null,
+      "learnedFrom": null,
+      "catchAll": true,
+      "domainCheck": {
+        "provider": "hunter",
+        "outcome": "catch-all",
+        "detail": "accept_all",
+        "score": 80
+      },
+      "seconds": 6.4
+    },
+    {
+      "domain": "haberwater.com",
+      "mxProvider": "google-workspace",
+      "publishedAddresses": 3,
+      "roleAddresses": [
+        "info"
+      ],
+      "learnedPattern": null,
+      "learnedFrom": null,
+      "catchAll": null,
+      "domainCheck": null,
+      "seconds": 30.9
+    },
+    {
+      "domain": "agnext.com",
+      "mxProvider": "google-workspace",
+      "publishedAddresses": 0,
+      "roleAddresses": [],
+      "learnedPattern": null,
+      "learnedFrom": null,
+      "catchAll": null,
+      "domainCheck": null,
+      "seconds": 3.8
+    },
+    {
+      "domain": "spyne.ai",
+      "mxProvider": "google-workspace",
+      "publishedAddresses": 6,
+      "roleAddresses": [
+        "info",
+        "legal",
+        "support"
+      ],
+      "learnedPattern": null,
+      "learnedFrom": null,
+      "catchAll": true,
+      "domainCheck": {
+        "provider": "hunter",
+        "outcome": "catch-all",
+        "detail": "accept_all",
+        "score": 79
+      },
+      "seconds": 23.6
+    },
+    {
+      "domain": "curebay.com",
+      "mxProvider": "microsoft-365",
+      "publishedAddresses": 2,
+      "roleAddresses": [
+        "contact",
+        "support"
+      ],
+      "learnedPattern": null,
+      "learnedFrom": null,
+      "catchAll": null,
+      "domainCheck": null,
+      "seconds": 4.7
     }
   ]
 }

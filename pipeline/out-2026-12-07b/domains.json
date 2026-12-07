@@ -1,0 +1,80 @@
+[
+  {
+    "domain": "zocket.com",
+    "mxProvider": "google-workspace",
+    "publishedAddresses": 3,
+    "roleAddresses": [
+      "careers",
+      "press",
+      "support"
+    ],
+    "learnedPattern": null,
+    "learnedFrom": null,
+    "catchAll": true,
+    "domainCheck": {
+      "provider": "hunter",
+      "outcome": "catch-all",
+      "detail": "accept_all",
+      "score": 80
+    },
+    "seconds": 6.4
+  },
+  {
+    "domain": "haberwater.com",
+    "mxProvider": "google-workspace",
+    "publishedAddresses": 3,
+    "roleAddresses": [
+      "info"
+    ],
+    "learnedPattern": null,
+    "learnedFrom": null,
+    "catchAll": null,
+    "domainCheck": null,
+    "seconds": 30.9
+  },
+  {
+    "domain": "agnext.com",
+    "mxProvider": "google-workspace",
+    "publishedAddresses": 0,
+    "roleAddresses": [],
+    "learnedPattern": null,
+    "learnedFrom": null,
+    "catchAll": null,
+    "domainCheck": null,
+    "seconds": 3.8
+  },
+  {
+    "domain": "spyne.ai",
+    "mxProvider": "google-workspace",
+    "publishedAddresses": 6,
+    "roleAddresses": [
+      "info",
+      "legal",
+      "support"
+    ],
+    "learnedPattern": null,
+    "learnedFrom": null,
+    "catchAll": true,
+    "domainCheck": {
+      "provider": "hunter",
+      "outcome": "catch-all",
+      "detail": "accept_all",
+      "score": 79
+    },
+    "seconds": 23.6
+  },
+  {
+    "domain": "curebay.com",
+    "mxProvider": "microsoft-365",
+    "publishedAddresses": 2,
+    "roleAddresses": [
+      "contact",
+      "support"
+    ],
+    "learnedPattern": null,
+    "learnedFrom": null,
+    "catchAll": null,
+    "domainCheck": null,
+    "seconds": 4.7
+  }
+]
