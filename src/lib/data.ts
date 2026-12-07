@@ -57,12 +57,14 @@ export function contactNextStep(status: EmailStatus, name: string, companyId: st
   if (status !== "catch-all" && status !== "not-found" && status !== "pattern-guess") return null;
   const hiring = facts.find((f) => f.entity === `company:${companyId}` && f.type === "hiring");
   const search = `https://www.google.com/search?q=${encodeURIComponent(`"${name}" "@${domain}"`)}`;
+  const first = name.split(" ")[0];
+  const apply = hiring ? ", or apply through the company's hiring page" : "";
   const text =
     status === "catch-all"
-      ? `${domain} accepts mail for any address, so a wrong guess would not bounce. It would simply go unread. Check for an address ${name.split(" ")[0]} has published before sending, or apply through the company's hiring page.`
+      ? `${domain} accepts mail for any address, so a wrong guess would not bounce. It would simply go unread. Check for an address ${first} has published before sending${apply}.`
       : status === "not-found"
-        ? `The mail server rejected every format tried. Look for an address ${name.split(" ")[0]} has published, or apply through the company's hiring page.`
-        : `This address is unchecked. Look for one ${name.split(" ")[0]} has published before sending.`;
+        ? `The mail server rejected every format tried. Look for an address ${first} has published${apply}.`
+        : `This address is unchecked. Look for one ${first} has published before sending.`;
   return { text, search, hiringUrl: hiring?.sourceUrl ?? null };
 }
 
