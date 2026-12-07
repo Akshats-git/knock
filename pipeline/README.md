@@ -31,6 +31,15 @@ Outputs: `out/contacts.public.json` (status only, safe to commit), `out/summary.
 `out/domains.json`, and `out/private/contacts.json` (addresses, gitignored).
 Copy the public files into `src/data/` and the private file into `data/private/`.
 
+Public output includes each verifier's status or SMTP reply code in `mailboxChecks`,
+with a separate `domainCheck` for catch-all evidence. A string found on a company page is
+a publisher lead for identity review. The pipeline labels policy blocks, temporary
+failures and incomplete checks inconclusive. It reports a rejection when every
+candidate selected for the run received an explicit recipient rejection.
+
+Run the verifier regression tests with
+`pipeline/.venv/bin/python -m unittest discover -s pipeline -p 'test_*.py'`.
+
 ## Follow-up evidence
 
 The December 5 snapshot remains in `out/`. The December 6 follow-up records six manually reviewed publisher pages in
@@ -82,3 +91,23 @@ Darwinbox in Hyderabad, Chargebee in Chennai, TestMu AI in Noida, Mindtickle in 
 Bharath Daka's first@ and first.last@ were rejected. One more check on the name he goes by, bharath@,
 was accepted, so the pipeline now tries a middle name for three-part names. Mindtickle's domain is
 catch-all. The published-address search read 660 pages for these companies and found nothing.
+
+## Targeted publisher audit, 7 December
+
+The [audit ledger](../src/data/contact-audit.json) fixes the sample at ten server-accepted
+cases and ten catch-all cases, with at most one founder per domain in each cohort. A stable
+hash order fixed the sample before source review. The review looked at company and author
+pages, research papers, interviews, and founder-owned profiles. Results were
+eligible for promotion when the source connected the named founder to a work address on
+the company domain.
+
+One of ten accepted candidates matched a name and work address printed in a co-authored
+paper. Two of ten catch-all cases gained a published individual address, one from interview
+show notes and one from a founder's profile. The audit used zero verifier credits and
+sent no messages. Published work-address coverage rose from 8 to 11 out of 69. After the
+overlay, 34 other addresses remain server-accepted, 23 remain catch-all and one was rejected.
+The original verifier snapshot stays in `src/data/contacts.json`.
+
+The direct SMTP path also passed a controlled localhost check of a known recipient, an absent
+recipient, a catch-all probe, a policy block and a temporary failure. The fixture observed
+only envelope commands.

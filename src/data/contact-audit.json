@@ -1,0 +1,152 @@
+{
+  "checkedAt": "2026-12-07",
+  "selection": "Before source review, sort each of the server-accepted and catch-all cohorts by SHA-256 of knock-contact-audit-2026-12-07: plus founder ID. Walk the sorted list and keep the first person per domain until each cohort has 10 founders.",
+  "entries": [
+    {
+      "personId": "manish-jethani",
+      "priorStatus": "smtp-verified",
+      "outcome": "no-named-work-address",
+      "sourceUrl": "https://hevodata.com/team/",
+      "observation": "Hevo’s team page identifies its CEO. It offers a company contact form."
+    },
+    {
+      "personId": "rohit-chennamaneni",
+      "priorStatus": "smtp-verified",
+      "outcome": "no-named-work-address",
+      "sourceUrl": "https://blog.darwinbox.com/author/rohit-chennamaneni",
+      "observation": "Darwinbox’s author page identifies its co-founder. The site lists a shared company inbox."
+    },
+    {
+      "personId": "krish-subramanian",
+      "priorStatus": "smtp-verified",
+      "outcome": "no-named-work-address",
+      "sourceUrl": "https://www.chargebee.com/company/",
+      "observation": "Chargebee’s company page names its co-founder and links to company contact channels."
+    },
+    {
+      "personId": "ganesh-gopalan",
+      "priorStatus": "smtp-verified",
+      "outcome": "no-named-work-address",
+      "sourceUrl": "https://www.gnani.ai/authors/ganesh-gopalan",
+      "observation": "Gnani’s author byline identifies its CEO. The author profile supplies a biography."
+    },
+    {
+      "personId": "akash-anand",
+      "priorStatus": "smtp-verified",
+      "outcome": "no-named-work-address",
+      "sourceUrl": "https://www.akash-anand.com/",
+      "observation": "The portfolio lists a university address. The Clueso profile on YC establishes his founder role."
+    },
+    {
+      "personId": "arnav-sharma",
+      "priorStatus": "smtp-verified",
+      "outcome": "no-named-work-address",
+      "sourceUrl": "https://www.peakxv.com/companies/enterpret",
+      "observation": "The investor’s company profile names the founders and lists the investor’s shared contact."
+    },
+    {
+      "personId": "mukund-jha",
+      "priorStatus": "smtp-verified",
+      "outcome": "no-named-work-address",
+      "sourceUrl": "https://emergent.sh/about-us",
+      "observation": "Emergent identifies its CEO and offers company channels for careers and support."
+    },
+    {
+      "personId": "pawan-kumar-chandana",
+      "priorStatus": "smtp-verified",
+      "outcome": "no-named-work-address",
+      "sourceUrl": "https://www.skyroot.in/about-skyroot",
+      "observation": "Skyroot identifies its CEO. The official company channel is shared."
+    },
+    {
+      "personId": "sudarshan-kamath",
+      "priorStatus": "smtp-verified",
+      "outcome": "published",
+      "sourceUrl": "https://arxiv.org/html/2608.00011v1",
+      "observation": "The co-authored paper lists Sudarshan Kamath and his Smallest.ai address in the author contact block. It matches the recorded candidate.",
+      "publishedPattern": "first@",
+      "matchedPriorCandidate": true
+    },
+    {
+      "personId": "reeju-datta",
+      "priorStatus": "smtp-verified",
+      "outcome": "no-named-work-address",
+      "sourceUrl": "https://www.ycombinator.com/founders/reeju-datta",
+      "observation": "The founder profile identifies Reeju Datta and his company. The Cashfree company filing gives a company contact."
+    },
+    {
+      "personId": "devansh-ghatak",
+      "priorStatus": "catch-all",
+      "outcome": "no-named-work-address",
+      "sourceUrl": "https://aws.amazon.com/solutions/case-studies/simplismart-ai-case-study/",
+      "observation": "The AWS case study quotes Simplismart’s co-founder and CTO. It supplies a company link."
+    },
+    {
+      "personId": "prashant-parashar",
+      "priorStatus": "catch-all",
+      "outcome": "no-named-work-address",
+      "sourceUrl": "https://inc42.com/company/profound/people/",
+      "observation": "Inc42 identifies Profound’s founders and links to their profiles."
+    },
+    {
+      "personId": "vihar-kurama",
+      "priorStatus": "catch-all",
+      "outcome": "no-named-work-address",
+      "sourceUrl": "https://dev.to/vihar",
+      "observation": "The self-published profile lists a personal address. Plane’s team material supports the identity."
+    },
+    {
+      "personId": "varun-banka",
+      "priorStatus": "catch-all",
+      "outcome": "no-named-work-address",
+      "sourceUrl": "https://atlan.com/activate-data-mesh-recording/",
+      "observation": "Atlan’s webinar page names its co-founder as a speaker and offers a recording."
+    },
+    {
+      "personId": "raghuveer-kancherla",
+      "priorStatus": "catch-all",
+      "outcome": "no-named-work-address",
+      "sourceUrl": "https://sprinto.com/about-us/",
+      "observation": "Sprinto’s company page identifies its co-founder and directs readers to company channels."
+    },
+    {
+      "personId": "nikhil-nandagopal",
+      "priorStatus": "catch-all",
+      "outcome": "published",
+      "sourceUrl": "https://dev.to/devjourneyfm/243-nikhil-nandagopal-cares-deeply-about-the-problems-we-solve",
+      "observation": "The interview’s guest links give Nikhil Nandagopal’s individual Appsmith address.",
+      "publishedPattern": "first@",
+      "matchedPriorCandidate": false
+    },
+    {
+      "personId": "arko-c",
+      "priorStatus": "catch-all",
+      "outcome": "no-named-work-address",
+      "sourceUrl": "https://www.ycombinator.com/companies/pipeshift",
+      "observation": "The YC company page introduces its CTO and links to the company demo and site."
+    },
+    {
+      "personId": "sarthak-jain",
+      "priorStatus": "catch-all",
+      "outcome": "no-named-work-address",
+      "sourceUrl": "https://nanonets.com/blog/author/sarthak/",
+      "observation": "The company’s author page names Sarthak Jain and lists only a shared company inquiry inbox."
+    },
+    {
+      "personId": "soham-ganatra",
+      "priorStatus": "catch-all",
+      "outcome": "published",
+      "sourceUrl": "https://dev.to/sohamganatra",
+      "observation": "Soham Ganatra’s self-published developer profile identifies him as a Composio co-founder and gives his work address.",
+      "publishedPattern": null,
+      "matchedPriorCandidate": false
+    },
+    {
+      "personId": "ayush-agarwal",
+      "priorStatus": "catch-all",
+      "outcome": "no-named-work-address",
+      "sourceUrl": "https://cal.dodopayments.com/ayush",
+      "observation": "The founder’s company-hosted booking page names Ayush Agarwal and provides a booking channel."
+    }
+  ]
+}
