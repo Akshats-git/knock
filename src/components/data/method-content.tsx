@@ -8,7 +8,7 @@ import { EMAIL_BADGE, companies, sampleContacts, facts, fmtDate, host, people, p
 import review from "@/data/contact-review.json";
 import hiringLeads from "@/data/hiring-leads.json";
 import sample from "@/data/email-sample.json";
-import type { Company, EmailStatus } from "@/lib/types";
+import type { Company } from "@/lib/types";
 
 const W = { engineering: 25, teamSize: 15, momentum: 20, domain: 20, founderSignal: 10, location: 10 } as const;
 /** Weighted 0-100. A criterion with no source (null) is left out and the remaining weights are rescaled. */
@@ -58,8 +58,11 @@ export function MethodContent() {
               Founder facts come from the company&apos;s own pages, founders&apos; own profiles and blogs, and press coverage (TechCrunch, Inc42, YourStory, Entrepreneur India and others).
               Wellfound and LinkedIn supplied two hiring leads. Each role and founder was checked against the employer or its investor. Team size stays blank when the source gives no figure.
             </p>
+            <p>
+              A recruiter spreadsheet surfaced Zocket, Haber, AgNext, Spyne and CureBay. Public sources support each company and founder entry. The spreadsheet contributed company leads only, and the new founders&apos; work emails are unchecked.
+            </p>
             <p className="text-faded">
-              Seed v2: on {fmtDate("2026-12-06")} every fact was re-checked against its live page and each excerpt replaced with the sentence as it appears there. Facts no reachable source supported were removed rather than kept, and where a source describes a team, a fact is attributed to one founder only if the sentence names that founder.
+              The original seed was re-checked on {fmtDate("2026-12-06")}. Each fact has an excerpt from the source and its own checked date. A fact about a team can support a match with a founder when the source identifies that founder.
               {` ${personFacts.length}`} founder facts and {facts.length - personFacts.length} company facts in total.
             </p>
           </div>
@@ -135,7 +138,7 @@ export function MethodContent() {
               <dl className="space-y-1.5 text-[13px]">
                 <Row k="Founders tried" v={s.founders} />
                 <Row k="Domains" v={s.domains} />
-                {(Object.keys(EMAIL_BADGE) as EmailStatus[]).map((st) => (
+                {(Object.keys(EMAIL_BADGE) as (keyof typeof EMAIL_BADGE)[]).filter((st) => st !== "unchecked").map((st) => (
                   <Row key={st} k={<Chip tone={EMAIL_BADGE[st].tone}>{EMAIL_BADGE[st].label}</Chip>} v={byStatus[st] ?? 0} />
                 ))}
                 <Row k="Domains publishing any address" v={`${s.domainsWithPublishedAddress} of ${s.domains}`} />

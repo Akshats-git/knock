@@ -46,17 +46,20 @@ export function host(url: string) {
   }
 }
 
-export const EMAIL_BADGE: Record<EmailStatus, { label: string; tone: "green" | "amber" | "plain" | "red"; help: string }> = {
+export type EmailAvailability = EmailStatus | "unchecked";
+
+export const EMAIL_BADGE: Record<EmailAvailability, { label: string; tone: "green" | "amber" | "plain" | "red"; help: string }> = {
   "source-confirmed": { label: "Source-confirmed", tone: "green", help: "A founder or company publisher listed the address. Current mailbox delivery is untested." },
   "smtp-verified": { label: "Mailbox accepted", tone: "green", help: "A verifier asked the mail server, which accepted this exact mailbox (Hunter's verifier for this sample). Nothing was sent, and acceptance is not proof of delivery." },
   "catch-all": { label: "Catch-all", tone: "amber", help: "The domain accepts any address, so the mailbox cannot be confirmed." },
   "pattern-guess": { label: "Pattern guess", tone: "plain", help: "Built from the most common founder format. Unverified." },
   "not-found": { label: "Not found", tone: "red", help: "No address could be found or checked." },
+  unchecked: { label: "Unchecked", tone: "plain", help: "The founder is in the shortlist. Their work email has yet to be checked." },
 };
 
 /** What a student can do when the address cannot be confirmed. Null when no step is needed. */
-export function contactNextStep(status: EmailStatus, name: string, companyId: string, domain: string) {
-  if (status !== "catch-all" && status !== "not-found" && status !== "pattern-guess") return null;
+export function contactNextStep(status: EmailAvailability, name: string, companyId: string, domain: string) {
+  if (status === "source-confirmed" || status === "smtp-verified") return null;
   const hiring = facts.find((f) => f.entity === `company:${companyId}` && f.type === "hiring");
   const search = `https://www.google.com/search?q=${encodeURIComponent(`"${name}" "@${domain}"`)}`;
   const first = name.split(" ")[0];
@@ -66,7 +69,7 @@ export function contactNextStep(status: EmailStatus, name: string, companyId: st
       ? `${domain} accepts mail for any address, so a wrong guess would not bounce. It would simply go unread. Check for an address ${first} has published before sending${apply}.`
       : status === "not-found"
         ? `The mail server rejected every format tried. Look for an address ${first} has published${apply}.`
-        : `This address is unchecked. Look for one ${first} has published before sending.`;
+        : `Look for an address ${first} has published${apply}.`;
   return { text, search, hiringUrl: hiring?.sourceUrl ?? null };
 }
 

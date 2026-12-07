@@ -4,7 +4,7 @@ import { clsx } from "clsx";
 import { ArrowUpRight } from "lucide-react";
 import { Chip } from "@/components/ui";
 import SpotlightCard from "@/components/reactbits/SpotlightCard";
-import { EMAIL_BADGE } from "@/lib/data";
+import { EMAIL_BADGE, type EmailAvailability } from "@/lib/data";
 import type { Ranked } from "@/lib/score";
 import { STAGES, type Stage } from "@/lib/store";
 import { Monogram } from "./monogram";
@@ -12,7 +12,7 @@ import { Monogram } from "./monogram";
 interface Props { rows: Ranked[]; rankOf: (r: Ranked) => number; stageOf: (id: string) => Stage | undefined; onOpen: (id: string) => void }
 
 const DOT: Record<string, string> = { green: "bg-verified", amber: "bg-amber", plain: "bg-faded/50", red: "bg-postmark" };
-const SHORT: Record<string, string> = { "source-confirmed": "Confirmed", "smtp-verified": "Accepted", "catch-all": "Catch-all", "pattern-guess": "Guessed", "not-found": "No email" };
+const SHORT: Record<EmailAvailability, string> = { "source-confirmed": "Confirmed", "smtp-verified": "Accepted", "catch-all": "Catch-all", "pattern-guess": "Guessed", "not-found": "No email", unchecked: "Unchecked" };
 
 export function FitBar({ score, className, label }: { score: number; className?: string; label?: string }) {
   return (
@@ -26,7 +26,7 @@ export function FitBar({ score, className, label }: { score: number; className?:
 }
 
 function EmailDot({ r }: { r: Ranked }) {
-  const status = r.contact?.status ?? "not-found";
+  const status = r.contact?.status ?? "unchecked";
   const badge = EMAIL_BADGE[status];
   return (
     <span className="inline-flex items-center gap-1.5 text-[12.5px] text-faded" title={`${badge.label}. ${badge.help}`}>

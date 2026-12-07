@@ -216,7 +216,7 @@ function DraftPage({ kind, setKind, mail }: { kind: Kind; setKind: (k: Kind) => 
   if (!state.confirmed) return <Notice text="Confirm your background before drafting." href="/app/background" cta="Go to your background" />;
 
   const contact = contacts.find((c) => c.personId === personId);
-  const badge = EMAIL_BADGE[contact?.status ?? "not-found"];
+  const badge = EMAIL_BADGE[contact?.status ?? "unchecked"];
   const uncited = checked.filter((s) => s.badNumbers.length || (s.needsCitation && !s.factIds.length)).length;
 
   return (

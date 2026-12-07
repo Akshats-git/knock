@@ -1,5 +1,5 @@
 /**
- * Knock seed data, v2 (every excerpt re-checked against its live page on 2026-12-06).
+ * Knock seed data. The original excerpts were re-checked on 2026-12-06.
  *
  * Every fact carries the URL it came from and the excerpt that supports it.
  * Company descriptions are written in our own words. YC's directory helped discover companies and supplies cited founder and company facts. No email addresses live here (see data/private/).
@@ -10,8 +10,8 @@ import type { Company, Fact, Person, EntityRef, FactType } from "@/lib/types";
 const CHECKED = "2026-12-06";
 const facts: Fact[] = [];
 let n = 0;
-function f(entity: EntityRef, type: FactType, value: string, sourceUrl: string, excerpt: string) {
-  facts.push({ id: `f${++n}`, entity, type, value, sourceUrl, excerpt, checkedAt: CHECKED });
+function f(entity: EntityRef, type: FactType, value: string, sourceUrl: string, excerpt: string, checkedAt = CHECKED) {
+  facts.push({ id: `f${++n}`, entity, type, value, sourceUrl, excerpt, checkedAt });
 }
 
 const r = (engineering: number, teamSize: number | null, momentum: number, domain: number, founderSignal: number, location: number) => ({
@@ -309,6 +309,47 @@ export const companies: Company[] = [
     whySelected: "A Pune-born product company; the CEO came from product roles at PubMatic and Microsoft.",
     rubric: r(4, null, 3, 2, 4, 4),
   },
+  // Recruiter spreadsheet leads checked against public sources on 2026-12-07.
+  {
+    id: "zocket", name: "Zocket", domain: "zocket.com", city: "Chennai", remote: false, stage: "seed", teamSize: null,
+    sectorTags: ["generative-ai", "b2b-saas", "media"], stackTags: [],
+    hiring: false, yc: null, lastFunding: { date: "2022-03", round: "Seed", amount: "$3M" },
+    description: "Builds software that helps marketing teams generate ad creatives and manage campaigns across platforms.",
+    whySelected: "Its Chennai engineering team builds Bacon, an AI tool for generating brand-specific ad creatives.",
+    rubric: r(5, null, 3, 4, 4, 4),
+  },
+  {
+    id: "haber", name: "Haber", domain: "haberwater.com", city: "Pune", remote: false, stage: "later", teamSize: null,
+    sectorTags: ["hardware", "data", "climate"], stackTags: [],
+    hiring: false, yc: null, lastFunding: { date: "2024-12", round: "Series C (equity and debt)", amount: "$44M" },
+    description: "Uses industrial automation and AI to monitor plant processes and improve how factories use water and chemicals.",
+    whySelected: "Factory automation connects software and sensor data to measurable changes in industrial resource use.",
+    rubric: r(5, null, 3, 4, 4, 4),
+  },
+  {
+    id: "agnext", name: "AgNext", domain: "agnext.com", city: "Mohali", remote: false, stage: "series-b", teamSize: null,
+    sectorTags: ["data", "hardware", "logistics"], stackTags: [],
+    hiring: false, yc: null, lastFunding: null,
+    description: "Builds tools that use AI and diagnostics to measure food quality across agricultural supply chains.",
+    whySelected: "Food-quality measurement gives sensor and data engineering a concrete use in procurement and traceability.",
+    rubric: r(5, null, 3, 4, 4, 3),
+  },
+  {
+    id: "spyne", name: "Spyne", domain: "spyne.ai", city: "Gurugram", remote: false, stage: "series-a", teamSize: null,
+    sectorTags: ["ai-agents", "generative-ai", "b2b-saas"], stackTags: [],
+    hiring: true, yc: null, lastFunding: { date: "2025-02", round: "Series A", amount: "$16M" },
+    description: "Builds AI software for car dealerships, including photo editing, vehicle merchandising and customer conversations.",
+    whySelected: "Its Gurugram Product Builder internship covers interfaces, APIs, integrations and deployment.",
+    rubric: r(5, null, 4, 4, 4, 4),
+  },
+  {
+    id: "curebay", name: "CureBay", domain: "curebay.com", city: "Bhubaneswar", remote: false, stage: "series-b", teamSize: null,
+    sectorTags: ["healthtech", "data"], stackTags: [],
+    hiring: false, yc: null, lastFunding: { date: "2026-10", round: "Pre-Series C (equity and debt)", amount: "about ₹100 crore" },
+    description: "Connects rural patients to consultations, diagnostics and pharmacy services through a network of assisted clinics and a shared technology platform.",
+    whySelected: "The software has to coordinate care across rural clinics, remote providers and diagnostics partners.",
+    rubric: r(4, null, 5, 4, 5, 3),
+  },
 ];
 
 export const people: Person[] = [
@@ -382,6 +423,19 @@ export const people: Person[] = [
   { id: "asad-khan", companyId: "testmu", name: "Asad Khan", role: "Co-founder & CEO", colleges: [], pastCompanies: ["360logica"], hometown: null, communities: [] },
   { id: "jay-singh", companyId: "testmu", name: "Jay Singh", role: "Co-founder & Chief Customer Officer", colleges: [], pastCompanies: [], hometown: null, communities: [] },
   { id: "krishna-depura", companyId: "mindtickle", name: "Krishna Depura", role: "Co-founder & CEO", colleges: [], pastCompanies: ["PubMatic", "Microsoft", "Tejas Networks", "Infinera"], hometown: null, communities: [] },
+  { id: "karthik-venkateswaran", companyId: "zocket", name: "Karthik Venkateswaran", role: "Co-founder & CEO", colleges: [], pastCompanies: ["GoBumpr"], hometown: null, communities: [] },
+  { id: "mukund-srivathsan", companyId: "zocket", name: "Mukund Srivathsan", role: "Co-founder", colleges: [], pastCompanies: ["GoBumpr"], hometown: null, communities: [] },
+  { id: "nandha-kumar-ravi", companyId: "zocket", name: "Nandha Kumar Ravi", role: "Co-founder", colleges: [], pastCompanies: ["GoBumpr"], hometown: null, communities: [] },
+  { id: "sundar-natesan", companyId: "zocket", name: "Sundar Natesan", role: "Co-founder", colleges: [], pastCompanies: ["GoBumpr"], hometown: null, communities: [] },
+  { id: "vipin-raghavan", companyId: "haber", name: "Vipin Raghavan", role: "Co-founder & CEO", colleges: [], pastCompanies: ["Zynga", "UnitedHealthcare"], hometown: null, communities: [] },
+  { id: "priya-venkat", companyId: "haber", name: "Priya Venkat", role: "Co-founder", colleges: [], pastCompanies: [], hometown: null, communities: [] },
+  { id: "taranjeet-singh-bhamra", companyId: "agnext", name: "Taranjeet Singh Bhamra", role: "Founder & CEO", colleges: ["IIT Kharagpur", "IIM Calcutta"], pastCompanies: [], hometown: null, communities: [] },
+  { id: "sparsh-kaur", companyId: "agnext", name: "Sparsh Kaur", role: "Founder & Chief of Staff", colleges: [], pastCompanies: [], hometown: null, communities: [] },
+  { id: "sanjay-varnwal", companyId: "spyne", name: "Sanjay Varnwal", role: "Co-founder & CEO", colleges: ["IIT Kharagpur"], pastCompanies: [], hometown: null, communities: [] },
+  { id: "deepti-prasad", companyId: "spyne", name: "Deepti Prasad", role: "Co-founder", colleges: ["Delhi School of Economics"], pastCompanies: [], hometown: null, communities: [] },
+  { id: "priyadarshi-mohapatra", companyId: "curebay", name: "Priyadarshi Mohapatra", role: "Founder & CEO", colleges: [], pastCompanies: ["Microsoft", "Titan"], hometown: null, communities: [] },
+  { id: "shobhan-mahapatra", companyId: "curebay", name: "Shobhan Mahapatra", role: "Co-founder", colleges: ["NIT Rourkela", "XIM Bhubaneswar"], pastCompanies: ["Birlasoft"], hometown: null, communities: [] },
+  { id: "sanjay-swain", companyId: "curebay", name: "Sanjay Swain", role: "Co-founder & CTO", colleges: [], pastCompanies: ["TCS", "Cisco", "TIBCO", "Nielsen", "NielsenIQ"], hometown: null, communities: [] },
 ];
 
 // ---------- Facts: person ----------
@@ -701,5 +755,73 @@ f("person:krishna-depura", "past_employer", "Microsoft", MT_KRISHNA, "Additional
 f("person:krishna-depura", "past_employer", "Tejas Networks", MT_KRISHNA, "Additionally, Krishna has also worked with leading companies and startups, including Microsoft, Tejas Networks and Infinera.");
 f("person:krishna-depura", "past_employer", "Infinera", MT_KRISHNA, "Additionally, Krishna has also worked with leading companies and startups, including Microsoft, Tejas Networks and Infinera.");
 f("company:mindtickle", "location", "Pune and San Francisco", "https://india.entrepreneur.com/news-and-trends/three-pivots-and-a-billion-dollar-valuation-later/417448", "Initially, the Pune and San Francisco-based company played a lot in the mid-market");
+
+// ---------- 7 December recruiter CSV discovery batch ----------
+const CSV_CHECKED = "2026-12-07";
+const ZOCKET_ABOUT = "https://www.zocket.com/about";
+const ZOCKET_KALAARI = "https://kalaari.com/insights-from-the-frontlines/why-we-invested-in-zocket";
+const ZOCKET_FOUNDERS = "https://inc42.com/company/zocket/people/";
+const ZOCKET_GOBUMPR = "Karthik, Nandha, Sundar, and Mukund are seasoned 2x founders, having successfully exited their previous venture, GoBumpr.";
+f("company:zocket", "location", "Engineering hub in Chennai", ZOCKET_ABOUT, "Chennai Engineering and AI hub. Where the platform is built", CSV_CHECKED);
+f("company:zocket", "product", "Bacon generates ad creatives for brands", ZOCKET_ABOUT, "Bacon, our creative engine, learns your brand from a single URL.", CSV_CHECKED);
+f("company:zocket", "funding", "Raised a $3M seed round in March 2022", "https://www.vccircle.com/kalaari-leads-3-mn-bet-on-one-year-old-saas-firm-zocket", "raised seed funding of $3 million", CSV_CHECKED);
+f("person:karthik-venkateswaran", "role", "Co-founder and CEO of Zocket", ZOCKET_KALAARI, "Karthik Venkateswaran, Co-Founder and CEO at Zocket", CSV_CHECKED);
+f("person:mukund-srivathsan", "role", "Co-founder of Zocket", ZOCKET_FOUNDERS, "Mukund Srivathsan Founder", CSV_CHECKED);
+f("person:nandha-kumar-ravi", "role", "Co-founder of Zocket", ZOCKET_FOUNDERS, "Nandha Kumar Ravi Founder", CSV_CHECKED);
+f("person:sundar-natesan", "role", "Co-founder of Zocket", ZOCKET_FOUNDERS, "Sundar Natesan Founder", CSV_CHECKED);
+f("person:karthik-venkateswaran", "past_employer", "GoBumpr", ZOCKET_KALAARI, ZOCKET_GOBUMPR, CSV_CHECKED);
+f("person:mukund-srivathsan", "past_employer", "GoBumpr", ZOCKET_KALAARI, ZOCKET_GOBUMPR, CSV_CHECKED);
+f("person:nandha-kumar-ravi", "past_employer", "GoBumpr", ZOCKET_KALAARI, ZOCKET_GOBUMPR, CSV_CHECKED);
+f("person:sundar-natesan", "past_employer", "GoBumpr", ZOCKET_KALAARI, ZOCKET_GOBUMPR, CSV_CHECKED);
+
+const HABER_ACCEL = "https://www.accel.com/companies/haber";
+const HABER_TOI = "https://timesofindia.indiatimes.com/city/pune/how-a-pune-startup-is-using-ai-to-rewrite-the-rules-of-green-chemistry/articleshow/126253939.cms";
+const HABER_EXPERIENCE = "Raghavan, a former engineer at Zynga and United Healthcare";
+f("company:haber", "location", "Pune", HABER_TOI, "Haber opened an AI Green Chemistry Lab at its Pune campus", CSV_CHECKED);
+f("company:haber", "product", "AI automation for industrial processes", HABER_ACCEL, "AI-driven automation to maximize efficiency & output in process industries", CSV_CHECKED);
+f("company:haber", "funding", "Raised $44M in Series C equity and debt in December 2024", "https://www.financialexpress.com/business/sme-industrial-ai-startup-haber-raises-44-million-from-creaegis-beenext-accel-3689427/", "a mix of $38 million in equity and $6 million in debt", CSV_CHECKED);
+f("person:vipin-raghavan", "role", "Co-founder and CEO of Haber", "https://www.tiepune.org/in-sync-edition-1/", "Vipin Raghavan Co-founder and CEO at Haber", CSV_CHECKED);
+f("person:vipin-raghavan", "past_employer", "Zynga", HABER_TOI, HABER_EXPERIENCE, CSV_CHECKED);
+f("person:vipin-raghavan", "past_employer", "UnitedHealthcare", HABER_TOI, HABER_EXPERIENCE, CSV_CHECKED);
+f("person:priya-venkat", "role", "Co-founder of Haber", HABER_ACCEL, "Founders Priya Venkat", CSV_CHECKED);
+
+const AGNEXT_ABOUT = "https://agnext.com/about";
+const AGNEXT_FOUNDER = "https://www.weforum.org/people/taranjeet-bhamra/";
+f("company:agnext", "location", "Office in Mohali, Punjab", AGNEXT_ABOUT, "Mohali, Punjab", CSV_CHECKED);
+f("company:agnext", "product", "AI-assisted measurement of food quality", AGNEXT_ABOUT, "a food intelligence platform combining diagnostics, AI, and automation", CSV_CHECKED);
+f("company:agnext", "funding", "The Hashgraph Group announced an investment in April 2025", "https://www.prnewswire.com/news-releases/the-hashgraph-group-invests-in-agnext-technologies-pioneering-ai-driven-agricultural-solutions-on-hedera-302422071.html", "The Hashgraph Group Invests in AgNext Technologies", CSV_CHECKED);
+f("person:taranjeet-singh-bhamra", "role", "Founder and CEO of AgNext", AGNEXT_FOUNDER, "Taranjeet Singh Bhamra is the Founder & CEO of AgNext Technologies", CSV_CHECKED);
+f("person:taranjeet-singh-bhamra", "college", "IIT Kharagpur", AGNEXT_FOUNDER, "A graduate of IIT Kharagpur and IIM Calcutta", CSV_CHECKED);
+f("person:taranjeet-singh-bhamra", "college", "IIM Calcutta", AGNEXT_FOUNDER, "A graduate of IIT Kharagpur and IIM Calcutta", CSV_CHECKED);
+f("person:sparsh-kaur", "role", "Founder and Chief of Staff at AgNext", AGNEXT_ABOUT, "Sparsh Kaur Founder & Chief of Staff", CSV_CHECKED);
+
+const SPYNE_VERTEX = "https://vertexholdings.com/news/vertex-ventures-sea-india-leads-spyne-s-usd-16m-series-a-round/";
+f("company:spyne", "location", "Gurugram", "https://careers.spyne.ai/jobs", "2018 founded in Gurugram, India", CSV_CHECKED);
+f("company:spyne", "product", "AI photography for car dealerships", "https://www.accel.com/companies/spyne", "AI-powered car photography solutions for dealerships", CSV_CHECKED);
+f("company:spyne", "funding", "Raised $16M in Series A funding in February 2025", SPYNE_VERTEX, "has raised $16 million in a Series A funding round", CSV_CHECKED);
+f("company:spyne", "hiring", "Lists an on-site Product Builder internship in Gurugram", "https://careers.spyne.ai/jobs/product-builder-intern-fb5a83", "Can work on-site in Gurugram.", CSV_CHECKED);
+f("person:sanjay-varnwal", "role", "Co-founder and CEO of Spyne", SPYNE_VERTEX, "Sanjay Varnwal, Co-Founder and CEO of Spyne", CSV_CHECKED);
+f("person:sanjay-varnwal", "college", "IIT Kharagpur", "https://inc42.com/person/sanjaykv/", "Alumni- Indian Institute of Technology, Kharagpur", CSV_CHECKED);
+f("person:deepti-prasad", "role", "Co-founder of Spyne", SPYNE_VERTEX, "by Sanjay Varnwal and Deepti Prasad", CSV_CHECKED);
+f("person:deepti-prasad", "college", "Delhi School of Economics", "https://www.techcircle.in/2020/05/11/ai-powered-photoshoot-platform-spyne-secures-funding", "Delhi School of Economics alumnus Deepti Prasad", CSV_CHECKED);
+
+const CUREBAY_BII = "https://biifund.com/portfolio-details.php?alias=CureBay";
+const CUREBAY_TEAM = "https://curebay.com/our-team";
+const CUREBAY_SHOBHAN_COLLEGES = "alumnus of NIT Rourkela and XIM Bhubaneswar";
+const CUREBAY_SANJAY_EMPLOYERS = "TCS, CISCO, TIBCO, Nielsen and NielsenIQ";
+f("company:curebay", "location", "Bhubaneswar", CUREBAY_BII, "Bhubaneswar", CSV_CHECKED);
+f("company:curebay", "product", "A healthcare platform linking hubs, clinics and assisted eClinics", CUREBAY_BII, "a three-tier model of hubs, clinics, and assisted eClinics", CSV_CHECKED);
+f("company:curebay", "funding", "Raised about ₹100 crore in pre-Series C equity and debt in October 2026", "https://www.vccircle.com/ivycapleads-pre-series-c-funding-in-healthcare-platform-curebay", "secured about Rs 100 crore ($10.5 million) in a pre-Series C funding round", CSV_CHECKED);
+f("person:priyadarshi-mohapatra", "role", "Founder and CEO of CureBay", CUREBAY_BII, "Priyadarshi Mohapatra | Founder, CEO", CSV_CHECKED);
+f("person:priyadarshi-mohapatra", "past_employer", "Microsoft", "https://elevarequity.com/scribbles/meet-an-epic-entrepreneur-priyadarshi-mohapatra-curebay/", "at companies like Google, Microsoft, SAP, Avaya, Sun Microsystems, and Titan", CSV_CHECKED);
+f("person:priyadarshi-mohapatra", "past_employer", "Titan", CUREBAY_TEAM, "career at Titan Industries", CSV_CHECKED);
+f("person:shobhan-mahapatra", "role", "Co-founder of CureBay", CUREBAY_BII, "Shobhan Mahapatra | Co-Founder", CSV_CHECKED);
+f("person:shobhan-mahapatra", "college", "NIT Rourkela", CUREBAY_TEAM, CUREBAY_SHOBHAN_COLLEGES, CSV_CHECKED);
+f("person:shobhan-mahapatra", "college", "XIM Bhubaneswar", CUREBAY_TEAM, CUREBAY_SHOBHAN_COLLEGES, CSV_CHECKED);
+f("person:shobhan-mahapatra", "past_employer", "Birlasoft", CUREBAY_TEAM, "during his tenure as CIO at Birlasoft", CSV_CHECKED);
+f("person:sanjay-swain", "role", "Co-founder and CTO of CureBay", CUREBAY_BII, "Sanjay Swain | Co-Founder, CTO", CSV_CHECKED);
+for (const employer of ["TCS", "Cisco", "TIBCO", "Nielsen", "NielsenIQ"]) {
+  f("person:sanjay-swain", "past_employer", employer, CUREBAY_TEAM, CUREBAY_SANJAY_EMPLOYERS, CSV_CHECKED);
+}
 
 export { facts };

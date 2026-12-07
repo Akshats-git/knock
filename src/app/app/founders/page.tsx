@@ -46,7 +46,7 @@ export default function FoundersPage() {
     if (filters.city && !r.company.city.split(" / ").includes(filters.city)) return false;
     if (filters.hiring && !r.company.hiring) return false;
     if (filters.connectedOnly && !hasSharedGround(r)) return false;
-    if (filters.email && r.contact?.status !== filters.email) return false;
+    if (filters.email && (r.contact?.status ?? "unchecked") !== filters.email) return false;
     return true;
   });
   const open = ranked.find((r) => r.person.id === openId) ?? null;

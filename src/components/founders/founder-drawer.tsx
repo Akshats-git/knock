@@ -76,8 +76,9 @@ function DrawerBody({ row, onClose }: { row: Ranked; onClose: () => void }) {
   const companyFacts = factsFor(`company:${company.id}`);
   const proving = new Set(common.signals.flatMap((s) => s.factIds));
   const months = company.lastFunding && monthsSince(company.lastFunding.date);
-  const badge = EMAIL_BADGE[contact?.status ?? "not-found"];
-  const next = contactNextStep(contact?.status ?? "not-found", person.name, company.id, company.domain);
+  const emailStatus = contact?.status ?? "unchecked";
+  const badge = EMAIL_BADGE[emailStatus];
+  const next = contactNextStep(emailStatus, person.name, company.id, company.domain);
 
   return (
     <div className="flex-1 overflow-y-auto">
