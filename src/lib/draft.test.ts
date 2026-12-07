@@ -60,6 +60,15 @@ describe("templates", () => {
       expect(empty.subject + empty.body).not.toMatch(/tracelite|Sruthi/);
     }
   });
+  it("uses one project detail in the template and can cite any imported detail", () => {
+    const user = { ...riya, projects: [{ name: "Trace Lens", summary: "Built a dashboard for inspecting traces.\nReduced query time by 32%." }] };
+    const pack = buildPack(user, pranay, signoz, facts);
+    const { body } = templateDraft({ user, person: pranay, company: signoz, hook: null, ask: "internship", pack, kind: "first" });
+    expect(body).toContain("Recently I built Trace Lens: Built a dashboard for inspecting traces.");
+    expect(body).not.toContain("Reduced query time");
+    expect(checkBody(body, pack, names).find(s => s.text.startsWith("Recently I built"))?.factIds).toEqual(["u:project:0"]);
+    expect(checkBody("I built Trace Lens: Reduced query time by 32%.", pack, names)[0]).toMatchObject({ factIds: ["u:project:0"], badNumbers: [] });
+  });
   it("follow-ups pass every coach check for every ask", () => {
     for (const ask of ["internship", "chat", "contribution"] as const)
       for (const kind of ["followup1", "followup2"] as const) {

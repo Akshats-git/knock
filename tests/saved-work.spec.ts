@@ -3,6 +3,23 @@ import { signUp, startConfirmed } from "./helpers";
 
 test.use({ baseURL: process.env.KNOCK_TEST_URL || "http://localhost:3000" });
 
+test("imported project lines are visible, editable and saved across reloads", async ({ page }) => {
+  const original = "Built a dashboard for inspecting traces.\nReduced query time by 32%.\nProcessed 4,200 events per minute.";
+  await page.route("**/api/parse-cv", route => route.fulfill({ json: {
+    profile: { projects: [{ name: "Trace Lens", summary: original }] },
+  } }));
+  await signUp(page);
+  await page.goto("/app/background");
+  await page.locator("input[type=file]").setInputFiles({ name: "CV.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-test") });
+  const details = page.getByRole("textbox", { name: "Project details" });
+  await expect(details).toHaveValue(original);
+  const edited = `${original}\nAdded offline support.`;
+  await details.fill(edited);
+  await expect.poll(async () => (await (await page.request.get("/api/state")).json()).state?.profile.projects[0]?.summary).toBe(edited);
+  await page.reload();
+  await expect(details).toHaveValue(edited);
+});
+
 test("background and drafts survive a new browser and edits to the background", async ({ page, browser }) => {
   await page.route("**/api/draft", route => route.fulfill({ json: {
     subject: "Saved subject", body: "A saved draft.", factIds: [], claims: [], source: "template",

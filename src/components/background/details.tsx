@@ -56,7 +56,7 @@ export function Details({ p, set }: { p: UserProfile; set: Set }) {
             {p.projects.map((pr, i) => (
               <li key={i} className={clsx(box, "group relative px-3.5 py-2.5")}>
                 <input data-ring="parent" aria-label="Project name" className="w-full bg-transparent pr-7 text-[14px] font-semibold outline-none placeholder:text-faded/70" value={pr.name} placeholder="Project name" onChange={(e) => project(i, { name: e.target.value })} />
-                <input data-ring="parent" aria-label="What it does" className="mt-0.5 w-full bg-transparent text-[13px] text-faded outline-none placeholder:text-faded/70" value={pr.summary} placeholder="What it does, in one line" onChange={(e) => project(i, { summary: e.target.value })} />
+                <textarea data-ring="parent" aria-label="Project details" rows={2} className="mt-0.5 block field-sizing-content w-full min-h-10 resize-y bg-transparent text-[13px] text-faded outline-none placeholder:text-faded/70" value={pr.summary} placeholder="What you built and how" onChange={(e) => project(i, { summary: e.target.value })} />
                 <button type="button" aria-label="Remove project" onClick={() => set({ projects: p.projects.filter((_, j) => j !== i) })} className="absolute top-2 right-2 rounded-full p-1 text-faded transition-colors duration-150 hover:bg-rule-soft hover:text-ink">
                   <X size={14} />
                 </button>

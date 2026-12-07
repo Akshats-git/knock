@@ -86,7 +86,7 @@ export async function POST(req: Request) {
       `Write these, each as ONE sentence. You are ${profile.name.split(" ")[0]} writing TO ${first}: every sentence except the ask uses "I" or "my", and calls ${first} "you". Never write ${first}'s name.`,
       `- hook: ${hook ? `open with what you share, for example "Like you, I ..." (${hook.detail.replace(/^You and \w+ both/, "you both").replace(/^You /, "you ")}). It must contain the words "${hookTerm}". Say only that you share it: you did not work or study together, so never write "we" or describe what ${first} did there.` : "introduce yourself in one line using your one-liner."}`,
       `- company: "I read that ${company.name} ...". ${companyFact ? `Use this product fact: ${companyFact.text}` : "Use a sourced product or technical detail if available. Leave this empty if the only details are funding, historical milestones, or generic praise."}`,
-      `- built: "I built ..." using the selected project ${project?.name ?? "(none; leave empty)"}, with its full detail and its numbers exactly as written (15 to 35 words).`,
+      `- built: "I built ..." using the selected project ${project?.name ?? "(none; leave empty)"}, quoting one relevant detail with its numbers exactly as written (15 to 35 words).`,
       `- extra: "My work is mostly in ..." naming two or three of your skills that fit ${company.name}.`,
       `- ask: one question that ${ASK_SPEC[ask](company.name)}. 12 to 25 words, ends with "?".`,
       `- subject: 3 to 6 words, no clickbait.`,

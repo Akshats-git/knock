@@ -39,6 +39,7 @@ export async function llmJSON<T>(opts: {
   schema: object; // JSON schema; Ollama constrains the output to it
   model?: string;
   temperature?: number;
+  contextSize?: number;
   signal?: AbortSignal;
 }): Promise<{ data: T; model: string } | null> {
   const model = opts.model ?? draftModel();
@@ -53,7 +54,7 @@ export async function llmJSON<T>(opts: {
         stream: false,
         format: opts.schema,
         keep_alive: "15m",
-        options: { temperature: opts.temperature ?? 0.4, num_ctx: 4096 },
+        options: { temperature: opts.temperature ?? 0.4, num_ctx: opts.contextSize ?? 4096 },
         messages: [
           { role: "system", content: opts.system },
           { role: "user", content: opts.user },

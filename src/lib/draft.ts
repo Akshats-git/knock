@@ -223,7 +223,11 @@ export function templateSlots(opts: { user: UserProfile; company: Company; hook:
   const project = relevantProject(user, company, pack);
   const companyFact = preferredCompanyFact(pack, project);
   const companyLine = companyFact ? `I read that ${company.name} ${lc(companyFact.label)}.` : "I would like to learn more about your work.";
-  const built = project ? `Recently I built ${project.name}, ${project.summary.replace(/\.$/, "")}.` : "";
+  const details = project?.summary.trim().split(/\r?\n/) ?? [];
+  const detail = details[0]?.trim();
+  const built = project && detail
+    ? `Recently I built ${project.name}${details.length > 1 ? ":" : ","} ${detail.replace(/\.$/, "")}.`
+    : "";
   const top = pack.find(f => f.id === "u:skills")?.keys.slice(0, 3) ?? [];
   const extra = top.length ? `Most of my work is in ${top.length > 1 ? top.slice(0, -1).join(", ") + " and " + top.at(-1) : top[0]}.` : "";
   return { hook: hookLine, company: companyLine, built, extra, ask: askLine(ask, company, sector) };
@@ -339,7 +343,10 @@ function supportedClause(raw: string, pack: PackFact[]): string[] {
     if (fact.id.startsWith("u:project:")) {
       const detail = fact.text.slice(`You built ${fact.label}: `.length);
       const built = text.replace(/^(?:recently )?i (?:built|made|developed) /, "");
-      if (built !== text && [fact.label, `${fact.label}, ${detail}`].some(s => wording(s) === built)) return [fact.id];
+      const details = detail.split(/\r?\n/);
+      if (built !== text && (built === wording(fact.label) || details.some(line => (
+        built === wording(`${fact.label}, ${line}`) || built === wording(`${fact.label}: ${line}`)
+      )))) return [fact.id];
     }
     if (fact.id === "u:skills") {
       const list = text.match(/^(?:most of my work is in|my work is mostly in|i work (?:mostly )?(?:in|with)|i use) (.+)$/)?.[1];

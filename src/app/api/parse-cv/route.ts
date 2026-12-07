@@ -1,4 +1,4 @@
-import { extractText } from "unpdf";
+import { extractTextItems, type StructuredTextItem } from "unpdf";
 import { z } from "zod";
 import { extractModel, llmJSON } from "@/lib/llm";
 import { canonCity, canonCollege, canonCompany, findCityMentions, findKnownColleges, findKnownCompanies } from "@/lib/normalize";
@@ -16,7 +16,7 @@ const Extracted = z.object({
   communities: z.array(z.string()).catch([]),
   hometown: z.string().catch(""),
   currentCity: z.string().catch(""),
-  projects: z.array(z.object({ name: z.string(), summary: z.string() })).catch([]),
+  projects: z.array(z.object({ name: z.string(), details: z.array(z.string()).catch([]) })).catch([]),
 });
 
 const str = { type: "string" };
@@ -27,7 +27,7 @@ const CV_SCHEMA = {
     name: str, headline: str, colleges: strs, pastCompanies: strs, skills: strs,
     interests: { type: "array", items: { type: "string", enum: [...DOMAIN_TAGS] } },
     communities: strs, hometown: str, currentCity: str,
-    projects: { type: "array", items: { type: "object", properties: { name: str, summary: str }, required: ["name", "summary"] } },
+    projects: { type: "array", items: { type: "object", properties: { name: str, details: strs }, required: ["name", "details"] } },
   },
   required: ["name", "headline", "colleges", "pastCompanies", "skills", "interests", "communities", "hometown", "currentCity", "projects"],
 };
@@ -39,7 +39,8 @@ Return exactly these keys:
  "skills": string[] (technologies), "interests": string[] (only fields the CV shows work in, chosen from: ${DOMAIN_TAGS.join(", ")}; [] if unclear),
  "communities": string[] (clubs, hackathons, competitions, open-source projects, student teams),
  "hometown": string ("" if not stated), "currentCity": string ("" if not stated),
- "projects": [{"name": string, "summary": string (one factual clause with any numbers exactly as written)}]}`;
+ "projects": [{"name": string, "details": string[]}]}
+Include every project in CV order. For each project, copy every descriptive bullet or line into its details array in the original order and wording, including technologies, links and numbers. Use one item per bullet or standalone line. Join wrapped text within the same bullet. Omit the bullet marker and keep the title in name.`;
 
 export async function POST(req: Request) {
   const form = await req.formData().catch(() => null);
@@ -47,18 +48,26 @@ export async function POST(req: Request) {
   if (!(file instanceof File)) return Response.json({ error: "Attach a PDF in the cv field." }, { status: 400 });
   if (file.size > 5 * 1024 * 1024) return Response.json({ error: "That PDF is over 5 MB. Export a smaller copy and try again." }, { status: 413 });
 
-  let text = "";
+  let lines: CvLine[];
   try {
-    text = (await extractText(new Uint8Array(await file.arrayBuffer()), { mergePages: true })).text;
+    const { items } = await extractTextItems(new Uint8Array(await file.arrayBuffer()));
+    lines = items.flatMap(readLines);
   } catch {
     return Response.json({ error: "Could not read that PDF. Try another export, or fill the fields by hand." }, { status: 422 });
   }
+  const text = lines.map(line => line.text).join("\n");
   if (text.trim().length < 80)
     return Response.json({ error: "This PDF has almost no text, which usually means it is a scanned image. Fill the fields by hand instead." }, { status: 422 });
 
-  const llm = await llmJSON<unknown>({ system: SYSTEM, user: text.slice(0, 8000), schema: CV_SCHEMA, model: extractModel(), signal: req.signal, temperature: 0 });
+  const llm = await llmJSON<unknown>({ system: SYSTEM, user: text.slice(0, 16000), schema: CV_SCHEMA, model: extractModel(), signal: req.signal, temperature: 0, contextSize: text.length > 8000 ? 8192 : undefined });
   const parsed = llm && Extracted.safeParse(llm.data);
   const raw = parsed?.success ? parsed.data : heuristic(text);
+  const bulletProjects = projectsFromBullets(lines);
+  const byName = new Map(bulletProjects.map(project => [project.name.toLowerCase(), project]));
+  const projects = raw.projects.length ? raw.projects.map(project => {
+    const fromPdf = byName.get(project.name.trim().toLowerCase());
+    return fromPdf && fromPdf.details.length > project.details.length ? fromPdf : project;
+  }) : bulletProjects;
 
   const profile = {
     name: raw.name.trim(),
@@ -71,9 +80,67 @@ export async function POST(req: Request) {
     communities: uniq(raw.communities.map((c) => c.trim()).filter(Boolean)),
     hometown: raw.hometown ? canonCity(raw.hometown) : "",
     currentCity: raw.currentCity ? canonCity(raw.currentCity) : "",
-    projects: raw.projects.slice(0, 4),
+    projects: projects.map(({ name, details }) => ({
+      name: name.trim(),
+      summary: details.map((line) => line.trim()).filter(Boolean).join("\n"),
+    })),
   };
   return Response.json({ profile, via: llm && parsed?.success ? `llm:${llm.model}` : "rules", chars: text.length });
+}
+
+type CvLine = { text: string; x: number };
+
+function readLines(items: StructuredTextItem[]): CvLine[] {
+  const lines: CvLine[] = [];
+  let text = "";
+  let x = 0;
+  items.forEach((item, index) => {
+    if (!text.trim() && item.str.trim()) x = item.x;
+    text += item.str;
+    if (item.hasEOL || index === items.length - 1) {
+      if (text.trim()) lines.push({ text: text.replace(/\s+/g, " ").trim(), x });
+      text = "";
+    }
+  });
+  return lines;
+}
+
+const PROJECTS_HEADING = /^(?:(?:selected|personal|academic|technical|software|key) )*projects\s*:?$/i;
+const OTHER_HEADING = /^(?:education|(?:(?:technical|professional|work|relevant) )?(?:skills|experience)|internships|employment|certifications?|publications|awards|achievements|honors|(?:extra)?curricular(?: activities)?|volunteering|leadership|languages|interests|references)(?: & (?:awards|honors|achievements|certifications|activities|interests))?\s*:?$/i;
+const BULLET = /^(?:[•●▪◦‣·]\s*|[-–—*]\s+)(.+)$/;
+
+/** Read explicitly marked project lists and keep the wording from the PDF. */
+function projectsFromBullets(lines: CvLine[]): z.infer<typeof Extracted>["projects"] {
+  const projects: z.infer<typeof Extracted>["projects"] = [];
+  let inProjects = false;
+  let title: CvLine | undefined;
+  let details: string[] | undefined;
+  let bulletX = 0;
+  for (const line of lines) {
+    const startsProjects = PROJECTS_HEADING.test(line.text);
+    if (startsProjects || OTHER_HEADING.test(line.text)) {
+      inProjects = startsProjects;
+      title = undefined;
+      details = undefined;
+      continue;
+    }
+    if (!inProjects) continue;
+    const bullet = line.text.match(BULLET)?.[1];
+    if (bullet && title) {
+      if (!details) {
+        details = [];
+        projects.push({ name: title.text, details });
+      }
+      details.push(bullet);
+      bulletX = line.x;
+    } else if (!bullet && title && details && line.x > title.x && line.x >= bulletX) {
+      details[details.length - 1] += ` ${line.text}`;
+    } else if (!bullet) {
+      title = line;
+      details = undefined;
+    }
+  }
+  return projects;
 }
 
 function uniq(a: string[]) {
