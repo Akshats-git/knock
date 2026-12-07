@@ -16,7 +16,7 @@ Knock helps an engineering student in India find founders of startups they would
 | Founder emails | 43 of 69 (62%) published by the founder or company (8) or accepted by the mail server (35). 25 sit on catch-all domains, where no mailbox check can confirm an address; the app gives the student a next step for each. One was rejected. |
 | How | An automated search of 4,840 cited and company pages for addresses founders published, then the company's address format, then a mailbox check through Hunter's free verifier (port 25 is blocked at home). 61 checks, 30.5 free credits, $0 spent, no founder ever emailed. |
 | Cost per 1,000 lookups | $0 for published sources and guesses, about $8 to check one guess per founder, about $49 for Hunter search plus checks. Human review (about 33 hours) costs more than any vendor. |
-| Tests | 37 unit tests and 6 browser tests |
+| Tests | 37 unit tests and 16 browser tests |
 
 Details, sources and limits are in the [methodology Doc](https://docs.google.com/document/d/1dRPNCUPBBfwPMyaHLLJ2ywPWh4rycjpurHEL3st0UZk/edit) and [pipeline/README.md](pipeline/README.md).
 
@@ -53,7 +53,7 @@ If Ollama is not running, drafts come from a deterministic template and CVs are 
 | `SESSION_SECRET` | Signs the account and verified-address cookies. Required in production |
 | `APP_URL` | Base URL used in verification links |
 
-The browser tests in `tests/` cover saved work across browsers, a second tab, founder ranking, draft review and a sender change with a CV attachment. Test sends are captured inside the browser, so nothing is mailed. Run `pnpm exec playwright install chromium` once first. Set `KNOCK_TEST_URL` to test a server that is already running elsewhere.
+The browser tests in `tests/` cover account switching, failed and delayed saves, background confirmation, ranking, draft review, PDF attachments and follow-up tracking. Test sends are captured inside the browser, so nothing is mailed. Run `pnpm exec playwright install chromium` once first. Set `KNOCK_TEST_URL` to test a server that is already running elsewhere.
 
 No database is needed: seed data ships in the repo, and each account's state is kept in the browser and in a private file on the server.
 
@@ -83,7 +83,7 @@ No database is needed: seed data ships in the repo, and each account's state is 
   - "Open in Gmail" prefills compose from the user's own mailbox, with their own address as the recipient in test mode.
 - **Email finding** (`pipeline/`): an offline Python waterfall: MX lookup, then addresses published on the company's own pages (robots.txt respected), then format learning and candidate generation, then a catch-all probe and an SMTP RCPT check when port 25 or a Reacher backend is available. Where port 25 is blocked, `--hunter` uses Hunter's free plan for the format and the SMTP check, within a credit cap.
   - Addresses are written to a gitignored file; the app ships only status and method.
-  - The original run and six-case follow-up found 5 published addresses among 36 founders. In a separate review, both new founders published a work address for feedback. The current pool of 60 has 7 published addresses. On 7 December, Hunter's free-plan verifier accepted 28 more mailboxes. Another 24 sit on catch-all domains, where a mailbox check cannot confirm the address, and one was rejected. Apollo, Lusha and Claude-assisted enrichment are evaluated in the methodology Doc. The running app requires none of them.
+  - The original run and six-case follow-up found 5 published addresses among 36 founders. In a separate review, both new founders published a work address for feedback. The Results table above gives the current totals across all 69 founders, including the mailbox checks on 7 December. Apollo, Lusha and Claude-assisted enrichment are evaluated in the methodology Doc. The running app requires none of them.
 
 ## Repo map
 

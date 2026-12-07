@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { startConfirmed } from "./helpers";
+import { signUp, startConfirmed } from "./helpers";
 
 test.use({ baseURL: process.env.KNOCK_TEST_URL || "http://localhost:3000" });
 
@@ -62,4 +62,39 @@ test("changing the sender while the first batch draft is pending discards that b
     const { state } = await (await page.request.get("/api/state")).json();
     return [state.profile.name, Object.keys(state.drafts).length];
   }).toEqual(["Another Student", 0]);
+});
+
+test("a city alone does not count as shared ground on either side of confirmation", async ({ page }) => {
+  await signUp(page);
+  await page.goto("/app/background");
+  await page.getByRole("textbox", { name: "Current city" }).fill("Bengaluru");
+  const college = page.getByRole("textbox", { name: "Add IIT Madras" });
+  await college.fill("Review College");
+  await college.press("Enter");
+  await page.getByRole("button", { name: "Devtools", exact: true }).click();
+  const count = page.getByText("founders share ground with you", { exact: true }).locator("..");
+  await expect(count).toHaveText(/^0\s/);
+  await page.getByRole("button", { name: "Confirm and rank" }).click();
+  await expect(page.getByText(/ranked for you, 0 with shared ground/)).toBeVisible();
+});
+
+test("typing while a CV is being read keeps the manual correction", async ({ page }) => {
+  await startConfirmed(page);
+  await page.goto("/app/background");
+  let release!: () => void;
+  const held = new Promise<void>(resolve => { release = resolve; });
+  await page.route("**/api/parse-cv", async route => {
+    await held;
+    await route.fulfill({ json: { profile: { headline: "Stale import" } } }).catch(() => {});
+  });
+  await page.locator("input[type=file]").setInputFiles({ name: "pending.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-pending") });
+  await expect(page.getByText("Reading your CV…", { exact: true }).first()).toBeVisible();
+  const headline = page.getByRole("textbox", { name: "One line about you" });
+  await headline.fill("Keep this correction");
+  release();
+  await expect(page.getByRole("link", { name: /See founders/ })).toBeVisible();
+  await expect.poll(async () => (await (await page.request.get("/api/state")).json()).state.profile.headline).toBe("Keep this correction");
+  await page.reload();
+  await expect(headline).toHaveValue("Keep this correction");
+  await expect(page.getByText("pending.pdf")).toHaveCount(0);
 });
