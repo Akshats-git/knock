@@ -32,13 +32,16 @@ import string
 import sys
 import time
 import unicodedata
+from dataclasses import dataclass
 from datetime import date
+from functools import partial
 from pathlib import Path
 from urllib.parse import urljoin
 from urllib.robotparser import RobotFileParser
 
 import os
 
+import dns.exception
 import dns.resolver
 import requests
 
@@ -73,10 +76,12 @@ def split_name(name: str) -> tuple[str, str]:
 def mx_provider(domain: str) -> tuple[list[str], str]:
     try:
         answers = dns.resolver.resolve(domain, "MX", lifetime=8)
-    except Exception:
+    except (dns.resolver.NXDOMAIN, dns.resolver.NoAnswer):
         return [], "none"
+    except dns.exception.DNSException:
+        return [], "unknown"
     hosts = sorted(((r.preference, str(r.exchange).rstrip(".").lower()) for r in answers))
-    names = [h for _, h in hosts]
+    names = [h for _, h in hosts if h]
     joined = " ".join(names)
     if "google" in joined:
         prov = "google-workspace"
@@ -165,26 +170,54 @@ def port25_open() -> bool:
         return False
 
 
-def smtp_rcpt(mx: str, address: str) -> str:
-    """RCPT TO check without sending. Returns accepted / rejected / unknown."""
+@dataclass(frozen=True)
+class MailboxCheck:
+    provider: str
+    outcome: str
+    detail: str
+    score: int | None = None
+
+    def public(self, pattern: str | None = None) -> dict:
+        result = {"provider": self.provider, "outcome": self.outcome, "detail": self.detail}
+        if self.score is not None:
+            result["score"] = self.score
+        if pattern is not None:
+            result["pattern"] = pattern
+        return result
+
+
+def smtp_rcpt(mx: str, address: str, port: int = 25) -> MailboxCheck:
+    """Check one SMTP envelope recipient, without ever issuing DATA."""
     try:
-        with smtplib.SMTP(mx, 25, timeout=10) as s:
-            s.helo("knock-verify.local")
-            s.mail("verify@knock-verify.local")
-            code, _ = s.rcpt(address)
+        with smtplib.SMTP(mx, port, timeout=10) as s:
+            s.ehlo_or_helo_if_needed()
+            mail_code, _ = s.mail("verify@knock-verify.local")
+            if mail_code != 250:
+                return MailboxCheck("smtp", "unknown", f"MAIL FROM {mail_code}")
+            code, reply = s.rcpt(address)
             s.rset()
-        return "accepted" if code in (250, 251) else "rejected" if 500 <= code < 600 else "unknown"
-    except Exception:
-        return "unknown"
+        enhanced = re.match(rb"([245]\.\d{1,3}\.\d{1,3})(?:\s|$)", reply)
+        detail = f"RCPT {code}" + (f" {enhanced[1].decode()}" if enhanced else "")
+        if code in (250, 251):
+            return MailboxCheck("smtp", "accepted", detail)
+        if 500 <= code < 600 and enhanced and enhanced[1] == b"5.1.1":
+            return MailboxCheck("smtp", "rejected", detail)
+        return MailboxCheck("smtp", "unknown", detail)
+    except (smtplib.SMTPException, OSError) as exc:
+        return MailboxCheck("smtp", "unknown", type(exc).__name__)
 
 
-def reacher(url: str, address: str) -> str:
+def reacher(url: str, address: str) -> MailboxCheck:
     try:
         r = requests.post(f"{url}/v0/check_email", json={"to_email": address}, timeout=60)
-        res = r.json().get("is_reachable", "unknown")
-        return {"safe": "accepted", "invalid": "rejected", "risky": "catch-all"}.get(res, "unknown")
-    except Exception:
-        return "unknown"
+        r.raise_for_status()
+        data = r.json()
+        status = data.get("is_reachable", "unknown")
+        catch_all = (data.get("smtp") or {}).get("is_catch_all") is True
+        outcome = "catch-all" if catch_all else {"safe": "accepted", "invalid": "rejected"}.get(status, "unknown")
+        return MailboxCheck("reacher", outcome, status)
+    except (ValueError, requests.RequestException) as exc:
+        return MailboxCheck("reacher", "unknown", type(exc).__name__)
 
 
 HUNTER = "https://api.hunter.io/v2"
@@ -227,12 +260,18 @@ def hunter_pattern(domain: str) -> str | None:
     return HUNTER_PATTERNS.get(data.get("pattern") or "")
 
 
-def hunter_verify(address: str) -> tuple[str, int | None]:
-    """Email Verifier: SMTP check run by Hunter. One verification credit. -> accepted / rejected / catch-all / unknown."""
+def hunter_verify(address: str) -> MailboxCheck:
+    """Retain Hunter's status and score without publishing the candidate address."""
     data = hunter_get("email-verifier", {"email": address})
-    st = data.get("status")
-    res = {"valid": "accepted", "invalid": "rejected", "accept_all": "catch-all"}.get(st, "unknown")
-    return res, data.get("score")
+    status = data.get("status") or "unknown"
+    outcome = {"valid": "accepted", "invalid": "rejected", "accept_all": "catch-all"}.get(status, "unknown")
+    return MailboxCheck("hunter", outcome, status, data.get("score"))
+
+
+def failed_candidates(checks: list[dict], expected: int) -> tuple[str, str]:
+    if expected and len(checks) == expected and all(check["outcome"] == "rejected" for check in checks):
+        return "not-found", "The verifier rejected every candidate selected for this run"
+    return "inconclusive", "At least one selected candidate had no conclusive result"
 
 
 def main() -> None:
@@ -269,6 +308,8 @@ def main() -> None:
         learned = learn_format(addrs, group)
         learned_from = "published address" if learned else None
         catch_all = None
+        domain_check = None
+        local_check = None
         if hunter_on and not args.no_domain_search and not learned and mx_hosts and not can_smtp:
             try:
                 learned = hunter_pattern(domain)
@@ -279,66 +320,69 @@ def main() -> None:
             except requests.RequestException:
                 pass
         if can_smtp and mx_hosts:
+            local_check = partial(reacher, args.reacher) if args.reacher else partial(smtp_rcpt, mx_hosts[0])
             probe = "".join(random.choices(string.ascii_lowercase + string.digits, k=10)) + "@" + domain
-            res = reacher(args.reacher, probe) if args.reacher else smtp_rcpt(mx_hosts[0], probe)
-            catch_all = res in ("accepted", "catch-all")
+            domain_check = local_check(probe)
+            if domain_check.outcome in ("accepted", "catch-all", "rejected"):
+                catch_all = domain_check.outcome != "rejected"
         domains.append({"domain": domain, "mxProvider": provider, "publishedAddresses": len(addrs),
                         "roleAddresses": sorted(a.split("@")[0] for a in addrs if a.split("@")[0] in ROLE_LOCALS),
-                        "learnedPattern": learned, "learnedFrom": learned_from, "catchAll": catch_all, "seconds": round(time.time() - t0, 1)})
+                        "learnedPattern": learned, "learnedFrom": learned_from, "catchAll": catch_all,
+                        "domainCheck": domain_check.public() if domain_check else None, "seconds": round(time.time() - t0, 1)})
         for fd in group:
             cands = candidates(fd["name"], domain, learned)
-            status, method, chosen, pattern = "pattern-guess", "", None, None
-            direct = [a for a in addrs if a in {c for _, c in cands}]
-            if not mx_hosts:
-                status, method = "not-found", "domain has no MX records"
-            elif direct:
-                chosen = direct[0]
-                pattern = next(p for p, c in cands if c == chosen)
-                status, method = "source-confirmed", f"published on {addrs[chosen]}"
-            elif can_smtp and catch_all is False:
-                for pat, c in cands:
-                    res = reacher(args.reacher, c) if args.reacher else smtp_rcpt(mx_hosts[0], c)
-                    if res == "accepted":
-                        chosen, pattern, status, method = c, pat, "smtp-verified", "SMTP RCPT accepted; nothing sent"
-                        break
-                else:
-                    status, method = "not-found", "all candidates rejected over SMTP"
+            # A matching string on a page is a lead. A reviewer must confirm who owns it.
+            cands.sort(key=lambda candidate: candidate[1] not in addrs)
+            publisher_candidate = next((addrs[c] for _, c in cands if c in addrs and c.split("@")[0] not in ROLE_LOCALS), None)
+            pattern, chosen = cands[0] if cands else (None, None)
+            checks = []
+            if not cands:
+                status, method = "not-found", "No address candidates could be generated"
+            elif not mx_hosts:
+                status, method = "inconclusive", "No explicit mail route was established for the domain"
             elif catch_all:
-                pattern, chosen = cands[0]
-                status, method = "catch-all", "domain accepts any address; SMTP cannot confirm"
-            elif hunter_on and credits["verifications"] < args.max_verifications:
-                status, method, pattern, chosen = "pattern-guess", "Hunter verifier could not tell; unverified", cands[0][0], cands[0][1]
-                # Learned format first; without one, try the two most common founder formats.
-                for pat, c in cands[: 1 if learned else 3]:
-                    if credits["verifications"] >= args.max_verifications:
+                status, method = "catch-all", "A domain check found that mail is accepted for arbitrary recipients"
+            elif local_check or (hunter_on and credits["verifications"] < args.max_verifications):
+                selected = cands if local_check else cands[: 1 if learned else 3]
+                checker = local_check or hunter_verify
+                for pat, candidate in selected:
+                    if not local_check and credits["verifications"] >= args.max_verifications:
                         break
                     try:
-                        res, score = hunter_verify(c)
+                        check = checker(candidate)
                     except HunterStop as e:
                         hunter_on, hunter_note = False, str(e)
+                        checks.append(MailboxCheck("hunter", "unknown", hunter_note).public(pat))
                         break
-                    except requests.RequestException:
+                    except requests.RequestException as e:
+                        checks.append(MailboxCheck("hunter", "unknown", type(e).__name__).public(pat))
                         break
-                    credits["verifications"] += 1
-                    if res == "accepted":
-                        chosen, pattern, status = c, pat, "smtp-verified"
-                        method = f"Hunter verifier: valid (SMTP check, score {score}; nothing sent)"
+                    if not local_check:
+                        credits["verifications"] += 1
+                    checks.append(check.public(pat))
+                    if check.outcome == "accepted":
+                        chosen, pattern, status = candidate, pat, "smtp-verified"
+                        method = f"{check.provider} reported recipient acceptance"
                         break
-                    if res == "catch-all":
-                        chosen, pattern, status = c, pat, "catch-all"
-                        method = "Hunter verifier: domain accepts any address"
-                        domains[-1]["catchAll"] = catch_all = True  # skip checks for the domain's other founders
+                    if check.outcome == "catch-all":
+                        chosen, pattern, status = candidate, pat, "catch-all"
+                        method = f"{check.provider} reported a catch-all domain"
+                        catch_all, domain_check = True, check
+                        domains[-1].update(catchAll=True, domainCheck=check.public())
                         break
-                    if res == "rejected":
-                        status, method = "not-found", "Hunter verifier rejected the candidates tried"
-                        chosen = None
-                time.sleep(0.2)
+                if not checks or checks[-1]["outcome"] not in ("accepted", "catch-all"):
+                    status, method = failed_candidates(checks, len(selected))
+                    if status == "not-found":
+                        chosen, pattern = None, None
+                if not local_check:
+                    time.sleep(0.2)
             else:
-                pattern, chosen = cands[0]
                 why = f"format learned from published address ({learned})" if learned else "prior: founders at small startups often use first@"
-                status, method = "pattern-guess", f"{why}; unverified, port 25 unavailable"
+                status, method = "pattern-guess", f"{why}; no mailbox check ran"
             public.append({"personId": fd["personId"], "status": status, "method": method, "pattern": pattern,
-                           "mxProvider": provider, "checkedAt": today})
+                           "mxProvider": provider, "checkedAt": today, "mailboxChecks": checks,
+                           "domainCheck": domain_check.public() if domain_check else None,
+                           "publisherCandidateUrl": publisher_candidate})
             if chosen:
                 private.append({"personId": fd["personId"], "email": chosen, "status": status})
         print(f"{domain:22} {provider:17} published={len(addrs)} learned={learned}", file=sys.stderr)
