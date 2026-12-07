@@ -68,6 +68,11 @@ export async function POST(req: Request) {
     const fromPdf = byName.get(project.name.trim().toLowerCase());
     return fromPdf && fromPdf.details.length > project.details.length ? fromPdf : project;
   }) : bulletProjects;
+  const interestEvidence = parsed?.success ? text : [
+    interestText(lines),
+    ...projects.flatMap(project => [project.name, ...project.details]),
+  ].join("\n");
+  const interestCandidates = parsed?.success ? raw.interests : DOMAIN_TAGS;
 
   const profile = {
     name: raw.name.trim(),
@@ -75,8 +80,7 @@ export async function POST(req: Request) {
     colleges: uniq(raw.colleges.map(canonCollege)),
     pastCompanies: uniq(raw.pastCompanies.map(canonCompany)),
     skills: uniq(raw.skills.map((s) => toSkillTag(s) ?? s.toLowerCase().trim()).filter(Boolean)),
-    // The schema forces the model to pick from the tag list, so it tends to fill it. Keep only tags the CV text supports.
-    interests: uniq(raw.interests.filter((t) => (DOMAIN_TAGS as readonly string[]).includes(t) && interestHasEvidence(t, text))),
+    interests: uniq(interestCandidates.filter(t => (DOMAIN_TAGS as readonly string[]).includes(t) && interestHasEvidence(t, interestEvidence))),
     communities: uniq(raw.communities.map((c) => c.trim()).filter(Boolean)),
     hometown: raw.hometown ? canonCity(raw.hometown) : "",
     currentCity: raw.currentCity ? canonCity(raw.currentCity) : "",
@@ -108,6 +112,15 @@ function readLines(items: StructuredTextItem[]): CvLine[] {
 const PROJECTS_HEADING = /^(?:(?:selected|personal|academic|technical|software|key) )*projects\s*:?$/i;
 const OTHER_HEADING = /^(?:education|(?:(?:technical|professional|work|relevant) )?(?:skills|experience)|internships|employment|certifications?|publications|awards|achievements|honors|(?:extra)?curricular(?: activities)?|volunteering|leadership|languages|interests|references)(?: & (?:awards|honors|achievements|certifications|activities|interests))?\s*:?$/i;
 const BULLET = /^(?:[•●▪◦‣·]\s*|[-–—*]\s+)(.+)$/;
+
+function interestText(lines: CvLine[]) {
+  const start = lines.findIndex(line => /^interests\s*(?::|$)/i.test(line.text));
+  if (start === -1) return "";
+  const inline = lines[start].text.replace(/^interests\s*:?\s*/i, "");
+  const section = lines.slice(start + 1);
+  const end = section.findIndex(line => OTHER_HEADING.test(line.text) || PROJECTS_HEADING.test(line.text));
+  return [inline, ...section.slice(0, end === -1 ? section.length : end).map(line => line.text)].join("\n");
+}
 
 /** Read explicitly marked project lists and keep the wording from the PDF. */
 function projectsFromBullets(lines: CvLine[]): z.infer<typeof Extracted>["projects"] {

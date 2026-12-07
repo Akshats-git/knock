@@ -3,7 +3,7 @@ import { POST } from "@/app/api/parse-cv/route";
 import { llmJSON } from "./llm";
 
 const projects = [
-  { name: "Trace Lens", details: ["Built a dashboard for inspecting traces.", "Reduced query time by 32%.", "Processed 4,200 events per minute."] },
+  { name: "Trace Lens", details: ["Built an OpenTelemetry dashboard for inspecting traces.", "Reduced query time by 32%.", "Processed 4,200 events per minute."] },
   { name: "Notes Sync", details: ["Added support for offline editing."] },
   { name: "Campus Map", details: ["Mapped accessible entrances."] },
   { name: "Receipt Reader", details: ["Extracted due dates from receipts."] },
@@ -14,6 +14,7 @@ vi.mock("unpdf", () => ({
   extractTextItems: async () => ({ items: [[
     { str: "Asha Rao", x: 50, hasEOL: true },
     { str: "IIT Madras", x: 50, hasEOL: true },
+    { str: "Interests: Robotics", x: 50, hasEOL: true },
     { str: "Projects", x: 50, hasEOL: true },
     ...projects.flatMap(({ name, details }) => [
       { str: name, x: 50, hasEOL: true },
@@ -22,7 +23,7 @@ vi.mock("unpdf", () => ({
     { str: "• Published a timetable", x: 60, hasEOL: true },
     { str: "covering all routes.", x: 72, hasEOL: true },
     { str: "Awards", x: 50, hasEOL: true },
-    { str: "Hackathon", x: 50, hasEOL: true },
+    { str: "Climate Hackathon", x: 50, hasEOL: true },
     { str: "• Won best demo.", x: 60, hasEOL: true },
   ]] }),
 }));
@@ -49,6 +50,7 @@ it("keeps project bullets and joins wrapped text when Ollama is unavailable", as
   vi.mocked(llmJSON).mockResolvedValueOnce(null);
   const { profile, via } = await (await uploadCv()).json();
   expect(via).toBe("rules");
+  expect(profile.interests).toEqual(["observability", "hardware"]);
   expect(profile.projects.map((p: { name: string }) => p.name)).toEqual(projects.map(p => p.name));
   expect(profile.projects[0].summary).toBe(projects[0].details.join("\n"));
   expect(profile.projects[4].summary).toBe("Added route alerts.\nPublished a timetable covering all routes.");
