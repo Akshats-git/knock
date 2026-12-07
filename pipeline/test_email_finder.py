@@ -1,7 +1,25 @@
 import unittest
 from unittest.mock import patch
 
-from email_finder import failed_candidates, reacher, smtp_rcpt
+from email_finder import allowed, failed_candidates, fetch_public_page, reacher, smtp_rcpt
+
+
+class PublicPageTest(unittest.TestCase):
+    def test_checks_rules_before_following_a_redirect(self):
+        with patch("email_finder.allowed", side_effect=[True, False]) as rules, patch("email_finder.requests.get") as get:
+            get.return_value.is_redirect = True
+            get.return_value.headers = {"Location": "https://other.example.test/team"}
+            self.assertIsNone(fetch_public_page("https://example.test/about"))
+            rules.assert_called_with("https://other.example.test/team", "https://other.example.test/")
+            get.assert_called_once()
+            self.assertFalse(get.call_args.kwargs["allow_redirects"])
+
+    def test_distinguishes_missing_robots_file_from_lookup_failure(self):
+        for code, permitted in ((404, True), (403, False), (503, False)):
+            with self.subTest(code=code), patch.dict("email_finder._robots", clear=True), patch("email_finder.requests.get") as get:
+                get.return_value.ok = False
+                get.return_value.status_code = code
+                self.assertEqual(allowed("https://example.test/about", "https://example.test/"), permitted)
 
 
 class MailboxVerificationTest(unittest.TestCase):

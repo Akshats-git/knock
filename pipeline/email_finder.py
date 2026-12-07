@@ -36,7 +36,7 @@ from dataclasses import dataclass
 from datetime import date
 from functools import partial
 from pathlib import Path
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlparse
 from urllib.robotparser import RobotFileParser
 
 import os
@@ -97,6 +97,7 @@ def mx_provider(domain: str) -> tuple[list[str], str]:
 
 
 _robots: dict[str, RobotFileParser] = {}
+BLOCKED_PAGE_HOSTS = ("linkedin.com", "wellfound.com", "angel.co", "github.com", "githubusercontent.com")
 
 
 def allowed(url: str, base: str) -> bool:
@@ -104,11 +105,37 @@ def allowed(url: str, base: str) -> bool:
         rp = RobotFileParser()
         try:
             r = requests.get(urljoin(base, "/robots.txt"), headers={"User-Agent": UA}, timeout=8)
-            rp.parse(r.text.splitlines() if r.ok else [])
-        except Exception:
-            rp.parse([])
+            if r.ok:
+                rp.parse(r.text.splitlines())
+            elif r.status_code in (404, 410):
+                rp.parse([])
+            else:
+                rp.disallow_all = True
+        except requests.RequestException:
+            rp.disallow_all = True
         _robots[base] = rp
     return _robots[base].can_fetch(UA, url)
+
+
+def fetch_public_page(url: str, timeout: int = 10) -> requests.Response | None:
+    """Check the rules for each destination before following a page redirect."""
+    for _ in range(6):
+        parsed = urlparse(url)
+        host = parsed.hostname or ""
+        if parsed.scheme not in ("http", "https") or not host:
+            return None
+        if any(host == blocked or host.endswith("." + blocked) for blocked in BLOCKED_PAGE_HOSTS):
+            return None
+        if not allowed(url, f"{parsed.scheme}://{parsed.netloc}/"):
+            return None
+        try:
+            response = requests.get(url, headers={"User-Agent": UA}, timeout=timeout, allow_redirects=False)
+        except requests.RequestException:
+            return None
+        if not response.is_redirect:
+            return response if response.ok else None
+        url = urljoin(url, response.headers["Location"])
+    return None
 
 
 def published_addresses(domain: str) -> dict[str, str]:
@@ -117,18 +144,13 @@ def published_addresses(domain: str) -> dict[str, str]:
     found: dict[str, str] = {}
     for p in PAGES:
         url = urljoin(base, p)
-        if not allowed(url, base):
-            continue
-        try:
-            r = requests.get(url, headers={"User-Agent": UA}, timeout=8, allow_redirects=True)
-        except Exception:
-            continue
-        if not r.ok or "text/html" not in r.headers.get("content-type", ""):
+        r = fetch_public_page(url, timeout=8)
+        if r is None or "text/html" not in r.headers.get("content-type", ""):
             continue
         for e in EMAIL_RE.findall(r.text):
             e = e.lower().strip(".")
             if e.endswith("@" + domain) and not e.endswith((".png", ".jpg", ".svg", ".webp")):
-                found.setdefault(e, url)
+                found.setdefault(e, r.url)
         time.sleep(0.4)
     return found
 

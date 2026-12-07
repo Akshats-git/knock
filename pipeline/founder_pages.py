@@ -35,35 +35,18 @@ from html import unescape
 from pathlib import Path
 from urllib.parse import urlparse
 
-import requests
-
 sys.path.insert(0, str(Path(__file__).parent))
-from email_finder import EMAIL_RE, PATTERNS, UA, allowed, split_name  # noqa: E402
+from email_finder import EMAIL_RE, PATTERNS, fetch_public_page, split_name  # noqa: E402
 
-BLOCKED_HOSTS = ("linkedin.com", "wellfound.com", "angel.co", "github.com", "githubusercontent.com")
 PRIORITY = re.compile(r"blog|post|article|author|learn|news|press|about|team|founder|story|journal|changelog|podcast", re.I)
 OBFUSCATED = re.compile(r"[\w.+-]+\s*(?:\[at\]|\(at\)|\sat\s)\s*[\w-]+\s*(?:\[dot\]|\(dot\)|\sdot\s)\s*\w+", re.I)
 SKIP = re.compile(r"\.(png|jpe?g|gif|svg|webp|pdf|zip|mp4|xml)$|/(tag|category|page)/\d*|/(de|fr|es|ja|pt|it)/", re.I)
 
 
-def get(url: str, timeout: int = 10) -> requests.Response | None:
-    host = urlparse(url).hostname or ""
-    if any(host == h or host.endswith("." + h) for h in BLOCKED_HOSTS):
-        return None
-    base = f"{urlparse(url).scheme}://{host}/"
-    if not allowed(url, base):
-        return None
-    try:
-        r = requests.get(url, headers={"User-Agent": UA}, timeout=timeout, allow_redirects=True)
-    except requests.RequestException:
-        return None
-    return r if r.ok else None
-
-
 def sitemap_urls(host: str, limit: int) -> list[str]:
     """Page URLs from the host's sitemaps (robots.txt Sitemap lines, then /sitemap.xml)."""
     roots: list[str] = []
-    r = get(f"https://{host}/robots.txt")
+    r = fetch_public_page(f"https://{host}/robots.txt")
     if r is not None:
         roots = [line.split(":", 1)[1].strip() for line in r.text.splitlines() if line.lower().startswith("sitemap:")]
     roots = roots or [f"https://{host}/sitemap.xml", f"https://{host}/sitemap_index.xml"]
@@ -74,7 +57,7 @@ def sitemap_urls(host: str, limit: int) -> list[str]:
         if sm in seen:
             continue
         seen.add(sm)
-        r = get(sm)
+        r = fetch_public_page(sm)
         if r is None:
             continue
         try:
@@ -111,7 +94,7 @@ def scan_domain(domain: str, founders: list[dict], max_pages: int) -> dict:
     seen_addr: set[tuple[str, str]] = set()
     scanned = 0
     for url in urls:
-        r = get(url)
+        r = fetch_public_page(url)
         time.sleep(0.3)
         if r is None or "html" not in r.headers.get("content-type", ""):
             continue
@@ -126,7 +109,7 @@ def scan_domain(domain: str, founders: list[dict], max_pages: int) -> dict:
                 if local in locals_ and (pid, addr) not in seen_addr:
                     seen_addr.add((pid, addr))
                     raw = re.sub(r"<[^>]+>", " ", text[max(0, m.start() - 400): m.end() + 200])
-                    snippet = re.sub(r"\s+", " ", raw).strip().replace(m.group(0), "[address]")
+                    snippet = EMAIL_RE.sub("[address]", re.sub(r"\s+", " ", raw).strip())
                     snippet = OBFUSCATED.sub("[address]", snippet)
                     hits.append({"personId": pid, "address": addr, "pattern": locals_[local], "pageUrl": r.url,
                                  "excerpt": snippet[-300:]})

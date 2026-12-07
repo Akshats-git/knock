@@ -69,7 +69,9 @@ added to the note.
 `founder_pages.py` repeats the manual follow-up automatically and spends no credits. For each
 founder it reads the pages already cited in the seed and up to 150 pages from the company's own
 sitemaps (blog, author and about pages first), when robots.txt allows. LinkedIn, Wellfound and
-GitHub are skipped. A hit is an address at the company domain that matches the founder's name.
+GitHub are skipped. The crawler checks each page redirect before following it and skips sites
+whose robots rules cannot be checked. A hit is an address at the company domain that matches the
+founder's name. Public excerpts mask email addresses.
 
 ```bash
 npx tsx scripts/export-sources.ts
