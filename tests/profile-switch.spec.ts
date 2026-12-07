@@ -28,7 +28,7 @@ test("changing the sender requires a new letter and drops the previous attachmen
   await cvPage.close();
   await page.locator("input[type=file]").setInputFiles({ name: "test-cv.pdf", mimeType: "application/pdf", buffer: pdf });
   await page.getByText("test-cv.pdf", { exact: true }).waitFor();
-  await page.getByRole("textbox", { name: "Name", exact: true }).fill("Test Student");
+  await page.getByRole("textbox", { name: "Your name", exact: true }).fill("Test Student");
   const interest = page.getByRole("button", { name: "Devtools", exact: true });
   if (await interest.getAttribute("aria-pressed") !== "true") await interest.click();
   await confirm.click();
@@ -43,7 +43,7 @@ test("changing the sender requires a new letter and drops the previous attachmen
 
   // A different sender: the letters already written are signed with the old name.
   await page.goto("/app/background");
-  await page.getByRole("textbox", { name: "Name", exact: true }).fill("Riya Menon");
+  await page.getByRole("textbox", { name: "Your name", exact: true }).fill("Riya Menon");
   await button("Add a project").click();
   await page.getByRole("textbox", { name: "Project name" }).last().fill("tracelite");
   await page.getByRole("textbox", { name: "What it does" }).last().fill("a tiny OpenTelemetry exporter for Python scripts");
