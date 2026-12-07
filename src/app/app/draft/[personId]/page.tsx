@@ -258,7 +258,7 @@ function DraftPage({ kind, setKind, mail }: { kind: Kind; setKind: (k: Kind) => 
               </div>
               {(contact?.status === "catch-all" || contact?.status === "not-found") && (
                 <p className="mt-1.5 pl-[76px] text-[12.5px] text-faded max-sm:pl-0">
-                  {contact.status === "catch-all" ? "This address cannot be confirmed: a wrong guess would go unread, not bounce." : "The mail server rejected every format tried."}{" "}
+                  {contact.status === "catch-all" ? "The domain accepts mail for arbitrary addresses, so the check could not identify the founder’s inbox." : "The mail server rejected every format tried."}{" "}
                   The founder card links to a search for a published address.
                 </p>
               )}

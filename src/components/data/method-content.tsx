@@ -165,7 +165,7 @@ export function MethodContent() {
                     return (
                       <li key={lead.personId} className="pb-4 last:pb-0">
                         <p className="font-semibold">{company.name}</p>
-                        <p className="mt-1.5 text-sm leading-relaxed text-faded">{lead.hiringObservation} {lead.observation} Mailbox acceptance is unknown.</p>
+                        <p className="mt-1.5 text-sm leading-relaxed text-faded">{lead.hiringObservation} {lead.observation}</p>
                         <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
                           <a className={textLink} href={lead.discoveryUrl}>{lead.channel} lead</a>
                           <a className={textLink} href={lead.hiringSourceUrl}>Employer listing</a>

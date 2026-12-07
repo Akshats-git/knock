@@ -10,7 +10,7 @@ Knock helps engineering students in India find startups where their work fits. I
 
 ## Setup
 
-You need **Node.js 22** and **pnpm 9**. You do not need API keys or a database.
+You need **Node.js 22** and **pnpm 9**. The demo requires no API keys, external accounts or database server. Next.js fetches the site’s fonts from Google Fonts when it first compiles the pages.
 
 ```bash
 git clone https://github.com/Akshats-git/knock.git
@@ -19,11 +19,11 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open http://localhost:3000 and create an account.
+Open http://localhost:3000 and create a local Knock account. Sign-up works without an email confirmation in preview mode.
 
 ### Optional: local AI drafts
 
-Drafts and CV reading use an open-source model running on your machine through [Ollama](https://ollama.com). Without Ollama, Knock uses a built-in template instead.
+Drafts and CV reading can use an open-source model running on your machine through [Ollama](https://ollama.com). The default fallback reads text-based PDFs with rules and writes drafts from templates.
 
 ```bash
 ollama pull qwen2.5:7b   # about 4.7 GB
@@ -32,7 +32,9 @@ ollama serve
 
 ### Optional: real test emails
 
-Without mail settings, the send step shows a preview. To send a real test email to your own inbox, copy `.env.example` to `.env.local` and fill in the SMTP values (for example, Gmail with an app password). Set `SESSION_SECRET` to any long random string.
+Without mail settings, the send step shows a preview. To send a real test email to your own inbox, copy `.env.example` to `.env.local`, fill in the SMTP values (for example, Gmail with an app password), and set `SESSION_SECRET` to a long random string. Click **Send test to me**, enter your address, and follow the confirmation link in your inbox. Then click **Send test to me** again. A test email reached the author’s inbox on 6 December 2026.
+
+For `pnpm build` followed by `pnpm start`, set and keep a `SESSION_SECRET` in `.env.local` so local sign-in works across restarts.
 
 ## Try it in five minutes
 
@@ -40,7 +42,8 @@ Without mail settings, the send step shows a preview. To send a real test email 
 2. On **Founders**, open **Pranay Prateek at SigNoz**. Check the shared college and its source.
 3. Choose **Draft email**. Check the citation for each sentence.
 4. Choose **Preview test email**.
-5. Open **Data** to see the email results and the evidence for each fact.
+5. Open **Pipeline** to review the test event and try the manual outreach stages. Moving a card to **Sent** creates day 4 and day 9 reminders.
+6. Open **Data** to see the email results and the evidence for each fact.
 
 On a fresh profile, choose **Use Ayaan’s sample profile** to see a match without shared background. Open **Asad Khan at TestMu AI**. The founder drawer connects Ayaan’s browser-testing project to TestMu’s Playwright cloud, and the draft leads with that same project.
 
