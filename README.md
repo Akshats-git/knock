@@ -12,9 +12,9 @@ Knock helps an engineering student in India find founders of startups they would
 
 | | |
 | --- | --- |
-| Sample | 60 founders at 31 Indian startups, 196 facts, each with a source link, a copied excerpt and a checked date |
-| Founder emails | 35 of 60 (58%) published by the founder or company, or accepted by the mail server. 24 sit on catch-all domains, where no mailbox check can confirm an address. One was rejected. |
-| How | Published sources first, then the company's address format, then a mailbox check through Hunter's free verifier (port 25 is blocked at home). 49 checks, 24.5 free credits, $0 spent, no founder ever emailed. |
+| Sample | 69 founders at 36 Indian startups in eight cities, 226 facts, each with a source link, a copied excerpt and a checked date |
+| Founder emails | 43 of 69 (62%) published by the founder or company (8) or accepted by the mail server (35). 25 sit on catch-all domains, where no mailbox check can confirm an address; the app gives the student a next step for each. One was rejected. |
+| How | An automated search of 4,840 cited and company pages for addresses founders published, then the company's address format, then a mailbox check through Hunter's free verifier (port 25 is blocked at home). 61 checks, 30.5 free credits, $0 spent, no founder ever emailed. |
 | Cost per 1,000 lookups | $0 for published sources and guesses, about $8 to check one guess per founder, about $49 for Hunter search plus checks. Human review (about 33 hours) costs more than any vendor. |
 | Tests | 37 unit tests and 6 browser tests |
 
@@ -53,7 +53,7 @@ No database is needed: seed data ships in the repo, and each account's state is 
 
 ## How it works
 
-- **Data** (`src/data/seed.ts`): 31 hand-picked companies, 60 founders and 196 facts. Each fact has a source URL, an excerpt and a checked date.
+- **Data** (`src/data/seed.ts`): 36 hand-picked companies, 69 founders and 226 facts. Each fact has a source URL, an excerpt and a checked date.
   - On 6 Dec every excerpt was re-checked against its live page. Facts that no reachable source supported were removed.
   - A fact is attributed to one founder only if the sentence names that founder, never from a team's combined history.
   - The YC directory helped identify companies, and 24 facts cite YC pages. A Wellfound lead surfaced Richpanel and a LinkedIn lead surfaced Rocketlane. The [hiring lead review](src/data/hiring-leads.json) pairs each discovery link with the employer listing and a founder-authored contact source. Richpanel’s own board corroborated senior Bengaluru roles. The internship stayed unconfirmed.

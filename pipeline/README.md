@@ -73,3 +73,12 @@ two repeated addresses already found for Pranay Prateek and Amit RG. It missed t
 addresses: Rocketlane's article sits outside the 150-page cap, and SigNoz's privacy page is not in
 its sitemap. So on company sites the search found 2 of 4 known addresses, plus 1 new one. Hits are
 read by a person and recorded in `src/data/page-review.json` before the app shows them as published.
+
+## Batch added 7 December
+
+`out-2026-12-07/` holds nine founders at five companies outside Bengaluru (Skyroot Aerospace and
+Darwinbox in Hyderabad, Chargebee in Chennai, TestMu AI in Noida, Mindtickle in Pune), added because
+25 of the first 31 companies were in Bengaluru. Hunter accepted seven at first run (11 checks). Naga
+Bharath Daka's first@ and first.last@ were rejected. One more check on the name he goes by, bharath@,
+was accepted, so the pipeline now tries a middle name for three-part names. Mindtickle's domain is
+catch-all. The published-address search read 660 pages for these companies and found nothing.
