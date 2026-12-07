@@ -1,0 +1,642 @@
+[
+  {
+    "personId": "pranay-prateek",
+    "name": "Pranay Prateek",
+    "companyId": "signoz",
+    "domain": "signoz.io",
+    "sources": [
+      "https://ycombinator.com/companies/signoz",
+      "https://techcrunch.com/2023/09/28/open-source-datadog-rival-signoz-lands-on-the-cloud-with-6-5m-investment",
+      "https://www.ycombinator.com/companies/signoz/jobs"
+    ]
+  },
+  {
+    "personId": "ankit-nayan",
+    "name": "Ankit Nayan",
+    "companyId": "signoz",
+    "domain": "signoz.io",
+    "sources": [
+      "https://dev.to/ankitnayan_33",
+      "https://techcrunch.com/2023/09/28/open-source-datadog-rival-signoz-lands-on-the-cloud-with-6-5m-investment",
+      "https://www.ycombinator.com/companies/signoz/jobs",
+      "https://ycombinator.com/companies/signoz"
+    ]
+  },
+  {
+    "personId": "vamsi-kurama",
+    "name": "Vamsi Kurama",
+    "companyId": "plane",
+    "domain": "plane.so",
+    "sources": [
+      "https://www.indianstartuptimes.com/startup-deep-dive/plane-deep-dive/",
+      "https://plane.so/careers",
+      "https://plane.so/blog/how-we-got-to-20k-github-stars"
+    ]
+  },
+  {
+    "personId": "vihar-kurama",
+    "name": "Vihar Kurama",
+    "companyId": "plane",
+    "domain": "plane.so",
+    "sources": [
+      "https://www.indianstartuptimes.com/startup-deep-dive/plane-deep-dive/",
+      "https://plane.so/careers",
+      "https://plane.so/blog/how-we-got-to-20k-github-stars"
+    ]
+  },
+  {
+    "personId": "soham-ganatra",
+    "name": "Soham Ganatra",
+    "companyId": "composio",
+    "domain": "composio.dev",
+    "sources": [
+      "https://analyticsindiamag.com/it-services/iit-bombay-duo-builds-platform-to-create-devin-like-ai-agents-effortlessly/",
+      "https://lsvp.com/stories/investing-in-composio-building-the-backbone-of-ai-agent-intelligence/",
+      "https://india.entrepreneur.com/news-and-trends/composio-raises-usd-25-mn-from-lightspeed-to-advance/494938"
+    ]
+  },
+  {
+    "personId": "karan-vaidya",
+    "name": "Karan Vaidya",
+    "companyId": "composio",
+    "domain": "composio.dev",
+    "sources": [
+      "https://analyticsindiamag.com/it-services/iit-bombay-duo-builds-platform-to-create-devin-like-ai-agents-effortlessly/",
+      "https://lsvp.com/stories/investing-in-composio-building-the-backbone-of-ai-agent-intelligence/",
+      "https://latent.space/wiki/karan-vaidya/",
+      "https://india.entrepreneur.com/news-and-trends/composio-raises-usd-25-mn-from-lightspeed-to-advance/494938"
+    ]
+  },
+  {
+    "personId": "abhishek-nayak",
+    "name": "Abhishek Nayak",
+    "companyId": "appsmith",
+    "domain": "appsmith.com",
+    "sources": [
+      "https://morganperry.substack.com/p/devtools-brew-66-building-appsmith",
+      "https://www.sacra.com/research/abhishek-nayak-appsmith-open-source-internal-tools",
+      "https://inc42.com/?p=306069"
+    ]
+  },
+  {
+    "personId": "arpit-mohan",
+    "name": "Arpit Mohan",
+    "companyId": "appsmith",
+    "domain": "appsmith.com",
+    "sources": [
+      "https://www.infoq.com/fr/profile/Arpit-Mohan",
+      "https://www.sacra.com/research/abhishek-nayak-appsmith-open-source-internal-tools",
+      "https://inc42.com/?p=306069"
+    ]
+  },
+  {
+    "personId": "nikhil-nandagopal",
+    "name": "Nikhil Nandagopal",
+    "companyId": "appsmith",
+    "domain": "appsmith.com",
+    "sources": [
+      "https://www.flagsmith.com/podcast/appsmith",
+      "https://inc42.com/?p=306069"
+    ]
+  },
+  {
+    "personId": "liyas-thomas",
+    "name": "Liyas Thomas",
+    "companyId": "hoppscotch",
+    "domain": "hoppscotch.io",
+    "sources": [
+      "https://venturebeat.com/business/how-hoppscotch-is-building-an-open-source-api-development-ecosystem",
+      "https://dev.to/liyasthomas/i-created-postwoman-an-online-open-source-api-request-builder-41md",
+      "https://www.indiehackers.com/product/postwoman/hoppscotch-raises-3m-in-seed-funding--Mrv9dsV3UZsbIDi2iWP"
+    ]
+  },
+  {
+    "personId": "maitreya-wagh",
+    "name": "Maitreya Wagh",
+    "companyId": "bolna",
+    "domain": "bolna.ai",
+    "sources": [
+      "https://inc42.com/startups/how-bolna-ai-is-helping-enterprises-to-win-the-voice-ai-race/",
+      "https://techcrunch.com/2026/01/20/bolna-nabs-6-3-million-from-general-catalyst-for-its-india-focused-voice-orchestration-platform/",
+      "https://www.ycombinator.com/companies/bolna-ai"
+    ]
+  },
+  {
+    "personId": "prateek-sachan",
+    "name": "Prateek Sachan",
+    "companyId": "bolna",
+    "domain": "bolna.ai",
+    "sources": [
+      "https://inc42.com/startups/how-bolna-ai-is-helping-enterprises-to-win-the-voice-ai-race/",
+      "https://www.ycombinator.com/companies/bolna-ai",
+      "https://techcrunch.com/2026/01/20/bolna-nabs-6-3-million-from-general-catalyst-for-its-india-focused-voice-orchestration-platform/"
+    ]
+  },
+  {
+    "personId": "pratyush-kumar",
+    "name": "Pratyush Kumar",
+    "companyId": "sarvam",
+    "domain": "sarvam.ai",
+    "sources": [
+      "https://www.digit.in/news/general/who-is-pratyush-kumar-how-sarvam-ai-is-outpacing-google-gemini-and-chatgpt-in-india-under-his-leadership.html",
+      "https://www.businesstoday.in/technology/news/story/meet-the-minds-behind-sarvam-ai-how-pratyush-kumar-and-vivek-raghavan-are-building-indias-sovereign-ai-stack-515472-2026-02-10",
+      "https://techcrunch.com/2023/12/06/indias-sarvam-ai-raises-41-million-from-lightspeed-khosla-peak-xv"
+    ]
+  },
+  {
+    "personId": "vivek-raghavan",
+    "name": "Vivek Raghavan",
+    "companyId": "sarvam",
+    "domain": "sarvam.ai",
+    "sources": [
+      "https://www.businesstoday.in/technology/news/story/meet-the-minds-behind-sarvam-ai-how-pratyush-kumar-and-vivek-raghavan-are-building-indias-sovereign-ai-stack-515472-2026-02-10",
+      "https://www.freepressjournal.in/business/who-is-vivek-raghavan-the-sarvam-ai-co-founder-named-among-times-100-most-influential-leaders-in-ai",
+      "https://www.sarvam.ai/about-us",
+      "https://techcrunch.com/2023/12/06/indias-sarvam-ai-raises-41-million-from-lightspeed-khosla-peak-xv"
+    ]
+  },
+  {
+    "personId": "sudarshan-kamath",
+    "name": "Sudarshan Kamath",
+    "companyId": "smallest",
+    "domain": "smallest.ai",
+    "sources": [
+      "https://smallest.ai/author/sudarshan-kamath",
+      "https://inc42.com/?p=546234",
+      "https://inc42.com/?p=566678",
+      "https://entrackr.com/snippets/smallestai-raises-8-mn-in-seed-funding-led-by-sierra-ventures-10600511"
+    ]
+  },
+  {
+    "personId": "akshat-mandloi",
+    "name": "Akshat Mandloi",
+    "companyId": "smallest",
+    "domain": "smallest.ai",
+    "sources": [
+      "https://www.sierraventures.com/content/sierra-ventures-our-early-stage-investment-in-smallest-ai?hsLang=en",
+      "https://inc42.com/?p=566678",
+      "https://entrackr.com/snippets/smallestai-raises-8-mn-in-seed-funding-led-by-sierra-ventures-10600511"
+    ]
+  },
+  {
+    "personId": "prukalpa-sankar",
+    "name": "Prukalpa Sankar",
+    "companyId": "atlan",
+    "domain": "atlan.com",
+    "sources": [
+      "https://www.ntu.edu.sg/alumni/alumni-stories-news/detail/ntu-bus-ride-led-to-global-data-company",
+      "https://atlan.com/authors/prukalpa-sankar.md",
+      "https://techcrunch.com/2019/07/01/atlan-socialcops"
+    ]
+  },
+  {
+    "personId": "varun-banka",
+    "name": "Varun Banka",
+    "companyId": "atlan",
+    "domain": "atlan.com",
+    "sources": [
+      "https://www.ntu.edu.sg/alumni/alumni-stories-news/detail/ntu-bus-ride-led-to-global-data-company",
+      "https://atlan.com/authors/prukalpa-sankar.md",
+      "https://techcrunch.com/2019/07/01/atlan-socialcops"
+    ]
+  },
+  {
+    "personId": "akash-anand",
+    "name": "Akash Anand",
+    "companyId": "clueso",
+    "domain": "clueso.io",
+    "sources": [
+      "https://yourstory.com/2026/10/agentic-video-startup-clueso-raises-series-a-funding",
+      "https://yourstory.com/2025/01/yc-backed-startup-clueso-transfoms-raw-footage-instructional-videos",
+      "https://ycombinator.com/companies/clueso"
+    ]
+  },
+  {
+    "personId": "neel-balar",
+    "name": "Neel Balar",
+    "companyId": "clueso",
+    "domain": "clueso.io",
+    "sources": [
+      "https://ycombinator.com/companies/clueso",
+      "https://yourstory.com/2026/10/agentic-video-startup-clueso-raises-series-a-funding",
+      "https://yourstory.com/2025/01/yc-backed-startup-clueso-transfoms-raw-footage-instructional-videos"
+    ]
+  },
+  {
+    "personId": "prajwal-prakash",
+    "name": "Prajwal Prakash",
+    "companyId": "clueso",
+    "domain": "clueso.io",
+    "sources": [
+      "https://ycombinator.com/companies/clueso",
+      "https://yourstory.com/2026/10/agentic-video-startup-clueso-raises-series-a-funding",
+      "https://yourstory.com/2025/01/yc-backed-startup-clueso-transfoms-raw-footage-instructional-videos"
+    ]
+  },
+  {
+    "personId": "arko-c",
+    "name": "Arko C",
+    "companyId": "pipeshift",
+    "domain": "pipeshift.com",
+    "sources": [
+      "https://ycombinator.com/companies/pipeshift",
+      "https://india.entrepreneur.com/news-and-trends/ai-infrastructure-startup-pipeshift-raises-usd-25-mn/486057"
+    ]
+  },
+  {
+    "personId": "enrique-ferrao",
+    "name": "Enrique Ferrao",
+    "companyId": "pipeshift",
+    "domain": "pipeshift.com",
+    "sources": [
+      "https://ycombinator.com/companies/pipeshift",
+      "https://india.entrepreneur.com/news-and-trends/ai-infrastructure-startup-pipeshift-raises-usd-25-mn/486057"
+    ]
+  },
+  {
+    "personId": "rishabh-goel",
+    "name": "Rishabh Goel",
+    "companyId": "dodo",
+    "domain": "dodopayments.com",
+    "sources": [
+      "https://dodopayments.com/blogs/dodo-payments-raises-1-1m-to-simplify-global-payments"
+    ]
+  },
+  {
+    "personId": "ayush-agarwal",
+    "name": "Ayush Agarwal",
+    "companyId": "dodo",
+    "domain": "dodopayments.com",
+    "sources": [
+      "https://dodopayments.com/blogs/dodo-payments-raises-1-1m-to-simplify-global-payments"
+    ]
+  },
+  {
+    "personId": "soumyadeep-mukherjee",
+    "name": "Soumyadeep Mukherjee",
+    "companyId": "dashtoon",
+    "domain": "dashtoon.com",
+    "sources": [
+      "https://cypher.analyticsindiamag.com/speakers/soumyadeep-mukherjee",
+      "https://startupsmagazine.co.uk/article-dashtoon-secures-5m-bring-comic-creation-masses"
+    ]
+  },
+  {
+    "personId": "lalith-gudipati",
+    "name": "Lalith Gudipati",
+    "companyId": "dashtoon",
+    "domain": "dashtoon.com",
+    "sources": [
+      "https://techcrunch.com/2023/11/02/dashtoon/",
+      "https://startupsmagazine.co.uk/article-dashtoon-secures-5m-bring-comic-creation-masses"
+    ]
+  },
+  {
+    "personId": "arun-vinayak",
+    "name": "Arun Vinayak",
+    "companyId": "exponent",
+    "domain": "exponent.energy",
+    "sources": [
+      "https://inc42.com/?p=264970",
+      "https://india.entrepreneur.com/news-and-trends/the-transformer-arun-vinayak-co-founder-and-ceo-exponent/469706",
+      "https://businesstoday.in/technology/startups/story/exponent-energy-bags-rs-200-crore-funding-as-it-pivots-from-charging-startup-to-energy-company-535902-2026-06-10"
+    ]
+  },
+  {
+    "personId": "sanjay-byalal",
+    "name": "Sanjay Byalal",
+    "companyId": "exponent",
+    "domain": "exponent.energy",
+    "sources": [
+      "https://inc42.com/?p=264970",
+      "https://businesstoday.in/technology/startups/story/exponent-energy-bags-rs-200-crore-funding-as-it-pivots-from-charging-startup-to-energy-company-535902-2026-06-10"
+    ]
+  },
+  {
+    "personId": "sharad-sanghi",
+    "name": "Sharad Sanghi",
+    "companyId": "neysa",
+    "domain": "neysa.ai",
+    "sources": [
+      "https://acr.iitbombay.org/?p=18392",
+      "https://techcrunch.com/2024/10/21/indias-neysa-bags-30m-to-compete-with-global-ai-hyperscalers"
+    ]
+  },
+  {
+    "personId": "anindya-das",
+    "name": "Anindya Das",
+    "companyId": "neysa",
+    "domain": "neysa.ai",
+    "sources": [
+      "https://techcrunch.com/2024/10/21/indias-neysa-bags-30m-to-compete-with-global-ai-hyperscalers",
+      "https://analyticsindiamag.com/ai-startups/neysa-rejects-the-ai-divide-as-it-takes-on-big-cloud-with-20000-gpus"
+    ]
+  },
+  {
+    "personId": "ganesh-gopalan",
+    "name": "Ganesh Gopalan",
+    "companyId": "gnani",
+    "domain": "gnani.ai",
+    "sources": [
+      "https://india.entrepreneur.com/news-and-trends/gnaniai-raises-inr-68-cr-funding-led-by-aavishkaar-capital/503754"
+    ]
+  },
+  {
+    "personId": "ananth-nagaraj",
+    "name": "Ananth Nagaraj",
+    "companyId": "gnani",
+    "domain": "gnani.ai",
+    "sources": [
+      "https://india.entrepreneur.com/news-and-trends/gnaniai-raises-inr-68-cr-funding-led-by-aavishkaar-capital/503754"
+    ]
+  },
+  {
+    "personId": "ashutosh-singh",
+    "name": "Ashutosh Singh",
+    "companyId": "revrag",
+    "domain": "revrag.ai",
+    "sources": [
+      "https://dealroom.co/news/162269-revrag-ai-raises-2-5m-seed-to-put-ai-relationship-managers-inside-lender/"
+    ]
+  },
+  {
+    "personId": "anuj-rathi",
+    "name": "Anuj Rathi",
+    "companyId": "profound",
+    "domain": "profound.me",
+    "sources": [
+      "https://inc42.com/buzz/ex-delhivery-cleartrip-execs-launch-profound-to-bring-ai-powered-professional-support-for-individuals/",
+      "https://india.entrepreneur.com/business-news/former-swiggy-and-zomato-leaders-launch-profound"
+    ]
+  },
+  {
+    "personId": "prashant-parashar",
+    "name": "Prashant Parashar",
+    "companyId": "profound",
+    "domain": "profound.me",
+    "sources": [
+      "https://inc42.com/buzz/ex-delhivery-cleartrip-execs-launch-profound-to-bring-ai-powered-professional-support-for-individuals/",
+      "https://india.entrepreneur.com/business-news/former-swiggy-and-zomato-leaders-launch-profound"
+    ]
+  },
+  {
+    "personId": "amit-rg",
+    "name": "Amit RG",
+    "companyId": "richpanel",
+    "domain": "richpanel.com",
+    "sources": [
+      "https://surge.peakxv.com/companies/richpanel",
+      "https://www.richpanel.com/careers",
+      "https://www.richpanel.com/careers/distinguished-full-stack-engineer",
+      "https://inc42.com/company/richpanel/funding/",
+      "https://www.richpanel.com/company/about"
+    ]
+  },
+  {
+    "personId": "srikrishnan-ganesan",
+    "name": "Srikrishnan Ganesan",
+    "companyId": "rocketlane",
+    "domain": "rocketlane.com",
+    "sources": [
+      "https://blog.rocketlane.com/press/customer-onboarding-innovator-rocketlane-closes-18-million-series-a-funding-round",
+      "https://blog.rocketlane.com/press/ai-in-psa",
+      "https://careers.kula.ai/rocketlane/51310-lead-fullstack?jobs=true",
+      "https://www.rocketlane.com/blogs/series-b"
+    ]
+  },
+  {
+    "personId": "nikunj-bajaj",
+    "name": "Nikunj Bajaj",
+    "companyId": "truefoundry",
+    "domain": "truefoundry.com",
+    "sources": [
+      "https://techcrunch.com/2022/09/19/meta-alumni-startup-truefoundry-seed-funding-sequoia-surge-machine-learning/",
+      "https://techcrunch.com/2025/02/06/intel-capital-fuels-truefoundrys-19m-funding-to-help-boost-ai-deployments-at-scale/",
+      "https://www.truefoundry.com/careers"
+    ]
+  },
+  {
+    "personId": "abhishek-choudhary",
+    "name": "Abhishek Choudhary",
+    "companyId": "truefoundry",
+    "domain": "truefoundry.com",
+    "sources": [
+      "https://techcrunch.com/2022/09/19/meta-alumni-startup-truefoundry-seed-funding-sequoia-surge-machine-learning/",
+      "https://techcrunch.com/2025/02/06/intel-capital-fuels-truefoundrys-19m-funding-to-help-boost-ai-deployments-at-scale/",
+      "https://www.truefoundry.com/careers"
+    ]
+  },
+  {
+    "personId": "anuraag-gutgutia",
+    "name": "Anuraag Gutgutia",
+    "companyId": "truefoundry",
+    "domain": "truefoundry.com",
+    "sources": [
+      "https://techcrunch.com/2022/09/19/meta-alumni-startup-truefoundry-seed-funding-sequoia-surge-machine-learning/",
+      "https://www.truefoundry.com/careers",
+      "https://techcrunch.com/2025/02/06/intel-capital-fuels-truefoundrys-19m-funding-to-help-boost-ai-deployments-at-scale/"
+    ]
+  },
+  {
+    "personId": "manish-jethani",
+    "name": "Manish Jethani",
+    "companyId": "hevo",
+    "domain": "hevodata.com",
+    "sources": [
+      "https://techcrunch.com/?p=2023230",
+      "https://yourstory.com/2019/10/funding-hevo-data-sequoia-capital-chiratae-ventures-startup",
+      "https://hevodata.com/careers/"
+    ]
+  },
+  {
+    "personId": "sourabh-agarwal",
+    "name": "Sourabh Agarwal",
+    "companyId": "hevo",
+    "domain": "hevodata.com",
+    "sources": [
+      "https://techcrunch.com/?p=2023230",
+      "https://yourstory.com/2019/10/funding-hevo-data-sequoia-capital-chiratae-ventures-startup",
+      "https://hevodata.com/careers/"
+    ]
+  },
+  {
+    "personId": "amritanshu-jain",
+    "name": "Amritanshu Jain",
+    "companyId": "simplismart",
+    "domain": "simplismart.ai",
+    "sources": [
+      "https://techcrunch.com/2026/10/27/nvidia-backs-indian-startup-helping-companies-run-ai-models-with-fewer-gpus"
+    ]
+  },
+  {
+    "personId": "devansh-ghatak",
+    "name": "Devansh Ghatak",
+    "companyId": "simplismart",
+    "domain": "simplismart.ai",
+    "sources": [
+      "https://techcrunch.com/2026/10/27/nvidia-backs-indian-startup-helping-companies-run-ai-models-with-fewer-gpus",
+      "https://yourstory.com/2024/10/simplismart-bags-7-million-series-a-funding-round-led-by-accel"
+    ]
+  },
+  {
+    "personId": "abhimanyu-saxena",
+    "name": "Abhimanyu Saxena",
+    "companyId": "scaler",
+    "domain": "scaler.com",
+    "sources": [
+      "https://blogs.iiit.ac.in/scaler/"
+    ]
+  },
+  {
+    "personId": "anshuman-singh",
+    "name": "Anshuman Singh",
+    "companyId": "scaler",
+    "domain": "scaler.com",
+    "sources": [
+      "https://blogs.iiit.ac.in/scaler/"
+    ]
+  },
+  {
+    "personId": "girish-redekar",
+    "name": "Girish Redekar",
+    "companyId": "sprinto",
+    "domain": "sprinto.com",
+    "sources": [
+      "https://standout.work/companies/sprinto",
+      "https://techcrunch.com/2024/04/09/sprinto-funding-security-compliance-management/",
+      "https://jobs.lever.co/Sprinto"
+    ]
+  },
+  {
+    "personId": "raghuveer-kancherla",
+    "name": "Raghuveer Kancherla",
+    "companyId": "sprinto",
+    "domain": "sprinto.com",
+    "sources": [
+      "https://standout.work/companies/sprinto",
+      "https://techcrunch.com/2024/04/09/sprinto-funding-security-compliance-management/",
+      "https://jobs.lever.co/Sprinto"
+    ]
+  },
+  {
+    "personId": "akash-sinha",
+    "name": "Akash Sinha",
+    "companyId": "cashfree",
+    "domain": "cashfree.com",
+    "sources": [
+      "https://yourstory.com/2021/01/product-roadmap-hyperlocal-digital-payment-cashfree-fintech-startup",
+      "https://kr-asia.com/cashfree-is-making-life-easier-for-online-companies-in-india-startup-stories",
+      "https://www.cashfree.com/careers/",
+      "https://www.ycombinator.com/companies/cashfree-payments"
+    ]
+  },
+  {
+    "personId": "reeju-datta",
+    "name": "Reeju Datta",
+    "companyId": "cashfree",
+    "domain": "cashfree.com",
+    "sources": [
+      "https://yourstory.com/2021/01/product-roadmap-hyperlocal-digital-payment-cashfree-fintech-startup",
+      "https://kr-asia.com/cashfree-is-making-life-easier-for-online-companies-in-india-startup-stories",
+      "https://www.cashfree.com/careers/",
+      "https://www.ycombinator.com/companies/cashfree-payments"
+    ]
+  },
+  {
+    "personId": "tanmai-gopal",
+    "name": "Tanmai Gopal",
+    "companyId": "hasura",
+    "domain": "hasura.io",
+    "sources": [
+      "https://acr.iitm.ac.in/shri-tanmai-gopal-dd-cs-12-head-engineering-co-founder-hasura-core-tech-startup/",
+      "https://analyticsindiamag.com/ai-news-updates/nexus-venture-partners-backed-hasura-raises-25mn-series-b-funding",
+      "https://india.entrepreneur.com/en-in/technology/revolutionising-access-to-instant-and-secure-data/363824"
+    ]
+  },
+  {
+    "personId": "rajoshi-ghosh",
+    "name": "Rajoshi Ghosh",
+    "companyId": "hasura",
+    "domain": "hasura.io",
+    "sources": [
+      "https://india.entrepreneur.com/en-in/technology/revolutionising-access-to-instant-and-secure-data/363824",
+      "https://analyticsindiamag.com/ai-news-updates/nexus-venture-partners-backed-hasura-raises-25mn-series-b-funding"
+    ]
+  },
+  {
+    "personId": "sarthak-jain",
+    "name": "Sarthak Jain",
+    "companyId": "nanonets",
+    "domain": "nanonets.com",
+    "sources": [
+      "https://mjf.world/portfolio/sarthak-jain/",
+      "https://yourstory.com/2022/02/startup-funding-nanonets-10m-elevation-capital-global-enterprises-automate-document-workflows",
+      "https://www.ycombinator.com/companies/nanonets",
+      "https://www.ycombinator.com/companies/nanonets/jobs"
+    ]
+  },
+  {
+    "personId": "prathamesh-juvatkar",
+    "name": "Prathamesh Juvatkar",
+    "companyId": "nanonets",
+    "domain": "nanonets.com",
+    "sources": [
+      "https://yourstory.com/2022/02/startup-funding-nanonets-10m-elevation-capital-global-enterprises-automate-document-workflows",
+      "https://www.ycombinator.com/companies/nanonets",
+      "https://www.ycombinator.com/companies/nanonets/jobs"
+    ]
+  },
+  {
+    "personId": "mukund-jha",
+    "name": "Mukund Jha",
+    "companyId": "emergent",
+    "domain": "emergent.sh",
+    "sources": [
+      "https://techcrunch.com/2026/07/15/indian-ai-coding-startup-emergent-becomes-a-unicorn-just-over-a-year-after-launch/",
+      "https://techcrunch.com/2025/09/24/emergent-raises-23m-from-lightspeed-to-let-consumers-build-apps/",
+      "https://www.ycombinator.com/companies/emergent/jobs"
+    ]
+  },
+  {
+    "personId": "madhav-jha",
+    "name": "Madhav Jha",
+    "companyId": "emergent",
+    "domain": "emergent.sh",
+    "sources": [
+      "https://techcrunch.com/2026/07/15/indian-ai-coding-startup-emergent-becomes-a-unicorn-just-over-a-year-after-launch/",
+      "https://techcrunch.com/2025/09/24/emergent-raises-23m-from-lightspeed-to-let-consumers-build-apps/",
+      "https://www.ycombinator.com/companies/emergent/jobs"
+    ]
+  },
+  {
+    "personId": "varun-sharma",
+    "name": "Varun Sharma",
+    "companyId": "enterpret",
+    "domain": "enterpret.com",
+    "sources": [
+      "https://yourstory.com/2024/12/ai-startup-enterpret-raises-208-million-series-a-canaan-partners",
+      "https://job-boards.greenhouse.io/enterpret"
+    ]
+  },
+  {
+    "personId": "arnav-sharma",
+    "name": "Arnav Sharma",
+    "companyId": "enterpret",
+    "domain": "enterpret.com",
+    "sources": [
+      "https://yourstory.com/2024/12/ai-startup-enterpret-raises-208-million-series-a-canaan-partners",
+      "https://job-boards.greenhouse.io/enterpret"
+    ]
+  },
+  {
+    "personId": "rahul-sasi",
+    "name": "Rahul Sasi",
+    "companyId": "cloudsek",
+    "domain": "cloudsek.com",
+    "sources": [
+      "https://www.cloudsek.com/about-us",
+      "https://www.onmanorama.com/news/business/2026/02/02/us-visa-denied-kerala-b-tech-dropout-cybersecurity-state-connecticut-rahul-sasi-cloudsek.html",
+      "https://job-boards.greenhouse.io/cloudsek"
+    ]
+  }
+]

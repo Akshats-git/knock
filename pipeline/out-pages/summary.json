@@ -1,0 +1,204 @@
+{
+  "founders": 60,
+  "domains": 31,
+  "pagesScanned": 4180,
+  "foundersWithHit": 3,
+  "hits": 3,
+  "matchesKnownAddress": [
+    "amit-rg",
+    "pranay-prateek",
+    "sourabh-agarwal"
+  ],
+  "minutes": 10.9,
+  "runDate": "2026-12-07",
+  "perDomain": [
+    {
+      "domain": "signoz.io",
+      "pagesScanned": 154,
+      "blogHosts": [],
+      "hits": 1
+    },
+    {
+      "domain": "plane.so",
+      "pagesScanned": 152,
+      "blogHosts": [],
+      "hits": 0
+    },
+    {
+      "domain": "composio.dev",
+      "pagesScanned": 154,
+      "blogHosts": [],
+      "hits": 0
+    },
+    {
+      "domain": "appsmith.com",
+      "pagesScanned": 154,
+      "blogHosts": [],
+      "hits": 0
+    },
+    {
+      "domain": "hoppscotch.io",
+      "pagesScanned": 45,
+      "blogHosts": [],
+      "hits": 0
+    },
+    {
+      "domain": "bolna.ai",
+      "pagesScanned": 153,
+      "blogHosts": [],
+      "hits": 0
+    },
+    {
+      "domain": "sarvam.ai",
+      "pagesScanned": 153,
+      "blogHosts": [],
+      "hits": 0
+    },
+    {
+      "domain": "smallest.ai",
+      "pagesScanned": 153,
+      "blogHosts": [],
+      "hits": 0
+    },
+    {
+      "domain": "atlan.com",
+      "pagesScanned": 152,
+      "blogHosts": [],
+      "hits": 0
+    },
+    {
+      "domain": "clueso.io",
+      "pagesScanned": 153,
+      "blogHosts": [],
+      "hits": 0
+    },
+    {
+      "domain": "pipeshift.com",
+      "pagesScanned": 25,
+      "blogHosts": [],
+      "hits": 0
+    },
+    {
+      "domain": "dodopayments.com",
+      "pagesScanned": 151,
+      "blogHosts": [],
+      "hits": 0
+    },
+    {
+      "domain": "dashtoon.com",
+      "pagesScanned": 152,
+      "blogHosts": [],
+      "hits": 0
+    },
+    {
+      "domain": "exponent.energy",
+      "pagesScanned": 42,
+      "blogHosts": [],
+      "hits": 0
+    },
+    {
+      "domain": "neysa.ai",
+      "pagesScanned": 153,
+      "blogHosts": [],
+      "hits": 0
+    },
+    {
+      "domain": "gnani.ai",
+      "pagesScanned": 151,
+      "blogHosts": [],
+      "hits": 0
+    },
+    {
+      "domain": "revrag.ai",
+      "pagesScanned": 151,
+      "blogHosts": [],
+      "hits": 0
+    },
+    {
+      "domain": "profound.me",
+      "pagesScanned": 97,
+      "blogHosts": [],
+      "hits": 0
+    },
+    {
+      "domain": "richpanel.com",
+      "pagesScanned": 154,
+      "blogHosts": [],
+      "hits": 1
+    },
+    {
+      "domain": "rocketlane.com",
+      "pagesScanned": 153,
+      "blogHosts": [
+        "blog.rocketlane.com"
+      ],
+      "hits": 0
+    },
+    {
+      "domain": "truefoundry.com",
+      "pagesScanned": 153,
+      "blogHosts": [],
+      "hits": 0
+    },
+    {
+      "domain": "hevodata.com",
+      "pagesScanned": 153,
+      "blogHosts": [],
+      "hits": 1
+    },
+    {
+      "domain": "simplismart.ai",
+      "pagesScanned": 151,
+      "blogHosts": [],
+      "hits": 0
+    },
+    {
+      "domain": "scaler.com",
+      "pagesScanned": 151,
+      "blogHosts": [],
+      "hits": 0
+    },
+    {
+      "domain": "sprinto.com",
+      "pagesScanned": 3,
+      "blogHosts": [],
+      "hits": 0
+    },
+    {
+      "domain": "cashfree.com",
+      "pagesScanned": 153,
+      "blogHosts": [],
+      "hits": 0
+    },
+    {
+      "domain": "hasura.io",
+      "pagesScanned": 152,
+      "blogHosts": [],
+      "hits": 0
+    },
+    {
+      "domain": "nanonets.com",
+      "pagesScanned": 154,
+      "blogHosts": [],
+      "hits": 0
+    },
+    {
+      "domain": "emergent.sh",
+      "pagesScanned": 153,
+      "blogHosts": [],
+      "hits": 0
+    },
+    {
+      "domain": "enterpret.com",
+      "pagesScanned": 152,
+      "blogHosts": [],
+      "hits": 0
+    },
+    {
+      "domain": "cloudsek.com",
+      "pagesScanned": 153,
+      "blogHosts": [],
+      "hits": 0
+    }
+  ]
+}

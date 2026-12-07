@@ -54,3 +54,22 @@ founder's candidates were both rejected. The SigNoz pair stayed published. Rocke
 also passed the check, which serves as a positive control. These files replaced `src/data/contacts.json`
 and `src/data/email-sample.json`. The app still shows a published source first, with the mailbox result
 added to the note.
+
+## Published-address search, 7 December
+
+`founder_pages.py` repeats the manual follow-up automatically and spends no credits. For each
+founder it reads the pages already cited in the seed and up to 150 pages from the company's own
+sitemaps (blog, author and about pages first), when robots.txt allows. LinkedIn, Wellfound and
+GitHub are skipped. A hit is an address at the company domain that matches the founder's name.
+
+```bash
+npx tsx scripts/export-sources.ts
+pipeline/.venv/bin/python pipeline/founder_pages.py pipeline/out-pages/founders.json --known data/private/contacts.json
+```
+
+The run read 4,180 pages across 31 domains in 11 minutes and returned three hits, all correct.
+One was new: Hevo's author page for its co-founder and CTO links his work address. The other
+two repeated addresses already found for Pranay Prateek and Amit RG. It missed two known company-site
+addresses: Rocketlane's article sits outside the 150-page cap, and SigNoz's privacy page is not in
+its sitemap. So on company sites the search found 2 of 4 known addresses, plus 1 new one. Hits are
+read by a person and recorded in `src/data/page-review.json` before the app shows them as published.
