@@ -3,6 +3,35 @@ import { startConfirmed } from "./helpers";
 
 test.use({ baseURL: process.env.KNOCK_TEST_URL || "http://localhost:3000" });
 
+test("the CV attachment sits above the aligned draft actions", async ({ page }) => {
+  await page.route("**/api/parse-cv", route => route.fulfill({ json: { profile: {} } }));
+  await page.route("**/api/draft", route => route.fulfill({ json: {
+    subject: "Test subject", body: "Test letter.", factIds: [], claims: [], source: "template",
+  } }));
+  await startConfirmed(page);
+  await page.goto("/app/background");
+  await page.locator("input[type=file]").setInputFiles({ name: "MyResume.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-test") });
+  await expect(page.getByText("Your CV is in")).toBeVisible();
+  await page.getByRole("button", { name: "Confirm and rank" }).click();
+  await page.waitForURL("**/app/founders");
+  await page.goto("/app/draft/pranay-prateek");
+
+  const attach = page.getByRole("checkbox", { name: "Attach MyResume.pdf" });
+  const send = page.getByRole("button", { name: /^(Send test to me|Preview test email)$/ });
+  const edit = page.getByRole("button", { name: "Edit", exact: true });
+  const gmail = page.getByRole("link", { name: "Open in Gmail" });
+  await attach.check();
+  await expect(send).toBeEnabled();
+
+  for (const width of [1280, 480]) {
+    await page.setViewportSize({ width, height: 812 });
+    const [attachment, sendButton, editButton, gmailButton] = await Promise.all([attach, send, edit, gmail].map(control => control.boundingBox()));
+    expect(attachment!.y + attachment!.height).toBeLessThan(sendButton!.y);
+    expect(editButton!.y).toBeCloseTo(sendButton!.y, 0);
+    expect(gmailButton!.y).toBeCloseTo(sendButton!.y, 0);
+  }
+});
+
 test("a rewrite preserves edits until accepted and restores the saved controls on each tab", async ({ page }) => {
   let sequence = 0;
   await page.route("**/api/draft", async route => {

@@ -111,14 +111,14 @@ export function SendTest({ personId, subject, body, kind, disabled, session, ses
   }
 
   return (
-    <div className="relative">
+    <>
       {attachment && (
-        <label className="mb-2 flex items-center gap-2 text-[13px]">
-          <input type="checkbox" checked={selectedCv === attachment} onChange={(e) => setSelectedCv(e.target.checked ? attachment : null)} />
-          Attach {state.cvName}
+        <label className="flex min-w-0 basis-full items-center gap-2 text-[13px]">
+          <input type="checkbox" className="shrink-0" checked={selectedCv === attachment} onChange={(e) => setSelectedCv(e.target.checked ? attachment : null)} />
+          <span className="wrap-anywhere">Attach {state.cvName}</span>
         </label>
       )}
-      {state.cvName && !attachment && <p className="text-[13px]">Upload your PDF again to attach it.</p>}
+      {state.cvName && !attachment && <p className="basis-full text-[13px]">Upload your PDF again to attach it.</p>}
       <Button variant="primary" onClick={send} disabled={disabled || phase === "sending" || !session} title={session?.email ? `Goes to ${session.email}` : undefined}>
         {phase === "sending" ? <Loader2 size={15} className="animate-spin motion-reduce:animate-none" /> : <Send size={15} />}
         {session && !session.smtp ? "Preview test email" : "Send test to me"}
@@ -153,7 +153,7 @@ export function SendTest({ personId, subject, body, kind, disabled, session, ses
       )}
 
       {preview && <PreviewDialog subject={subject} body={body} onClose={() => setPreview(false)} />}
-    </div>
+    </>
   );
 }
 
