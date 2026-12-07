@@ -1,5 +1,5 @@
 import "server-only";
-import { ACCOUNT_COOKIE, readAccountToken, readToken, signToken, tokenReady } from "./token";
+import { ACCOUNT_COOKIE, readAccountToken, readToken, signToken } from "./token";
 
 export { readToken, signToken };
 import { cookies } from "next/headers";
@@ -23,10 +23,8 @@ export async function clearSession() {
   (await cookies()).delete(COOKIE);
 }
 
-/** False in production when SESSION_SECRET is missing: links could not be signed. */
-export const sessionReady = tokenReady;
-
-export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+/** Real mail requires an installation-specific secret, even in development. */
+export const testMailSigningReady = () => Boolean(process.env.SESSION_SECRET?.trim());
 
 /** The signed-in account (sign-in, not the test-send address), or null. */
 export async function currentAccount(expectedId?: string | null) {

@@ -1,18 +1,21 @@
-import { currentAccount, EMAIL_RE, sessionReady, signToken } from "@/lib/session";
+import { z } from "zod";
+import { authReturnPath } from "@/lib/auth-return";
+import { currentAccount, signToken, testMailSigningReady } from "@/lib/session";
 import { sendMail, smtpConfigured, reserveDailySend } from "@/lib/mailer";
 
-/** Send a one-time link that proves the user owns this address. */
+/** Send an expiring link that proves the user owns this address. */
 export async function POST(req: Request) {
   const account = await currentAccount(req.headers.get("X-Knock-Account"));
   if (!account) return Response.json({ error: "Sign in again to confirm your test address." }, { status: 401 });
   const body = await req.json().catch(() => null);
   const addr = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
   const next = body?.next;
-  if (!EMAIL_RE.test(addr)) return Response.json({ error: "Enter a valid email address." }, { status: 400 });
+  if (!z.email().safeParse(addr).success) return Response.json({ error: "Enter a valid email address." }, { status: 400 });
   if (!smtpConfigured()) return Response.json({ mode: "preview" });
-  if (!sessionReady()) return Response.json({ error: "SESSION_SECRET is not set on this server, so the confirmation link cannot be signed." }, { status: 503 });
+  if (!testMailSigningReady()) return Response.json({ error: "Set SESSION_SECRET before sending test mail." }, { status: 503 });
 
-  const safeNext = typeof next === "string" && next.startsWith("/app/") ? next : "/app/founders";
+  const nextPath = authReturnPath(typeof next === "string" ? next : null, "/app/founders");
+  const safeNext = nextPath.startsWith("/app/") ? nextPath : "/app/founders";
   const token = await signToken({ email: addr, uid: account.uid, purpose: "verify", next: safeNext }, "20m");
   const base = process.env.APP_URL || new URL(req.url).origin;
   const link = `${base}/api/verify/confirm?token=${encodeURIComponent(token)}`;

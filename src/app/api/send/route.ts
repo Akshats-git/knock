@@ -1,4 +1,4 @@
-import { currentAccount, sessionEmail } from "@/lib/session";
+import { currentAccount, sessionEmail, testMailSigningReady } from "@/lib/session";
 import { sendMail, smtpConfigured, reserveDailySend } from "@/lib/mailer";
 import { personById, companyById } from "@/lib/data";
 
@@ -13,6 +13,7 @@ export async function POST(req: Request) {
   const me = await sessionEmail(account?.uid);
   if (!me) return Response.json({ error: "Confirm your address first." }, { status: 401 });
   if (!smtpConfigured()) return Response.json({ error: "Sending is not configured on this deployment." }, { status: 503 });
+  if (!testMailSigningReady()) return Response.json({ error: "Set SESSION_SECRET before sending test mail." }, { status: 503 });
 
   const form = await req.formData().catch(() => null);
   if (!form) return Response.json({ error: "Choose a draft to send." }, { status: 400 });

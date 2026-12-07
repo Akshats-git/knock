@@ -6,8 +6,6 @@ function secret() {
   return s ? new TextEncoder().encode(s) : null;
 }
 
-export const tokenReady = () => secret() !== null;
-
 export async function signToken(payload: Record<string, string>, ttl: string) {
   const key = secret();
   if (!key) throw new Error("SESSION_SECRET is not set");
