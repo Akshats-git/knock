@@ -38,13 +38,7 @@ const profiles: { label: string; profile: UserProfile; relevant: string[] }[] = 
   },
   {
     label: "Ayaan (API and browser developer tools)",
-    profile: {
-      ...EMPTY_PROFILE, name: "Ayaan Shah", colleges: ["Institute of Engineering and Technology Lucknow"],
-      headline: "Software engineering student working on web testing and API tooling", currentCity: "Lucknow",
-      interests: ["devtools", "api", "open-source"], skills: ["typescript", "react", "nodejs", "go"],
-      projects: [{ name: "TraceCheck", summary: "a TypeScript tool for replaying API requests and comparing browser test runs" }],
-      preferences: { stages: [], cities: ["Noida", "Delhi"], remoteOk: true },
-    },
+    profile: SAMPLE_PROFILES.ayaan,
     relevant: ["testmu", "hoppscotch", "hasura", "signoz", "appsmith", "composio"],
   },
 ];
@@ -62,6 +56,7 @@ async function measure(profile: UserProfile, rows: Ranked[], relevant: string[])
   let timeToCandidateMs: number | null = null;
   let firstCandidate: string | null = null;
   let relevantCount = 0;
+  let pairedDrafts = 0;
   for (const row of rows) {
     const { person, company, common } = row;
     const pack = buildPack(profile, person, company, facts);
@@ -85,6 +80,7 @@ async function measure(profile: UserProfile, rows: Ranked[], relevant: string[])
     const cited = new Set(checked.flatMap(sentence => sentence.factIds));
     const product = pack.some(fact => fact.kind === "product" && cited.has(fact.id));
     const project = [...cited].some(id => id.startsWith("u:project:"));
+    if (row.projectMatch && cited.has(row.projectMatch.factId) && cited.has(`u:project:${row.projectMatch.projectIndex}`)) pairedDrafts++;
     flags += flagged;
     elapsedMs += performance.now() - started;
     const fits = relevant.includes(company.id);
@@ -94,7 +90,7 @@ async function measure(profile: UserProfile, rows: Ranked[], relevant: string[])
       firstCandidate = company.name;
     }
   }
-  return { relevantCount, flags, timeToCandidateMs, firstCandidate, companies: rows.map(row => row.company.id) };
+  return { relevantCount, pairedDrafts, flags, timeToCandidateMs, firstCandidate, companies: rows.map(row => row.company.id) };
 }
 
 if (baseUrl) {
@@ -107,11 +103,18 @@ const results = [];
 for (const { label, profile, relevant } of profiles) {
   const ranked = rankFounders(profile, people, companies, facts, contacts, new Set(), date);
   const byFit = ranked.toSorted((a, b) => b.fit.score - a.fit.score || a.company.id.localeCompare(b.company.id) || a.person.id.localeCompare(b.person.id));
+  const released = rankForDiscovery(ranked);
   results.push({
     label, sharedFounders: ranked.filter(hasSharedGround).length, labels: relevant.length,
     blended: await measure(profile, topCompanies(ranked), relevant),
     fitOnly: await measure(profile, topCompanies(byFit), relevant),
-    released: await measure(profile, topCompanies(rankForDiscovery(ranked)), relevant),
+    released: await measure(profile, topCompanies(released), relevant),
+    ...(label.startsWith("Ayaan") && {
+      testmuRank: {
+        fitOnly: groupFounders(byFit).findIndex(([row]) => row.company.id === "testmu") + 1,
+        released: groupFounders(released).findIndex(([row]) => row.company.id === "testmu") + 1,
+      },
+    }),
   });
 }
 

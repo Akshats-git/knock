@@ -2,7 +2,7 @@ import { z } from "zod";
 import { llmJSON } from "@/lib/llm";
 import { companyById, facts, personById } from "@/lib/data";
 import { commonGround, isRecentJobCheck } from "@/lib/score";
-import { CLICHES, SLOT_ORDER, aRole, buildPack, checkBody, matchesBackground, fixNameCase, frameLetter, preferredCompanyFact, relevantProject, slotProblem, templateDraft, templateSlots, templateSubject, type SlotName } from "@/lib/draft";
+import { CLICHES, SLOT_ORDER, aRole, buildPack, checkBody, matchesBackground, fixNameCase, draftEvidence, frameLetter, letterText, slotProblem, templateDraft, templateSlots, templateSubject, type SlotName } from "@/lib/draft";
 
 export const maxDuration = 180;
 
@@ -60,7 +60,7 @@ export async function POST(req: Request) {
     const label = signal.label.replace(/^(Ex-|From )/, "");
     return pack.some(f => (f.id === `u:${signal.kind}` || f.id.startsWith(`u:${signal.kind}:`)) && matchesBackground(kind, f.keys[0], label));
   }) ?? null;
-  const project = relevantProject(profile, company, pack);
+  const { project, product: companyFact, detail } = draftEvidence(profile, company, pack);
   const projectId = project ? `u:project:${profile.projects.indexOf(project)}` : null;
   const writerFacts = pack.filter(f => (!f.id.startsWith("u:project:") || f.id === projectId)
     && (f.kind !== "hiring" || (f.jobListing && f.checkedAt && isRecentJobCheck(f.checkedAt))));
@@ -77,7 +77,6 @@ export async function POST(req: Request) {
 
   if (kind === "first") {
     const hookTerm = hook ? hook.label.replace(/^(Ex-|From )/, "") : null;
-    const companyFact = preferredCompanyFact(writerFacts, project);
     const fallback = templateSlots({ user: writerProfile, company, hook, ask, pack });
     const user = [
       `STUDENT: ${profile.name}. ${writerProfile.headline}`,
@@ -86,7 +85,7 @@ export async function POST(req: Request) {
       `Write these, each as ONE sentence. You are ${profile.name.split(" ")[0]} writing TO ${first}: every sentence except the ask uses "I" or "my", and calls ${first} "you". Never write ${first}'s name.`,
       `- hook: ${hook ? `open with what you share, for example "Like you, I ..." (${hook.detail.replace(/^You and \w+ both/, "you both").replace(/^You /, "you ")}). It must contain the words "${hookTerm}". Say only that you share it: you did not work or study together, so never write "we" or describe what ${first} did there.` : "introduce yourself in one line using your one-liner."}`,
       `- company: "I read that ${company.name} ...". ${companyFact ? `Use this product fact: ${companyFact.text}` : "Use a sourced product or technical detail if available. Leave this empty if the only details are funding, historical milestones, or generic praise."}`,
-      `- built: "I built ..." using the selected project ${project?.name ?? "(none; leave empty)"}, quoting one relevant detail with its numbers exactly as written (15 to 35 words).`,
+      `- built: "I built ..." using the selected project ${project?.name ?? "(none; leave empty)"}.${detail ? ` Use this specific project detail: "${detail}". Preserve its numbers exactly.` : ""}`,
       `- extra: "My work is mostly in ..." naming two or three of your skills that fit ${company.name}.`,
       `- ask: one question that ${ASK_SPEC[ask](company.name)}. 12 to 25 words, ends with "?".`,
       `- subject: 3 to 6 words, no clickbait.`,
@@ -122,7 +121,7 @@ export async function POST(req: Request) {
       const subj = String(llm.data.subject ?? "").trim().replace(/^subject:\s*/i, "");
       const subjWords = subj.split(/\s+/).filter(Boolean).length;
       subject = subjWords >= 2 && subjWords <= 6 && !/[!?]/.test(subj) ? subj : templateSubject(hook, profile, company, pack);
-      body = frameLetter(first, SLOT_ORDER.map((k) => slots[k]).filter(Boolean).join(" "), profile.name);
+      body = frameLetter(first, letterText(slots, hook), profile.name);
       // If the model's sentences were almost all replaced, say so plainly.
       if (replaced.length >= 4) {
         source = "template";

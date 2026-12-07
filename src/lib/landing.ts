@@ -1,7 +1,7 @@
 import { SAMPLE_PROFILES } from "@/data/sample-profiles";
 import sample from "@/data/email-sample.json";
 import { companies, companyById, contacts, facts, host, people, personById } from "@/lib/data";
-import { commonGround, groupFounders, rankFounders } from "@/lib/score";
+import { commonGround, discoveryFit, groupFounders, rankForDiscovery, rankFounders } from "@/lib/score";
 import { buildPack, checkBody, splitSentences, templateDraft } from "@/lib/draft";
 
 /** paragraphs -> lines -> sentences, each with its citation numbers */
@@ -34,9 +34,9 @@ export function sampleLetter(): SampleLetter {
 /** Top of the sample student's ranked list, for the landing's product mock. */
 export function sampleRanking(n = 5) {
   const ranked = rankFounders(SAMPLE_PROFILES.riya, people, companies, facts, contacts, new Set(), new Date(facts.at(-1)!.checkedAt));
-  return groupFounders(ranked)
+  return groupFounders(rankForDiscovery(ranked))
     .slice(0, n)
-    .map(([r]) => ({ id: r.person.id, name: r.person.name, role: r.person.role.replace(/^Co-founder & /, ""), company: r.company.name, connection: r.common.signals[0]?.label ?? null, fit: r.fit.score }));
+    .map(([r]) => ({ id: r.person.id, name: r.person.name, role: r.person.role.replace(/^Co-founder & /, ""), company: r.company.name, connection: r.common.signals[0]?.label ?? null, fit: discoveryFit(r) }));
 }
 
 

@@ -35,6 +35,20 @@ export const SAMPLE_PROFILES: Record<string, UserProfile> = {
     ],
     preferences: { stages: ["pre-seed", "seed", "series-a", "series-b"], cities: ["Bengaluru", "Pune"], remoteOk: true },
   },
+  ayaan: {
+    name: "Ayaan Shah",
+    email: "",
+    headline: "Software engineering student working on web testing and API tooling",
+    colleges: ["Institute of Engineering and Technology Lucknow"],
+    pastCompanies: [],
+    skills: ["typescript", "react", "nodejs", "go"],
+    interests: ["devtools", "api", "open-source"],
+    communities: [],
+    hometown: "",
+    currentCity: "Lucknow",
+    projects: [{ name: "TraceCheck", summary: "a TypeScript tool for replaying API requests and comparing browser test runs" }],
+    preferences: { stages: [], cities: ["Noida", "Delhi"], remoteOk: true },
+  },
 };
 
 export const EMPTY_PROFILE: UserProfile = {

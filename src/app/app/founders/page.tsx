@@ -56,7 +56,7 @@ export default function FoundersPage() {
   if (!state.confirmed)
     return (
       <div className="mx-auto max-w-[640px] px-4 pt-14 text-center">
-        <p className="display mx-auto max-w-[20ch] text-[30px]">Founders are ranked by what you share with them.</p>
+        <p className="display mx-auto max-w-[20ch] text-[30px]">Find founders at companies where your work fits.</p>
         <Link href="/app/background" className={buttonCls("primary", "lg", "mt-7")}>Add your background</Link>
       </div>
     );
@@ -67,7 +67,8 @@ export default function FoundersPage() {
   const next = groups.filter(([r]) => !draftedCompanies.has(r.company.id)).slice(0, 10).map(([r]) => r.person.id);
   const rankOf = (r: Ranked) => rankIndex.get(r.company.id) ?? 0;
   const stageOf = (id: string) => state.pipeline[id]?.stage;
-  const best = active || filters.q || !groups.length || !hasSharedGround(groups[0][0]) ? [] : groups.slice(0, 3);
+  const first = groups[0]?.[0];
+  const best = active || filters.q || !first || (!hasSharedGround(first) && !first.projectMatch) ? [] : groups.slice(0, 3);
   const rest = groups.slice(best.length);
 
   return (

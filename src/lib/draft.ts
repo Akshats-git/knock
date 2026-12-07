@@ -6,6 +6,7 @@ import type { Company, Fact, Person, UserProfile } from "./types";
 import { canonCity, canonCollege, canonCommunity, canonTag, canonCompany, companyFamily, stateOf } from "./normalize";
 import type { Signal } from "./score";
 import type { AskMode } from "./store";
+import { matchProjectToProduct } from "./project-match";
 import { DOMAIN_TAGS, SKILL_TAGS, interestHasEvidence, skillLabel, tagLabel } from "./taxonomy";
 
 /** Numbers that come from the ask itself, not from a claim. */
@@ -20,6 +21,7 @@ export interface PackFact {
   sourceUrl?: string;
   checkedAt?: string;
   jobListing?: true;
+  productTerms?: string[];
   kind?: Fact["type"];
   owner?: string;
 }
@@ -42,7 +44,7 @@ export function buildPack(user: UserProfile, person: Person, company: Company, f
   for (const f of facts.filter((x) => x.entity === `person:${person.id}` && x.type !== "role"))
     pack.push({ id: f.id, who: "founder", label: f.value, text: `${person.name}: ${f.value}.`, kind: f.type, owner: person.name, keys: factKeys(f), sourceUrl: f.sourceUrl });
   for (const f of facts.filter((x) => x.entity === `company:${company.id}`))
-    pack.push({ id: f.id, who: "company", kind: f.type, owner: company.name, label: f.value, text: `${company.name}: ${f.value}.`, keys: factKeys(f), sourceUrl: f.sourceUrl, checkedAt: f.checkedAt, jobListing: f.jobListing });
+    pack.push({ id: f.id, who: "company", kind: f.type, owner: company.name, label: f.value, text: `${company.name}: ${f.value}.`, keys: factKeys(f), sourceUrl: f.sourceUrl, checkedAt: f.checkedAt, jobListing: f.jobListing, productTerms: f.productTerms });
   return pack;
 }
 
@@ -87,6 +89,10 @@ export function aRole(headline: string, dropCollege?: string) {
 
 /** User order breaks ties when two projects have the same sector and stack overlap. */
 export function relevantProject(user: UserProfile, company: Company, pack?: PackFact[]) {
+  return draftEvidence(user, company, pack).project;
+}
+
+function projectByTags(user: UserProfile, company: Company, pack?: PackFact[]) {
   let best: UserProfile["projects"][number] | undefined;
   let bestScore = -1;
   for (const [index, project] of user.projects.entries()) {
@@ -100,12 +106,23 @@ export function relevantProject(user: UserProfile, company: Company, pack?: Pack
   return best;
 }
 
-export function preferredCompanyFact(pack: PackFact[], project?: UserProfile["projects"][number]) {
+function preferredCompanyFact(pack: PackFact[], project?: UserProfile["projects"][number]) {
   const terms = new Set((project && `${project.name} ${project.summary}`.toLowerCase().match(/[a-z0-9]{4,}/g)) || []);
   for (const word of ["about", "build", "built", "from", "into", "that", "their", "through", "using", "with"]) terms.delete(word);
   const overlap = (fact: PackFact) => [...terms].filter(term => hasKey(fact.label, term)).length;
   return pack.filter(fact => fact.who === "company" && fact.kind === "product")
     .sort((a, b) => overlap(b) - overlap(a) || (b.checkedAt ?? "").localeCompare(a.checkedAt ?? ""))[0];
+}
+
+export function draftEvidence(user: UserProfile, company: Company, pack?: PackFact[]) {
+  const products = pack?.filter(fact => fact.owner === company.name && fact.kind === "product") ?? [];
+  const selectedProjects = pack && new Set(user.projects.flatMap((_, index) =>
+    pack.some(fact => fact.id === `u:project:${index}`) ? [index] : [],
+  ));
+  const match = matchProjectToProduct(user.projects, products, selectedProjects);
+  const project = match ? user.projects[match.projectIndex] : projectByTags(user, company, pack);
+  const product = match ? products.find(fact => fact.id === match.factId) : preferredCompanyFact(products, project);
+  return { project, product, detail: match?.detail ?? project?.summary.trim().split(/\r?\n/)[0] };
 }
 
 /** Deterministic writer. Used when no LLM is configured or it fails. */
@@ -125,9 +142,7 @@ export function templateDraft(opts: { user: UserProfile; person: Person; company
   }
 
   const slots = templateSlots({ user, company, hook, ask, pack });
-  const lines = SLOT_ORDER.map((k) => slots[k]).filter(Boolean);
-
-  return { subject: templateSubject(hook, user, company, pack), body: frameLetter(first, lines.join(" "), user.name) };
+  return { subject: templateSubject(hook, user, company, pack), body: frameLetter(first, letterText(slots, hook), user.name) };
 }
 
 /** The server owns the greeting and sign-off, so the model can never address the wrong person. */
@@ -220,17 +235,20 @@ export function templateSlots(opts: { user: UserProfile; company: Company; hook:
   else if (hook?.kind === "hometown") hookLine = `I'm ${aRole(user.headline)}. Like you, I'm ${hook.label.replace(/^From/, "from")}.`;
   else hookLine = user.headline ? `I'm ${aRole(user.headline)}.` : "";
 
-  const project = relevantProject(user, company, pack);
-  const companyFact = preferredCompanyFact(pack, project);
+  const { project, product: companyFact, detail } = draftEvidence(user, company, pack);
   const companyLine = companyFact ? `I read that ${company.name} ${lc(companyFact.label)}.` : "I would like to learn more about your work.";
   const details = project?.summary.trim().split(/\r?\n/) ?? [];
-  const detail = details[0]?.trim();
   const built = project && detail
-    ? `Recently I built ${project.name}${details.length > 1 ? ":" : ","} ${detail.replace(/\.$/, "")}.`
+    ? `Recently I built ${project.name}${details.length > 1 ? ":" : ","} ${detail.trim().replace(/\.$/, "")}.`
     : "";
   const top = pack.find(f => f.id === "u:skills")?.keys.slice(0, 3) ?? [];
   const extra = top.length ? `Most of my work is in ${top.length > 1 ? top.slice(0, -1).join(", ") + " and " + top.at(-1) : top[0]}.` : "";
   return { hook: hookLine, company: companyLine, built, extra, ask: askLine(ask, company, sector) };
+}
+
+export function letterText(slots: Slots, hook: Signal | null) {
+  const order: readonly SlotName[] = hook || !slots.built ? SLOT_ORDER : ["built", "company", "hook", "extra", "ask"];
+  return order.map(name => slots[name]).filter(Boolean).join(" ");
 }
 
 function lastAsk(ask: AskMode, company: Pick<Company, "name">) {

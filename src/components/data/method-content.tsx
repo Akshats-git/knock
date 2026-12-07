@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ArrowDown, ArrowUpRight, ChevronDown, Database, ListChecks, MailCheck, ShieldCheck, Wallet } from "lucide-react";
 import { Chip } from "@/components/ui/chip";
+import contactAudit from "@/data/contact-audit.json";
 import review from "@/data/contact-review.json";
 import sample from "@/data/email-sample.json";
 import hiringLeads from "@/data/hiring-leads.json";
@@ -255,10 +256,10 @@ function EmailResults() {
   return (
     <>
       <p className={prose}>
-        In the {fmtDate(summary.runDate)} sample, <strong className="font-semibold text-ink">{publishedOrAccepted} of {summary.founders} founders ({coverage}%)</strong> had a published work address or a mailbox accepted by a mail server. We checked {summary.domains} domains and sent zero emails to founders.
+        In the {fmtDate(summary.runDate)} sample and its source reviews, <strong className="font-semibold text-ink">{publishedOrAccepted} of {summary.founders} founders ({coverage}%)</strong> had a published work address or a candidate mailbox accepted by a mail server. We checked {summary.domains} domains and sent zero emails to founders.
       </p>
       <dl className="divide-y divide-rule-soft overflow-hidden rounded-xl border border-rule bg-sheet">
-        {emailStatuses.map((status) => {
+        {emailStatuses.filter(status => statusCounts[status]).map((status) => {
           const { label, tone, help } = EMAIL_BADGE[status];
           return (
             <div key={status} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 px-4 py-3 sm:grid-cols-[145px_minmax(0,1fr)_auto] sm:px-5">
@@ -270,6 +271,20 @@ function EmailResults() {
         })}
       </dl>
       <div className="space-y-2">
+        <Disclosure title="20-founder contact audit">
+          <p className={prose}>We selected ten server-accepted candidates and ten catch-all cases across distinct domains within each group before looking for published evidence. The review corroborated one accepted candidate and found named work addresses for two catch-all cases. It used zero verifier credits.</p>
+          <ul className="mt-4 space-y-3 divide-y divide-rule">
+            {contactAudit.entries.map(entry => (
+              <li key={entry.personId} className="pb-3 text-sm last:pb-0">
+                <p className="font-semibold">{personById.get(entry.personId)?.name}</p>
+                <p className="mt-1 leading-relaxed text-faded">{entry.observation}</p>
+                <a className={`mt-1 inline-flex items-center gap-1 ${textLink}`} href={entry.sourceUrl} target="_blank" rel="noreferrer">
+                  {host(entry.sourceUrl)} <ArrowUpRight size={13} aria-hidden />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </Disclosure>
         <Disclosure title="Lookup process and domain results">
           <p className={prose}>
             We looked up each domain’s MX record, scanned company pages for published addresses while respecting robots.txt, then learned address formats and generated candidates. An MX record establishes the domain’s mail route.

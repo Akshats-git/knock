@@ -17,7 +17,7 @@ const SPOTS: Spot[] = [
   { caption: "Ranked for you", tilt: 12, pos: "top-[92px] right-[4%] md:top-[10%] lg:top-[13%] lg:right-[10%]", depth: 0.8, tile: "bg-[#ffd9e6]", art: <RankArt />, mobile: true },
   { caption: "Every claim sourced", tilt: -7, pos: "top-[47%] left-[2%] lg:left-[5%]", depth: 1.1, tile: "bg-[#ffe7d6]", art: <SourcedArt /> },
   { caption: "Drafted in seconds", tilt: 8, pos: "top-[50%] right-[2%] lg:right-[5%]", depth: 0.6, tile: "bg-marigold", art: <PenArt /> },
-  { caption: "Verified email", tilt: 14, pos: "bottom-[6%] left-[8%] lg:bottom-[8%] lg:left-[19%]", depth: 1.3, tile: "bg-[#c9f1dd]", art: <MailArt />, mobile: true },
+  { caption: "Email evidence", tilt: 14, pos: "bottom-[6%] left-[8%] lg:bottom-[8%] lg:left-[19%]", depth: 1.3, tile: "bg-[#c9f1dd]", art: <MailArt />, mobile: true },
   { caption: "They replied", tilt: -12, pos: "bottom-[5%] right-[8%] lg:bottom-[9%] lg:right-[20%]", depth: 0.9, tile: "bg-night", art: <ReplyArt />, mobile: true },
 ];
 
@@ -48,7 +48,7 @@ export function Hero() {
           Common ground in. Cold email out.
         </motion.span>
         <h1 className="wide mt-6 text-[44px] text-ink sm:text-[68px] lg:text-[88px]">
-          {["Cold emails", "founders answer"].map((line, i) => (
+          {["Find your fit.", "Write to the founder."].map((line, i) => (
             <span key={line} className="block overflow-hidden pb-[0.06em]">
               <motion.span
                 className="block"
@@ -67,7 +67,7 @@ export function Hero() {
           transition={{ delay: 0.45, duration: 0.7, ease: EASE }}
           className="mx-auto mt-6 max-w-[30rem] text-[15.5px] leading-[1.6] text-ink/70"
         >
-          Knock ranks founders of Indian startups by what you share with them, then drafts a short email where every claim carries its source.
+          Find Indian startups where your work fits, then draft a short email using sourced facts.
         </motion.p>
         <motion.div initial={reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6, duration: 0.7, ease: EASE }} className="mt-9">
           <PillCta href="/sign-up" label="Create your account" />

@@ -1,15 +1,56 @@
 import { describe, expect, it } from "vitest";
 import { canonCollege, canonCompany, stateOf } from "./normalize";
-import { rankFounders, commonGround, companyFit, groupFounders, monthsSince } from "./score";
+import { rankFounders, rankForDiscovery, commonGround, companyFit, groupFounders, monthsSince } from "./score";
+import { buildPack, draftEvidence, templateDraft } from "./draft";
 import { companies, facts, people } from "@/data/seed";
 import { contacts, sampleContacts } from "./data";
 import review from "@/data/contact-review.json";
+import audit from "@/data/contact-audit.json";
 import hiringLeads from "@/data/hiring-leads.json";
 import snapshot from "@/data/contacts.json";
 import { SAMPLE_PROFILES } from "@/data/sample-profiles";
 import type { ContactStatus } from "./types";
 
 const C = contacts as ContactStatus[];
+
+it("uses the same sourced project detail for a recommendation and its draft", () => {
+  const profile = {
+    ...SAMPLE_PROFILES.ayaan,
+    projects: [
+      { name: "Dashboard", summary: "A TypeScript dashboard for a college club." },
+      { name: "TraceCheck", summary: "I wrote the tool in TypeScript.\nCompares browser test runs." },
+    ],
+  };
+  const rows = rankForDiscovery(rankFounders(profile, people, companies, facts, C, new Set(), new Date("2026-12-07")));
+  const row = groupFounders(rows).slice(0, 5).map(([first]) => first).find(first => first.company.id === "testmu")!;
+  const { person, company, projectMatch } = row;
+  expect(projectMatch).toMatchObject({ projectName: "TraceCheck", detail: "Compares browser test runs." });
+  const pack = buildPack(profile, person, company, facts);
+  const evidence = draftEvidence(profile, company, pack);
+  expect(evidence.product?.id).toBe(projectMatch?.factId);
+  expect(evidence.detail).toBe(projectMatch?.detail);
+  const opts = { user: profile, person, company, hook: null, ask: "internship", kind: "first" } as const;
+  expect(templateDraft({ ...opts, pack }).body.split("\n\n")[1]).toMatch(/^Recently I built TraceCheck: Compares browser test runs\./);
+  const filtered = pack.filter(fact => fact.id !== "u:project:1" && fact.id !== projectMatch?.factId);
+  expect(templateDraft({ ...opts, pack: filtered }).body).not.toMatch(/TraceCheck|Playwright/);
+});
+
+it("adds named publication evidence while preserving the raw contact sample", () => {
+  for (const entry of audit.entries) {
+    const original = snapshot.find(row => row.personId === entry.personId);
+    const result = sampleContacts.find(row => row.personId === entry.personId);
+    expect(original?.status).toBe(entry.priorStatus);
+    if (entry.outcome === "published") {
+      expect(result).toMatchObject({
+        status: "source-confirmed", sourceUrl: entry.sourceUrl,
+        sourceCheckedAt: audit.checkedAt, checkedAt: original?.checkedAt,
+        pattern: entry.publishedPattern,
+      });
+    } else {
+      expect(result?.status).toBe(entry.priorStatus);
+    }
+  }
+});
 
 describe("normalise", () => {
   it("merges college spellings", () => {

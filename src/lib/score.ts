@@ -1,4 +1,5 @@
 import type { Company, ContactStatus, Fact, Person, UserProfile } from "./types";
+import { matchProjectToProduct, type ProjectProductMatch } from "./project-match";
 import { canonCity, canonCollege, canonCommunity, canonCompany, canonTag, companyFamily, stateOf } from "./normalize";
 import { skillLabel, tagLabel, toSkillTag } from "./taxonomy";
 
@@ -110,6 +111,7 @@ export const REACH: Record<ContactStatus["status"], number> = {
   "source-confirmed": 1,
   "smtp-verified": 1,
   "catch-all": 0.5,
+  inconclusive: 0.4,
   "pattern-guess": 0.4,
   "not-found": 0.2,
 };
@@ -121,6 +123,7 @@ export interface Ranked {
   hiring?: Fact;
   common: ReturnType<typeof commonGround>;
   fit: ReturnType<typeof companyFit>;
+  projectMatch: ProjectProductMatch | null;
   reach: number;
   total: number;
 }
@@ -129,10 +132,23 @@ export function hasSharedGround(row: Ranked) {
   return row.common.signals.some(signal => signal.kind !== "city");
 }
 
-/** Mailbox status can break a tie between co-founders, but does not replace shared ground. */
+export const PROJECT_FIT_BONUS = 25;
+
+export function discoveryFit(row: Ranked) {
+  return Math.min(100, row.fit.score + (row.projectMatch ? PROJECT_FIT_BONUS : 0));
+}
+
+function sharedScore(row: Ranked) {
+  const signals = row.common.signals.filter(signal => signal.kind !== "city");
+  return signals.length ? signals[0].points + EXTRA_SIGNAL_BONUS * (signals.length - 1) : 0;
+}
+
+/** Prefer product and company fit. Shared background selects an opener and breaks ties. */
 export function rankForDiscovery(rows: Ranked[]) {
-  return rows.some(hasSharedGround) ? rows : [...rows].sort((a, b) =>
-    b.fit.score - a.fit.score || a.company.id.localeCompare(b.company.id) || b.reach - a.reach || a.person.id.localeCompare(b.person.id),
+  return [...rows].sort((a, b) =>
+    discoveryFit(b) - discoveryFit(a) || Number(Boolean(b.projectMatch)) - Number(Boolean(a.projectMatch))
+    || sharedScore(b) - sharedScore(a) || b.fit.score - a.fit.score || a.company.id.localeCompare(b.company.id)
+    || b.reach - a.reach || a.person.id.localeCompare(b.person.id),
   );
 }
 
@@ -152,6 +168,10 @@ export function rankFounders(user: UserProfile, people: Person[], companies: Com
   const byId = new Map(companies.map((c) => [c.id, c]));
   const hiringByEntity = new Map(facts.filter(f => f.type === "hiring" && f.jobListing && isRecentJobCheck(f.checkedAt, now))
     .map(f => [f.entity, f]));
+  const productFacts = facts.filter(f => f.type === "product" && f.productTerms?.length);
+  const projectByCompany = new Map(companies.map(company => [
+    company.id, matchProjectToProduct(user.projects, productFacts.filter(f => f.entity === `company:${company.id}`)),
+  ]));
   return people
     .filter((p) => !dismissed.has(p.id) && !dismissed.has(`company:${p.companyId}`))
     .map((person) => {
@@ -162,7 +182,7 @@ export function rankFounders(user: UserProfile, people: Person[], companies: Com
       const fit = companyFit(user, company, now, hiring);
       const reach = REACH[contact?.status ?? "not-found"];
       const total = Math.round(0.5 * common.score + 0.4 * fit.score + 10 * reach);
-      return { person, company, contact, hiring, common, fit, reach, total };
+      return { person, company, contact, hiring, common, fit, projectMatch: projectByCompany.get(company.id) ?? null, reach, total };
     })
     .sort((a, b) => b.total - a.total || b.common.score - a.common.score || a.person.name.localeCompare(b.person.name));
 }

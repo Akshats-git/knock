@@ -63,3 +63,19 @@ test("walks a fresh account through the sample profile, a cited draft and the se
   await page.getByRole("button", { name: "Preview test email" }).click();
   await expect(page.getByRole("dialog", { name: "Test send preview" })).toBeVisible();
 });
+
+test("uses the same project and product evidence when the student has no shared background", async ({ page }) => {
+  await signUp(page);
+  await page.goto("/app/background");
+  await page.getByRole("button", { name: "Use Ayaan’s sample profile" }).click();
+  await page.getByRole("button", { name: "Confirm and rank" }).click();
+  await page.getByRole("button").filter({ hasText: "Asad Khan" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByText("Project fit", { exact: true })).toBeVisible();
+  await expect(dialog.getByText(/TraceCheck · a TypeScript tool/)).toBeVisible();
+  await expect(dialog.getByRole("link", { name: "testmuai.com", exact: true }).first())
+    .toHaveAttribute("href", "https://www.testmuai.com/playwright-testing/");
+  await dialog.getByRole("link", { name: "Draft email" }).click();
+  await expect(page.getByText(/Recently I built TraceCheck/)).toBeVisible();
+  await expect(page.getByText(/I read that TestMu AI .*runs Playwright tests in parallel across cloud browsers/)).toBeVisible();
+});

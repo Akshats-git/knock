@@ -49,7 +49,7 @@ export function OnePlace({ ranking, stats }: { ranking: ReturnType<typeof sample
 
   const steps = [
     ["Add your background", "Upload your CV or type it in. Nothing is used until you confirm it."],
-    ["See who you share ground with", "Founders ranked by what you have in common, then by company fit."],
+    ["Find people worth writing to", "See where your projects fit and what you share with the founders."],
     ["Review the evidence", "Every sentence shows its source. Unsourced claims get flagged."],
     ["Send, then keep track", "Send a test to yourself, then follow each founder to a reply."],
   ];
@@ -121,7 +121,7 @@ function Strip({ ranking, stats, hidden }: { ranking: ReturnType<typeof sampleRa
           <div className="flex items-start justify-between">
             <div>
               <div className="text-[13px] font-semibold">Your draft</div>
-              <div className="text-[11.5px] text-faded">Every claim sourced</div>
+              <div className="text-[11.5px] text-faded">Citations beside claims</div>
             </div>
             <ArrowUpRight size={15} />
           </div>

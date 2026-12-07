@@ -107,7 +107,10 @@ export default function BackgroundPage() {
     <div className="mx-auto max-w-[1080px] px-4 pb-10 md:px-10">
       <PageHeader title="Your background" sub="What Knock uses to rank founders and write your emails. Nothing is used until you confirm it." className="">
         {state.profileSource === "none" && !parsing && (
-          <Button onClick={() => set({ ...SAMPLE_PROFILES.riya, email: p.email })}>Use Riya’s sample profile</Button>
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={() => set({ ...SAMPLE_PROFILES.riya, email: p.email })}>Use Riya’s sample profile</Button>
+            <Button onClick={() => set({ ...SAMPLE_PROFILES.ayaan, email: p.email })}>Use Ayaan’s sample profile</Button>
+          </div>
         )}
       </PageHeader>
       <CvUpload parsing={parsing} cvName={state.cvName} onFile={onFile} />

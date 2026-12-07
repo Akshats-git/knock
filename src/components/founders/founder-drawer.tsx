@@ -11,7 +11,7 @@ import { Monogram } from "./monogram";
 import CountUp from "@/components/reactbits/CountUp";
 import DecryptedText from "@/components/reactbits/DecryptedText";
 import { EMAIL_BADGE, contactNextStep, factsFor, fmtDate, host } from "@/lib/data";
-import { monthsSince, type Ranked } from "@/lib/score";
+import { discoveryFit, monthsSince, type Ranked } from "@/lib/score";
 import { useStore } from "@/lib/store";
 import type { Fact } from "@/lib/types";
 
@@ -72,9 +72,10 @@ export function FounderDrawer({ row, onClose }: { row: Ranked | null; onClose: (
 }
 
 function DrawerBody({ row, onClose }: { row: Ranked; onClose: () => void }) {
-  const { person, company, common, fit, contact, hiring } = row;
+  const { person, company, common, fit, contact, hiring, projectMatch } = row;
   const personFacts = factsFor(`person:${person.id}`);
   const companyFacts = factsFor(`company:${company.id}`);
+  const productFact = companyFacts.find(fact => fact.id === projectMatch?.factId);
   const proving = new Set(common.signals.flatMap((s) => s.factIds));
   const months = company.lastFunding && monthsSince(company.lastFunding.date);
   const emailStatus = contact?.status ?? "unchecked";
@@ -104,7 +105,7 @@ function DrawerBody({ row, onClose }: { row: Ranked; onClose: () => void }) {
           <div className="mt-2 grid grid-cols-3 gap-2 text-center">
             {[
               { k: "Common ground", v: common.score },
-              { k: "Company fit", v: fit.score },
+              { k: "Company fit", v: discoveryFit(row) },
               { k: "Reachability", v: Math.round(row.reach * 100) },
             ].map((x) => (
               <div key={x.k} className="rounded-xl bg-sheet px-2 py-3 shadow-[0_0_0_1.5px_var(--ink),3px_3px_0_var(--ink)]">
@@ -137,6 +138,19 @@ function DrawerBody({ row, onClose }: { row: Ranked; onClose: () => void }) {
               </li>
             ))}
           </ul>
+          {projectMatch && productFact && (
+            <div className="mt-3 rounded-xl bg-highlight/70 px-3 py-3 text-[13px]">
+              <div className="flex justify-between gap-3 font-semibold">
+                <span>Project fit</span>
+                <span className="tabular">+{discoveryFit(row) - fit.score}</span>
+              </div>
+              <p className="mt-1"><strong>{projectMatch.projectName}</strong> · {projectMatch.detail}</p>
+              <p className="mt-1">{productFact.value}.</p>
+              <a href={productFact.sourceUrl} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 underline">
+                {host(productFact.sourceUrl)} <ExternalLink size={11} />
+              </a>
+            </div>
+          )}
         </section>
 
         <section>
@@ -146,7 +160,26 @@ function DrawerBody({ row, onClose }: { row: Ranked; onClose: () => void }) {
             {contact?.pattern && <span className="text-[13px] text-faded">format <DecryptedText text={`${contact.pattern}${company.domain}`} animateOn="view" sequential revealDirection="start" speed={35} className="font-medium text-ink" encryptedClassName="text-rose" /></span>}
           </div>
           <p className="mt-1.5 text-[12.5px] text-faded">{badge.help}</p>
-          {contact?.sourceUrl && <a className="mt-1 inline-block text-[13px] underline" href={contact.sourceUrl} target="_blank" rel="noreferrer">View published contact evidence</a>}
+          {contact?.sourceUrl && (
+            <p className="mt-1 text-[13px] text-faded">
+              <a className="text-ink underline" href={contact.sourceUrl} target="_blank" rel="noreferrer">View published contact evidence</a>
+              {contact.sourceCheckedAt && <> · Checked {fmtDate(contact.sourceCheckedAt)}</>}
+            </p>
+          )}
+          {contact?.publisherCandidateUrl && !contact.sourceUrl && (
+            <a className="mt-1 inline-block text-[13px] underline" href={contact.publisherCandidateUrl} target="_blank" rel="noreferrer">Review possible contact on company site</a>
+          )}
+          {contact?.mailboxChecks?.length || contact?.domainCheck ? (
+            <details className="mt-2 text-[13px] text-faded">
+              <summary className="cursor-pointer hover:text-ink">Verifier results · {fmtDate(contact.checkedAt)}</summary>
+              <ul className="mt-1.5 space-y-1">
+                {contact.domainCheck && <li>Domain · {contact.domainCheck.provider} · {contact.domainCheck.detail}</li>}
+                {contact.mailboxChecks?.map((check, index) => (
+                  <li key={index}>{check.pattern} · {check.provider} · {check.detail}{check.score != null && ` · score ${check.score}`}</li>
+                ))}
+              </ul>
+            </details>
+          ) : null}
           {next && (
             <div className="mt-3 rounded-lg bg-[#fff4d6] px-3.5 py-3 text-[13px]">
               <p>{next.text}</p>

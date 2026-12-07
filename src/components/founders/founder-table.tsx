@@ -5,14 +5,14 @@ import { ArrowUpRight } from "lucide-react";
 import { Chip } from "@/components/ui";
 import SpotlightCard from "@/components/reactbits/SpotlightCard";
 import { EMAIL_BADGE, type EmailAvailability } from "@/lib/data";
-import type { Ranked } from "@/lib/score";
+import { discoveryFit, type Ranked } from "@/lib/score";
 import { STAGES, type Stage } from "@/lib/store";
 import { Monogram } from "./monogram";
 
 interface Props { groups: Ranked[][]; rankOf: (r: Ranked) => number; stageOf: (id: string) => Stage | undefined; onOpen: (id: string) => void }
 
 const DOT: Record<string, string> = { green: "bg-verified", amber: "bg-amber", plain: "bg-faded/50", red: "bg-postmark" };
-const SHORT: Record<EmailAvailability, string> = { "source-confirmed": "Confirmed", "smtp-verified": "Accepted", "catch-all": "Catch-all", "pattern-guess": "Guessed", "not-found": "No email", unchecked: "Unchecked" };
+const SHORT: Record<EmailAvailability, string> = { "source-confirmed": "Published", "smtp-verified": "Accepted", "catch-all": "Catch-all", inconclusive: "Inconclusive", "pattern-guess": "Guessed", "not-found": "No email", unchecked: "Unchecked" };
 
 export function FitBar({ score, className, label }: { score: number; className?: string; label?: string }) {
   return (
@@ -65,7 +65,8 @@ export function BestMatches({ groups, rankOf, stageOf, onOpen }: Props) {
   return (
     <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pt-1 pb-3 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0 md:pb-0">
       {groups.map(([r, ...others]) => {
-        const top = r.common.signals[0];
+        const top = r.common.signals.find(signal => signal.kind !== "city");
+        const reason = top?.detail ?? (r.projectMatch && `${r.projectMatch.projectName} relates to ${r.projectMatch.terms[0]}.`);
         const stage = stageLabel(stageOf(r.person.id));
         return (
           <SpotlightCard key={r.company.id} theme="light" spotlightColor="rgba(212, 42, 102, 0.12)" className="flex w-[82%] shrink-0 snap-start flex-col !rounded-[22px] !border-0 !bg-sheet !p-0 !shadow-panel md:w-auto">
@@ -79,9 +80,9 @@ export function BestMatches({ groups, rankOf, stageOf, onOpen }: Props) {
               </span>
               <span className="display mt-4 block text-[20px] leading-tight">{r.person.name}</span>
               <span className="mt-0.5 block text-[13px] text-faded">{r.person.role.replace(/^Co-founder & /, "")}, {r.company.name}</span>
-              {top && <span className="mt-4 block rounded-xl bg-rose-soft/60 px-3 py-2.5 text-[13.5px] leading-snug text-ink">{top.detail}</span>}
+              {reason && <span className="mt-4 block rounded-xl bg-rose-soft/60 px-3 py-2.5 text-[13.5px] leading-snug text-ink">{reason}</span>}
               <span className="mt-auto flex items-center justify-between gap-3 pt-4">
-                <FitBar score={r.fit.score} label="fit" className="w-32" />
+                <FitBar score={discoveryFit(r)} label="fit" className="w-32" />
                 {stage ? <Chip>{stage}</Chip> : <EmailDot r={r} />}
               </span>
             </button>
@@ -98,7 +99,7 @@ export function FounderList({ groups, rankOf, stageOf, onOpen }: Props) {
   return (
     <ul className="overflow-hidden rounded-[20px] bg-sheet shadow-panel">
       <li aria-hidden className="hidden grid-cols-[2.25rem_minmax(0,1.5fr)_minmax(0,1.2fr)_7.5rem_6.5rem_6rem] gap-4 border-b border-rule-soft px-5 py-2.5 text-[12px] text-faded md:grid">
-        <span>#</span><span>Founder</span><span>Shared ground</span><span>Company fit</span><span>Email</span><span>Status</span>
+        <span>#</span><span>Founder</span><span>Match evidence</span><span>Company fit</span><span>Email</span><span>Status</span>
       </li>
       {groups.map(([r, ...others]) => {
         const stage = stageLabel(stageOf(r.person.id));
@@ -122,12 +123,13 @@ export function FounderList({ groups, rankOf, stageOf, onOpen }: Props) {
                   <Chip key={s.label} tone={s.kind === "city" ? "plain" : "ink"} title={s.detail}>{s.label}</Chip>
                 ))}
                 {r.common.signals.length > 2 && <span className="text-[12px] text-faded">+{r.common.signals.length - 2}</span>}
+                {r.projectMatch && <Chip tone="plain" title={r.projectMatch.detail}>{r.projectMatch.projectName}</Chip>}
                 <span className="flex items-center gap-3 md:hidden">
                   <EmailDot r={r} />
                   {stage && <Chip>{stage}</Chip>}
                 </span>
               </span>
-              <FitBar score={r.fit.score} className="hidden md:flex" />
+              <FitBar score={discoveryFit(r)} className="hidden md:flex" />
               <span className="hidden md:block"><EmailDot r={r} /></span>
               <span className="hidden text-[12.5px] md:block">{stage && <Chip>{stage}</Chip>}</span>
             </button>

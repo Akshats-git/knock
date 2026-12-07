@@ -2,7 +2,7 @@
 
 Write to founders who might write back.
 
-Knock helps engineering students in India find founders at startups they would want to join. It ranks founders by what the student has in common with them. Then it drafts a short email in which every claim cites a source.
+Knock helps engineering students in India find startups where their work fits. It shows which founders share their background and drafts a short email with citations for review.
 
 **[Read the methodology Doc](https://docs.google.com/document/d/1dRPNCUPBBfwPMyaHLLJ2ywPWh4rycjpurHEL3st0UZk/edit)** for sourcing, email results, costs and limits.
 
@@ -40,26 +40,28 @@ Without mail settings, the send step shows a preview. To send a real test email 
 4. Choose **Preview test email**.
 5. Open **Data** to see the email results and the evidence for each fact.
 
+On a fresh profile, choose **Use Ayaan’s sample profile** to see a match without shared background. Open **Asad Khan at TestMu AI**. The founder drawer connects Ayaan’s browser-testing project to TestMu’s Playwright cloud, and the draft leads with that same project.
+
 ## What it does
 
-- **Founders.** 82 founders at 41 Indian startups, with 286 facts. Each fact keeps its source URL, an excerpt and the date it was checked.
-- **Ranking.** The score is 50% common ground (college, past employer, community, hometown), 40% company fit and 10% reachability.
+- **Founders.** 82 founders at 41 Indian startups, with 298 facts. 21 companies have a cited product capability. Each fact keeps its source URL, an excerpt and the date it was checked.
+- **Ranking.** Company fit covers sector, stack, stage, location and timing. An overlapping project and cited product capability add up to 25 points. Shared background helps choose the founder and draft opening. The [ranking benchmark](docs/evaluation.md) shows 16 relevant recommendations out of 25 on the five development profiles, up from 14.
 - **Drafts.** The model sees only sourced facts. The app checks every sentence and flags claims or numbers that have no source.
 - **Safe sending.** Emails go only to your own verified address, up to 20 a day. No founder is ever emailed.
 - **Pipeline.** Track replies on a board. Moving a card to Sent schedules follow-ups on day 4 and day 9.
 
 ## Founder email results
 
-Of 69 founders in the email sample:
+Of 69 founders in the email sample after the targeted source audit:
 
 | Result | Founders |
 | --- | --- |
-| Address published by the founder or company | 8 |
-| Guessed address accepted by the mail server | 35 |
-| Unresolved (domain accepts every address) | 25 |
+| Published source names the founder and provides a work address | 11 |
+| Other guessed address accepted by the mail server | 34 |
+| Unresolved (catch-all domain) | 23 |
 | Rejected | 1 |
 
-The 13 founders added later have unchecked emails. The lookup cost $0 using Hunter's free plan. Checking 1,000 founders would cost about $8. The [methodology Doc](https://docs.google.com/document/d/1dRPNCUPBBfwPMyaHLLJ2ywPWh4rycjpurHEL3st0UZk/edit) explains the method and the cost estimate. The email pipeline is a separate Python tool. See [pipeline/README.md](pipeline/README.md) to run it.
+The targeted audit corroborated one server-accepted candidate and found two published addresses on catch-all domains. The 13 founders added later have unchecked emails. The lookup cost $0 using Hunter's free plan, and the audit used public sources. Budget about $8 to check one existing candidate per founder across 1,000 founders, before discovery and review labour. See the [methodology Doc](https://docs.google.com/document/d/1dRPNCUPBBfwPMyaHLLJ2ywPWh4rycjpurHEL3st0UZk/edit) for costs and [pipeline/README.md](pipeline/README.md) for the Python tool.
 
 ## Tests
 

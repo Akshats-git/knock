@@ -24,6 +24,7 @@ export interface Fact {
   excerpt: string;
   checkedAt: string; // ISO date
   jobListing?: true; // A named role with an application path on an employer-controlled board.
+  productTerms?: string[]; // Specific capabilities named by the source, with equivalent wording for project matching.
 }
 
 export interface Rubric {
@@ -63,7 +64,15 @@ export interface Person {
   communities: string[];
 }
 
-export type EmailStatus = "source-confirmed" | "smtp-verified" | "catch-all" | "pattern-guess" | "not-found";
+export type EmailStatus = "source-confirmed" | "smtp-verified" | "catch-all" | "inconclusive" | "pattern-guess" | "not-found";
+
+export interface MailboxCheck {
+  provider: "hunter" | "smtp" | "reacher";
+  outcome: "accepted" | "rejected" | "catch-all" | "unknown";
+  detail: string;
+  pattern?: string;
+  score?: number;
+}
 
 /** Public contact record: status and method only. Addresses live outside git. */
 export interface ContactStatus {
@@ -71,6 +80,10 @@ export interface ContactStatus {
   status: EmailStatus;
   method: string;
   sourceUrl?: string;
+  sourceCheckedAt?: string;
+  mailboxChecks?: MailboxCheck[];
+  domainCheck?: MailboxCheck | null;
+  publisherCandidateUrl?: string | null;
   pattern: string | null; // e.g. "first@"
   mxProvider: string | null;
   checkedAt: string;
