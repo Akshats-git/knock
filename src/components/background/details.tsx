@@ -26,20 +26,20 @@ export function Details({ p, set }: { p: UserProfile; set: Set }) {
       <Row n="01" title="About you" note="Who the emails come from.">
         <Label text="Your name">
           <div className={box}>
-            <input data-ring="parent" className={clsx(input, "display py-3 text-[24px] sm:text-[28px]")} value={p.name} placeholder="Your name" onChange={(e) => set({ name: e.target.value })} />
+            <input data-ring="parent" className={clsx(input, "display py-3 text-[24px] sm:text-[28px]")} value={p.name} aria-label="Your name" placeholder="Your name" onChange={(e) => set({ name: e.target.value })} />
           </div>
         </Label>
         <Label text="One line about you">
           <div className={box}>
-            <input data-ring="parent" className={input} value={p.headline} placeholder="Final-year CS student who builds voice tools" onChange={(e) => set({ headline: e.target.value })} />
+            <input data-ring="parent" className={input} value={p.headline} aria-label="One line about you" placeholder="Final-year CS student who builds voice tools" onChange={(e) => set({ headline: e.target.value })} />
           </div>
         </Label>
         <div className="grid gap-5 sm:grid-cols-2">
           <Label text="Current city">
-            <div className={box}><input data-ring="parent" className={input} value={p.currentCity} placeholder="Chennai" onChange={(e) => set({ currentCity: e.target.value })} /></div>
+            <div className={box}><input data-ring="parent" className={input} value={p.currentCity} aria-label="Current city" placeholder="Chennai" onChange={(e) => set({ currentCity: e.target.value })} /></div>
           </Label>
           <Label text="Home town">
-            <div className={box}><input data-ring="parent" className={input} value={p.hometown} placeholder="City or state" onChange={(e) => set({ hometown: e.target.value })} /></div>
+            <div className={box}><input data-ring="parent" className={input} value={p.hometown} aria-label="Home town" placeholder="City or state" onChange={(e) => set({ hometown: e.target.value })} /></div>
           </Label>
         </div>
         <Label text="Clubs and communities">
