@@ -119,7 +119,7 @@ export function MethodContent() {
               We hand-picked Indian startups using six criteria, from the engineering work to the quality of the available founder bios. The YC directory helped us discover companies, and {ycFacts} facts cite YC pages.
             </p>
             <p className={prose}>
-              A recruiter spreadsheet surfaced Zocket, Haber, AgNext, Spyne and CureBay. Public sources support those entries. Their founders’ work emails are unchecked.
+              A recruiter spreadsheet surfaced Zocket, Haber, AgNext, Spyne and CureBay. Public sources support those entries. Their 13 founders went through the same mailbox check on 7 December.
             </p>
             <div className="space-y-2">
               <Disclosure title="Selection rubric and company scores">

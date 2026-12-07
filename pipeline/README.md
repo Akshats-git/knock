@@ -20,9 +20,9 @@ pipeline/.venv/bin/python pipeline/email_finder.py pipeline/out/founders.json --
 ```
 
 The free plan has 50 credits a month. A verification costs 0.5 credits and a Domain Search costs 1, so
-`--no-domain-search` can spend the allowance on up to 100 checks. The recorded 69-founder sample used
-61 checks and 30.5 free credits. The app and its saved measurement run without a Hunter key. Repeating
-the Hunter measurement requires a free API key. The 13 additional founders are outside the email sample.
+`--no-domain-search` can spend the allowance on up to 100 checks. All 82 founders used
+73 checks and 36.5 free credits. The app and its saved measurement run without a Hunter key. Repeating
+the Hunter measurement requires a free API key.
 
 `--write-app` copies the results into the app (`src/data/contacts.json`, `src/data/email-sample.json`)
 and the addresses into `data/private/contacts.json` (gitignored), so the Data page shows the new run.
@@ -111,3 +111,12 @@ The original verifier snapshot stays in `src/data/contacts.json`.
 The direct SMTP path also passed a controlled localhost check of a known recipient, an absent
 recipient, a catch-all probe, a policy block and a temporary failure. The fixture observed
 only envelope commands.
+
+## Last batch, 7 December
+
+`out-2026-12-07b/` holds the run for the 13 founders at Zocket, Haber, AgNext, Spyne and CureBay
+(`--hunter --no-domain-search`, 12 verifications, 6 free credits, nothing sent). Seven candidates
+were accepted: four at `first@` (Haber, AgNext) and three at `first.last@` (CureBay). Zocket and
+Spyne accept any address, which left six founders as catch-all. The statuses were appended to
+`src/data/contacts.json`, and the summary in `src/data/email-sample.json` now covers all 82 founders:
+11 published, 41 accepted, 29 catch-all, 1 rejected.

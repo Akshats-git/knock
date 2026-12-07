@@ -52,16 +52,16 @@ On a fresh profile, choose **Use Ayaan’s sample profile** to see a match witho
 
 ## Founder email results
 
-Of 69 founders in the email sample after the targeted source audit:
+All 82 founders have a checked email result:
 
 | Result | Founders |
 | --- | --- |
 | Published source names the founder and provides a work address | 11 |
-| Other guessed address accepted by the mail server | 34 |
-| Unresolved (catch-all domain) | 23 |
+| Other guessed address accepted by the mail server | 41 |
+| Unresolved (catch-all domain) | 29 |
 | Rejected | 1 |
 
-The targeted audit corroborated one server-accepted candidate and found two published addresses on catch-all domains. The 13 founders added later have unchecked emails. The lookup cost $0 using Hunter's free plan, and the audit used public sources. Budget about $8 to check one existing candidate per founder across 1,000 founders, before discovery and review labour. See the [methodology Doc](https://docs.google.com/document/d/1dRPNCUPBBfwPMyaHLLJ2ywPWh4rycjpurHEL3st0UZk/edit) for costs and [pipeline/README.md](pipeline/README.md) for the Python tool.
+That is 52 of 82 (63%) with a published address or a mailbox the server accepted. A targeted source audit found three of the published addresses. The checks used 73 Hunter verifications (36.5 free credits), so the lookup cost $0. No founder was emailed. Budget about $8 to check one existing candidate per founder across 1,000 founders, before discovery and review labour. See the [methodology Doc](https://docs.google.com/document/d/1dRPNCUPBBfwPMyaHLLJ2ywPWh4rycjpurHEL3st0UZk/edit) for costs and [pipeline/README.md](pipeline/README.md) for the Python tool.
 
 ## Tests
 
