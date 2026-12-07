@@ -18,7 +18,7 @@ export function DraftControls({ signals, hook, setHook, ask, setAsk, busy, canWr
   busy: boolean;
   canWrite: boolean;
   hasDraft: boolean;
-  onGenerate: () => void;
+  onGenerate?: () => void;
 }) {
   return (
     <section className="rounded-xl bg-sheet p-4 shadow-panel">
@@ -35,10 +35,12 @@ export function DraftControls({ signals, hook, setHook, ask, setAsk, busy, canWr
           <TogglePill key={a} on={ask === a} onClick={() => setAsk(a)}>{ASK_LABEL[a]}</TogglePill>
         ))}
       </div>
-      <Button className="mt-5 w-full" onClick={onGenerate} disabled={busy || !canWrite}>
-        {busy ? <Loader2 size={15} className="animate-spin motion-reduce:animate-none" /> : <RefreshCw size={15} />}
-        {hasDraft ? "Rewrite draft" : "Write draft"}
-      </Button>
+      {onGenerate && (
+        <Button className="mt-5 w-full" onClick={onGenerate} disabled={busy || !canWrite}>
+          {busy ? <Loader2 size={15} className="animate-spin motion-reduce:animate-none" /> : <RefreshCw size={15} />}
+          {hasDraft ? "Rewrite draft" : "Write draft"}
+        </Button>
+      )}
     </section>
   );
 }

@@ -6,18 +6,31 @@ import { PenLine } from "lucide-react";
 import { Chip } from "@/components/ui";
 import { Monogram } from "@/components/founders/monogram";
 import { companyById, personById } from "@/lib/data";
-import { STAGES, type PipelineItem, type Stage } from "@/lib/store";
+import type { PipelineItem } from "@/lib/store";
 
 import { dueLabel } from "@/lib/pipeline";
 
-export function PipelineCard({ id, item, hook, onDragStart, onDragEnd, onMove, onNotes }: { id: string; item: PipelineItem; hook?: string; onDragStart: () => void; onDragEnd: () => void; onMove: (s: Stage) => void; onNotes: (n: string) => void }) {
+export function PipelineCard({ id, item, hook, onDragStart, onDragEnd, onMove, onNotes }: { id: string; item: PipelineItem; hook?: string; onDragStart: () => void; onDragEnd: () => void; onMove: () => void; onNotes: (n: string) => void }) {
   const p = personById.get(id);
   const [open, setOpen] = useState(false);
   if (!p) return null;
   const c = companyById.get(p.companyId)!;
   const due = dueLabel(item);
   return (
-    <article draggable onDragStart={onDragStart} onDragEnd={onDragEnd} className="cursor-grab rounded-xl bg-sheet p-3 shadow-panel transition-shadow duration-150 hover:shadow-lift active:cursor-grabbing">
+    <article
+      id={`pipeline-${id}`}
+      tabIndex={-1}
+      aria-label={p.name}
+      draggable
+      onDragStart={(e) => {
+        if (e.target !== e.currentTarget) { e.preventDefault(); return; }
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", id);
+        onDragStart();
+      }}
+      onDragEnd={onDragEnd}
+      className="cursor-grab rounded-xl bg-sheet p-3 shadow-panel transition-shadow duration-150 hover:shadow-lift active:cursor-grabbing pointer-coarse:cursor-auto"
+    >
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2.5">
           <Monogram name={p.name} size={30} />
@@ -30,23 +43,18 @@ export function PipelineCard({ id, item, hook, onDragStart, onDragEnd, onMove, o
           <PenLine size={14} />
         </Link>
       </div>
-      <div className="mt-2 flex flex-wrap gap-1">
-        {hook && <Chip>{hook}</Chip>}
-        {due && <Link href={`/app/draft/${id}?kind=${due.which === "day4" ? "followup1" : "followup2"}`}><Chip tone={due.overdue ? "red" : "amber"}>{due.text}</Chip></Link>}
-      </div>
+      {(hook || due) && (
+        <div className="mt-2 flex flex-wrap gap-1">
+          {hook && <Chip>{hook}</Chip>}
+          {due && <Link href={`/app/draft/${id}?kind=${due.which === "day4" ? "followup1" : "followup2"}`}><Chip tone={due.overdue ? "red" : "amber"}>{due.text}</Chip></Link>}
+        </div>
+      )}
       <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-        <select
-          value={item.stage}
-          onChange={(e) => onMove(e.target.value as Stage)}
-          aria-label={`Status for ${p.name}`}
-          className="h-7 w-full rounded-full bg-paper px-2.5 text-[12px] outline-none"
-        >
-          {STAGES.map((s) => (
-            <option key={s.id} value={s.id}>{s.label}</option>
-          ))}
-        </select>
         <button type="button" onClick={() => setOpen((v) => !v)} className="h-7 rounded-full px-2.5 text-[12px] text-faded hover:bg-rule-soft hover:text-ink" aria-expanded={open}>
           {item.notes ? "Notes" : "Add note"}
+        </button>
+        <button type="button" onClick={onMove} aria-haspopup="dialog" aria-label={`Move ${p.name}`} className="sr-only h-7 rounded-full px-2.5 text-[12px] text-faded hover:bg-rule-soft hover:text-ink focus-visible:not-sr-only pointer-coarse:not-sr-only">
+          Move
         </button>
       </div>
       {open && (

@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ChevronLeft, ChevronRight, PenLine } from "lucide-react";
+import { ChevronLeft, ChevronRight, PenLine } from "lucide-react";
 import { clsx } from "clsx";
 import { toast } from "sonner";
 import { Button, Chip } from "@/components/ui";
@@ -62,8 +62,7 @@ function DraftSequence() {
 
 function DraftPage({ kind, setKind, mail }: { kind: Kind; setKind: (k: Kind) => void; mail: ReturnType<typeof useDraftSession> }) {
   const { personId } = useParams<{ personId: string }>();
-  const { state, update, setStage, ready } = useStore();
-  const router = useRouter();
+  const { state, update, ready } = useStore();
   const person = personById.get(personId);
   const company = person && companyById.get(person.companyId);
   const { queue } = useQueue();
@@ -176,7 +175,7 @@ function DraftPage({ kind, setKind, mail }: { kind: Kind; setKind: (k: Kind) => 
     return m;
   }, [checked]);
 
-  // Review list: every founder with a first draft, in the user's rank order. J/K move through it.
+  // Review list: every founder with a first draft, in the user's rank order.
   const reviewIds = useMemo(
     () => {
       if (batchReview) return queue.done;
@@ -192,30 +191,6 @@ function DraftPage({ kind, setKind, mail }: { kind: Kind; setKind: (k: Kind) => 
   const prevHref = prevId && `/app/draft/${prevId}${batchReview ? "?review=1" : ""}`;
   const nextHref = nextId && `/app/draft/${nextId}${batchReview ? "?review=1" : ""}`;
 
-  // Keyboard: E to edit, Escape to stop editing, J/K next/previous draft, S to send a test.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement;
-      if (e.defaultPrevented || e.repeat || document.querySelector('[role="dialog"], dialog[open]')) return;
-      if (t.matches("input, textarea, select") || t.isContentEditable) {
-        if (e.key === "Escape") setEditing(false);
-        return;
-      }
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (e.key === "e" && draft) {
-        e.preventDefault();
-        setEditing(true);
-      } else if (e.key === "j" && nextHref) router.push(nextHref);
-      else if (e.key === "k" && prevHref) router.push(prevHref);
-      else if (e.key === "s" && draft && !busy) {
-        e.preventDefault();
-        window.dispatchEvent(new Event("knock:send-test"));
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [draft, nextHref, prevHref, router, busy]);
-
   if (!ready) return null;
   if (!person || !company) return <Notice text="That founder is not in the list." href="/app/founders" cta="Back to founders" />;
   if (!state.confirmed) return <Notice text="Confirm your background before drafting." href="/app/background" cta="Go to your background" />;
@@ -226,12 +201,14 @@ function DraftPage({ kind, setKind, mail }: { kind: Kind; setKind: (k: Kind) => 
 
   return (
     <div className="mx-auto max-w-[1280px] pb-16">
-      <div className="flex items-center gap-3 px-4 pt-6 md:px-10 md:pt-8">
-        <Link href="/app/founders" className="inline-flex items-center gap-1.5 text-[13px] text-faded transition-colors hover:text-ink">
-          <ArrowLeft size={14} /> Founders
-        </Link>
+      <div className="flex flex-wrap items-center gap-4 px-4 pt-6 pb-6 md:px-10 md:pt-8">
+        <Monogram name={person.name} size={48} />
+        <div className="min-w-0 flex-1 basis-48">
+          <h1 className="display truncate text-[30px] md:text-[36px]">{person.name}</h1>
+          <p className="truncate text-[14px] text-faded">{person.role}, {company.name}</p>
+        </div>
         {at >= 0 && reviewIds.length > 1 && (
-          <span className="ml-auto flex shrink-0 items-center gap-1 text-[12.5px] text-faded">
+          <nav aria-label="Drafts" className="ml-auto flex shrink-0 items-center gap-1 text-[12.5px] text-faded">
             {prevHref && <Link href={prevHref} aria-label="Previous draft" className="rounded-full p-1.5 hover:bg-rule-soft hover:text-ink">
               <ChevronLeft size={15} />
             </Link>}
@@ -239,16 +216,8 @@ function DraftPage({ kind, setKind, mail }: { kind: Kind; setKind: (k: Kind) => 
             {nextHref && <Link href={nextHref} aria-label="Next draft" className="rounded-full p-1.5 hover:bg-rule-soft hover:text-ink">
               <ChevronRight size={15} />
             </Link>}
-          </span>
+          </nav>
         )}
-      </div>
-
-      <div className="flex items-center gap-4 px-4 pt-4 pb-6 md:px-10">
-        <Monogram name={person.name} size={48} />
-        <div className="min-w-0">
-          <h1 className="display truncate text-[30px] md:text-[36px]">{person.name}</h1>
-          <p className="truncate text-[14px] text-faded">{person.role}, {company.name}</p>
-        </div>
       </div>
 
       <div className="grid gap-6 px-4 md:px-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-8">
@@ -322,12 +291,13 @@ function DraftPage({ kind, setKind, mail }: { kind: Kind; setKind: (k: Kind) => 
                   autoFocus
                   value={draft.body}
                   onChange={(e) => setBody({ body: e.target.value })}
+                  onKeyDown={(e) => { if (e.key === "Escape") setEditing(false); }}
                   aria-label="Email body"
                   className="ruled block min-h-[380px] w-full resize-none bg-transparent font-serif text-letter outline-none"
                   style={{ height: `${Math.max(380, draft.body.split("\n").length * 29 + draft.body.length / 2)}px` }}
                 />
               ) : (
-                <div className="ruled cursor-text font-serif text-letter whitespace-pre-wrap" onDoubleClick={() => setEditing(true)}>
+                <div className="ruled font-serif text-letter whitespace-pre-wrap">
                   <AnnotatedBody body={draft.body} checked={checked} markers={markers} hover={hover} setHover={setHover} />
                 </div>
               )}
@@ -376,11 +346,6 @@ function DraftPage({ kind, setKind, mail }: { kind: Kind; setKind: (k: Kind) => 
                   });
                 }}>{state.pipeline[personId].followupsSent?.[kind === "followup1" ? "day4" : "day9"] ? "Follow-up marked as sent" : "Mark follow-up as sent"}</Button>
               )}
-              {kind === "first" && !["sent", "replied", "call", "closed"].includes(state.pipeline[personId]?.stage ?? "") && (
-                <Button variant="ghost" className="ml-auto" onClick={() => { setStage(personId, "sent", "Marked as sent"); toast.success("Marked as sent. Follow-ups are due on day 4 and day 9."); }}>
-                  Mark as sent
-                </Button>
-              )}
             </div>
           )}
         </section>
@@ -396,7 +361,7 @@ function DraftPage({ kind, setKind, mail }: { kind: Kind; setKind: (k: Kind) => 
             busy={busy || queued}
             canWrite={!rewrite && (kind === "first" || Boolean(first))}
             hasDraft={Boolean(draft)}
-            onGenerate={() => generate({ keepEdits: true })}
+            onGenerate={saved && !draft ? undefined : () => generate({ keepEdits: true })}
           />
           {coachRes && <CoachCard result={coachRes} />}
           <div className="rounded-xl bg-sheet p-4 shadow-panel">

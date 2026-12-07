@@ -6,6 +6,7 @@ import { Download } from "lucide-react";
 import { clsx } from "clsx";
 import { PageHeader } from "@/components/app-shell/page-header";
 import { Button, buttonCls } from "@/components/ui";
+import { Modal } from "@/components/ui/modal";
 import { HookStats } from "@/components/pipeline/hook-stats";
 import { PipelineCard } from "@/components/pipeline/pipeline-card";
 import { companyById, contacts, facts, personById } from "@/lib/data";
@@ -17,7 +18,10 @@ export default function PipelinePage() {
   const { state, ready, setStage, update } = useStore();
   const [dragging, setDragging] = useState<string | null>(null);
   const [over, setOver] = useState<Stage | null>(null);
+  const [moving, setMoving] = useState<string | null>(null);
   const items = useMemo(() => Object.entries(state.pipeline).filter(([id]) => personById.has(id)), [state.pipeline]);
+  const movingCard = moving ? state.pipeline[moving] : null;
+  const movingName = moving ? personById.get(moving)?.name : null;
 
   const hookOf = useMemo(() => {
     const m = new Map<string, string>();
@@ -50,6 +54,11 @@ export default function PipelinePage() {
     byHook.set(h, { sent: cur.sent + 1, replied: cur.replied + Number(outcome.replied) });
   }
   const dueToday = items.filter(([, v]) => v.stage === "sent" && dueLabel(v)?.overdue).length;
+
+  function moveCard(id: string, stage: Stage) {
+    const item = state.pipeline[id];
+    if (item && item.stage !== stage) setStage(id, stage);
+  }
 
   function exportCsv() {
     const rows = [["founder", "company", "stage", "hook", "sent_at", "day4_followup", "day9_followup", "notes", "email_status", "day4_sent_at", "day9_sent_at"]];
@@ -93,13 +102,18 @@ export default function PipelinePage() {
                   key={col.id}
                   aria-label={col.label}
                   onDragOver={(e) => {
+                    if (!dragging) return;
                     e.preventDefault();
                     setOver(col.id);
                   }}
-                  onDragLeave={() => setOver(null)}
+                  onDragLeave={(e) => {
+                    if (!(e.relatedTarget instanceof Node) || !e.currentTarget.contains(e.relatedTarget)) setOver(null);
+                  }}
                   onDrop={(e) => {
-                    e.preventDefault();
-                    if (dragging && state.pipeline[dragging]?.stage !== col.id) setStage(dragging, col.id);
+                    if (dragging) {
+                      e.preventDefault();
+                      moveCard(dragging, col.id);
+                    }
                     setDragging(null);
                     setOver(null);
                   }}
@@ -118,11 +132,10 @@ export default function PipelinePage() {
                         hook={hookOf.get(id)}
                         onDragStart={() => setDragging(id)}
                         onDragEnd={() => { setDragging(null); setOver(null); }}
-                        onMove={(s) => setStage(id, s)}
+                        onMove={() => setMoving(id)}
                         onNotes={(notes) => update((st) => ({ ...st, pipeline: { ...st.pipeline, [id]: { ...st.pipeline[id], notes } } }))}
                       />
                     ))}
-                    {cards.length === 0 && <p className="hidden rounded-xl border border-dashed border-rule px-2 py-5 text-center text-[12px] text-faded md:block">Drag a card here</p>}
                   </div>
                 </section>
               );
@@ -131,6 +144,23 @@ export default function PipelinePage() {
 
           {byHook.size > 0 && <HookStats rows={[...byHook.entries()]} />}
         </>
+      )}
+      {moving && movingCard && movingName && (
+        <Modal label={`Move ${movingName}`} onClose={() => setMoving(null)} className="items-center justify-center p-4">
+          <div className="w-full max-w-xs rounded-xl bg-sheet p-5 shadow-lift">
+            <h2 className="text-[16px] font-semibold">Move {movingName}</h2>
+            <div className="mt-3 grid gap-2">
+              {STAGES.filter(stage => stage.id !== movingCard.stage).map(stage => (
+                <Button key={stage.id} onClick={() => {
+                  moveCard(moving, stage.id);
+                  setMoving(null);
+                  requestAnimationFrame(() => document.getElementById(`pipeline-${moving}`)?.focus());
+                }}>{stage.label}</Button>
+              ))}
+            </div>
+            <Button variant="ghost" className="mt-2 w-full" onClick={() => setMoving(null)}>Cancel</Button>
+          </div>
+        </Modal>
       )}
     </div>
   );

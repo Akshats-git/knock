@@ -23,13 +23,6 @@ export function SendTest({ personId, subject, body, kind, disabled, session, ses
   useEffect(() => {
     if (open) inputRef.current?.focus();
   }, [open]);
-  // The draft page's S shortcut.
-  const sendRef = useRef<() => void>(() => {});
-  useEffect(() => {
-    const onSend = () => sendRef.current();
-    window.addEventListener("knock:send-test", onSend);
-    return () => window.removeEventListener("knock:send-test", onSend);
-  }, []);
 
   function stamp(label: string) {
     const at = new Date().toISOString();
@@ -82,12 +75,6 @@ export function SendTest({ personId, subject, body, kind, disabled, session, ses
       setPhase("idle");
     }
   }
-
-  useEffect(() => {
-    sendRef.current = () => {
-      if (!disabled && session && (phase === "idle" || (phase === "linkSent" && session.email))) send();
-    };
-  });
 
   async function startVerify(e: React.FormEvent) {
     e.preventDefault();
