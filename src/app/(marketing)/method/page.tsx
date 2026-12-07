@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Knock data and method" };
 export default function MethodPage() {
   return (
     <div className="force-light min-h-dvh bg-paper text-ink">
-      <SiteNav />
+      <SiteNav onMethodPage />
       <main className="pt-24 md:pt-28">
         <MethodContent />
       </main>

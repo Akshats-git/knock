@@ -7,7 +7,7 @@ import { ArrowRight } from "lucide-react";
 import { Wordmark } from "@/components/brand/wordmark";
 
 /** Wordmark on the left, one dark pill of links on the right. A light bar fades in behind it once you scroll. */
-export function SiteNav() {
+export function SiteNav({ onMethodPage = false }: { onMethodPage?: boolean }) {
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 40);
@@ -22,12 +22,14 @@ export function SiteNav() {
         <Wordmark />
         <nav aria-label="Main" className="flex items-center gap-0.5 rounded-full bg-ink p-1 pl-2">
           <Link href="/#how" className={clsx(link, "hidden md:inline")}>How it works</Link>
-          <Link href="/method" className={clsx(link, "hidden md:inline")}>Method</Link>
+          {!onMethodPage && <Link href="/method" className={link}>Method</Link>}
           <Link href="/sign-in" className={link}>Sign in</Link>
-          <Link href="/sign-up" className="ml-1 inline-flex items-center gap-1.5 rounded-full bg-white py-1 pr-1 pl-3 text-[11.5px] font-semibold tracking-[0.06em] text-ink uppercase transition-colors duration-150 hover:bg-[#ffc6da]">
-            Get started
-            <span className="flex size-6 items-center justify-center rounded-full bg-ink text-white"><ArrowRight size={12} /></span>
-          </Link>
+          {onMethodPage && (
+            <Link href="/sign-up" className="ml-1 inline-flex items-center gap-1.5 rounded-full bg-white py-1 pr-1 pl-3 text-[11.5px] font-semibold tracking-[0.06em] text-ink uppercase transition-colors duration-150 hover:bg-[#ffc6da]">
+              Create account
+              <span className="flex size-6 items-center justify-center rounded-full bg-ink text-white"><ArrowRight size={12} /></span>
+            </Link>
+          )}
         </nav>
       </div>
     </header>

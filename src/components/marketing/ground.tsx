@@ -6,7 +6,6 @@ import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { Postmark } from "@/components/brand/postmark";
 import type { SampleLetter } from "@/lib/landing";
 import { HeroLetter } from "./hero-letter";
-import { PillCta } from "./pill-cta";
 import { Sticker } from "./sticker";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -37,9 +36,6 @@ export function Ground({ letter }: { letter: SampleLetter }) {
           <p className="mt-6 max-w-[27rem] text-[15.5px] leading-[1.65] text-white/80">
             Each sentence in your draft points at a fact from your CV or a public page about the founder. A sentence without a source gets flagged before you send it.
           </p>
-          <div className="mt-9">
-            <PillCta href="/sign-up" label="Start writing" dark />
-          </div>
           <div aria-hidden className="mt-14 hidden items-center gap-5 lg:flex">
             <motion.div
               initial={reduce ? false : { opacity: 0, scale: 0.6, rotate: 20 }}
