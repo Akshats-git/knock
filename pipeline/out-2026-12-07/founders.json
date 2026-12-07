@@ -1,0 +1,56 @@
+[
+  {
+    "personId": "pawan-kumar-chandana",
+    "name": "Pawan Kumar Chandana",
+    "companyId": "skyroot",
+    "domain": "skyroot.in"
+  },
+  {
+    "personId": "naga-bharath-daka",
+    "name": "Naga Bharath Daka",
+    "companyId": "skyroot",
+    "domain": "skyroot.in"
+  },
+  {
+    "personId": "jayant-paleti",
+    "name": "Jayant Paleti",
+    "companyId": "darwinbox",
+    "domain": "darwinbox.com"
+  },
+  {
+    "personId": "rohit-chennamaneni",
+    "name": "Rohit Chennamaneni",
+    "companyId": "darwinbox",
+    "domain": "darwinbox.com"
+  },
+  {
+    "personId": "krish-subramanian",
+    "name": "Krish Subramanian",
+    "companyId": "chargebee",
+    "domain": "chargebee.com"
+  },
+  {
+    "personId": "rajaraman-santhanam",
+    "name": "Rajaraman Santhanam",
+    "companyId": "chargebee",
+    "domain": "chargebee.com"
+  },
+  {
+    "personId": "asad-khan",
+    "name": "Asad Khan",
+    "companyId": "testmu",
+    "domain": "testmuai.com"
+  },
+  {
+    "personId": "jay-singh",
+    "name": "Jay Singh",
+    "companyId": "testmu",
+    "domain": "testmuai.com"
+  },
+  {
+    "personId": "krishna-depura",
+    "name": "Krishna Depura",
+    "companyId": "mindtickle",
+    "domain": "mindtickle.com"
+  }
+]

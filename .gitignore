@@ -49,3 +49,4 @@ pipeline/out-*/private/
 test-results/
 playwright-report/
 __pycache__/
+pipeline/**/private/

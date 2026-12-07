@@ -1,0 +1,69 @@
+[
+  {
+    "domain": "skyroot.in",
+    "mxProvider": "microsoft-365",
+    "publishedAddresses": 0,
+    "roleAddresses": [],
+    "learnedPattern": null,
+    "learnedFrom": null,
+    "catchAll": null,
+    "seconds": 14.7
+  },
+  {
+    "domain": "darwinbox.com",
+    "mxProvider": "microsoft-365",
+    "publishedAddresses": 2,
+    "roleAddresses": [
+      "careers",
+      "contact"
+    ],
+    "learnedPattern": null,
+    "learnedFrom": null,
+    "catchAll": null,
+    "seconds": 5.3
+  },
+  {
+    "domain": "chargebee.com",
+    "mxProvider": "google-workspace",
+    "publishedAddresses": 2,
+    "roleAddresses": [
+      "media",
+      "press"
+    ],
+    "learnedPattern": null,
+    "learnedFrom": null,
+    "catchAll": null,
+    "seconds": 25.0
+  },
+  {
+    "domain": "testmuai.com",
+    "mxProvider": "google-workspace",
+    "publishedAddresses": 6,
+    "roleAddresses": [
+      "hr",
+      "press",
+      "sales",
+      "support"
+    ],
+    "learnedPattern": null,
+    "learnedFrom": null,
+    "catchAll": null,
+    "seconds": 14.7
+  },
+  {
+    "domain": "mindtickle.com",
+    "mxProvider": "google-workspace",
+    "publishedAddresses": 7,
+    "roleAddresses": [
+      "careers",
+      "dpo",
+      "marketing",
+      "privacy",
+      "support"
+    ],
+    "learnedPattern": null,
+    "learnedFrom": null,
+    "catchAll": true,
+    "seconds": 15.8
+  }
+]

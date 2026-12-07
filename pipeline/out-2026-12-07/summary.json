@@ -1,0 +1,24 @@
+{
+  "founders": 9,
+  "domains": 5,
+  "smtpChecks": false,
+  "verifier": "hunter",
+  "freeCreditsUsed": {
+    "searches": 0,
+    "verifications": 12
+  },
+  "verifierNote": null,
+  "byStatus": {
+    "smtp-verified": 8,
+    "catch-all": 1
+  },
+  "providers": {
+    "microsoft-365": 2,
+    "google-workspace": 3
+  },
+  "domainsWithPublishedAddress": 4,
+  "domainsWithLearnedPattern": 0,
+  "avgSecondsPerDomain": 15.1,
+  "runDate": "2026-12-07",
+  "note": "One extra check after the run: bharath@ (the name he goes by) was accepted after first@ and first.last@ were rejected."
+}

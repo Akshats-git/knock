@@ -1,0 +1,42 @@
+{
+  "founders": 9,
+  "domains": 5,
+  "pagesScanned": 660,
+  "foundersWithHit": 0,
+  "hits": 0,
+  "matchesKnownAddress": [],
+  "minutes": 4.0,
+  "runDate": "2026-12-07",
+  "perDomain": [
+    {
+      "domain": "skyroot.in",
+      "pagesScanned": 58,
+      "blogHosts": [],
+      "hits": 0
+    },
+    {
+      "domain": "darwinbox.com",
+      "pagesScanned": 152,
+      "blogHosts": [],
+      "hits": 0
+    },
+    {
+      "domain": "chargebee.com",
+      "pagesScanned": 148,
+      "blogHosts": [],
+      "hits": 0
+    },
+    {
+      "domain": "testmuai.com",
+      "pagesScanned": 150,
+      "blogHosts": [],
+      "hits": 0
+    },
+    {
+      "domain": "mindtickle.com",
+      "pagesScanned": 152,
+      "blogHosts": [],
+      "hits": 0
+    }
+  ]
+}

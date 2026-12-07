@@ -1,0 +1,95 @@
+[
+  {
+    "personId": "pawan-kumar-chandana",
+    "name": "Pawan Kumar Chandana",
+    "companyId": "skyroot",
+    "domain": "skyroot.in",
+    "sources": [
+      "https://www.skyroot.in/about-skyroot",
+      "https://www.outlookbusiness.com/news/pawan-chandana-the-iit-graduate-who-left-isro-to-build-indias-first-private-orbital-rocket",
+      "https://www.ibtimes.co.in/pawan-chandana-bharath-daka-duo-behind-indias-historic-vikram-1-mission-903977",
+      "https://www.skyroot.in/careers"
+    ]
+  },
+  {
+    "personId": "naga-bharath-daka",
+    "name": "Naga Bharath Daka",
+    "companyId": "skyroot",
+    "domain": "skyroot.in",
+    "sources": [
+      "https://www.skyroot.in/about-skyroot",
+      "https://www.ibtimes.co.in/pawan-chandana-bharath-daka-duo-behind-indias-historic-vikram-1-mission-903977",
+      "https://www.outlookbusiness.com/news/pawan-chandana-the-iit-graduate-who-left-isro-to-build-indias-first-private-orbital-rocket",
+      "https://www.skyroot.in/careers"
+    ]
+  },
+  {
+    "personId": "jayant-paleti",
+    "name": "Jayant Paleti",
+    "companyId": "darwinbox",
+    "domain": "darwinbox.com",
+    "sources": [
+      "https://acr.iitm.ac.in/latestyaas/shri-jayant-paleti/",
+      "https://inc42.com/startups/darwinbox-growth-story/"
+    ]
+  },
+  {
+    "personId": "rohit-chennamaneni",
+    "name": "Rohit Chennamaneni",
+    "companyId": "darwinbox",
+    "domain": "darwinbox.com",
+    "sources": [
+      "https://india.entrepreneur.com/en-in/growth-strategies/the-talent-provider/441827",
+      "https://inc42.com/startups/darwinbox-growth-story/"
+    ]
+  },
+  {
+    "personId": "krish-subramanian",
+    "name": "Krish Subramanian",
+    "companyId": "chargebee",
+    "domain": "chargebee.com",
+    "sources": [
+      "https://www.chargebee.com/company/",
+      "https://india.entrepreneur.com/news-and-trends/how-1-ex-cognizant-and-3-former-zoho-employees-went-on-to/371734",
+      "https://research.contrary.com/company/chargebee"
+    ]
+  },
+  {
+    "personId": "rajaraman-santhanam",
+    "name": "Rajaraman Santhanam",
+    "companyId": "chargebee",
+    "domain": "chargebee.com",
+    "sources": [
+      "https://india.entrepreneur.com/news-and-trends/how-1-ex-cognizant-and-3-former-zoho-employees-went-on-to/371734",
+      "https://research.contrary.com/company/chargebee"
+    ]
+  },
+  {
+    "personId": "asad-khan",
+    "name": "Asad Khan",
+    "companyId": "testmu",
+    "domain": "testmuai.com",
+    "sources": [
+      "https://www.testmuai.com/about/"
+    ]
+  },
+  {
+    "personId": "jay-singh",
+    "name": "Jay Singh",
+    "companyId": "testmu",
+    "domain": "testmuai.com",
+    "sources": [
+      "https://www.testmuai.com/about/"
+    ]
+  },
+  {
+    "personId": "krishna-depura",
+    "name": "Krishna Depura",
+    "companyId": "mindtickle",
+    "domain": "mindtickle.com",
+    "sources": [
+      "https://www.mindtickle.com/leadership/krishna-depura/",
+      "https://india.entrepreneur.com/news-and-trends/three-pivots-and-a-billion-dollar-valuation-later/417448"
+    ]
+  }
+]

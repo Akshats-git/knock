@@ -478,5 +478,77 @@
     "pattern": "first.last@",
     "mxProvider": "google-workspace",
     "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "pawan-kumar-chandana",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
+    "pattern": "first@",
+    "mxProvider": "microsoft-365",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "naga-bharath-daka",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid for the name he goes by (SMTP check, score 100; nothing sent) after first@ and first.last@ were rejected",
+    "pattern": "middle@",
+    "mxProvider": "microsoft-365",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "jayant-paleti",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
+    "pattern": "first@",
+    "mxProvider": "microsoft-365",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "rohit-chennamaneni",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 88; nothing sent)",
+    "pattern": "first@",
+    "mxProvider": "microsoft-365",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "krish-subramanian",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "rajaraman-santhanam",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 100; nothing sent)",
+    "pattern": "first.last@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "asad-khan",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 88; nothing sent)",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "jay-singh",
+    "status": "smtp-verified",
+    "method": "Hunter verifier: valid (SMTP check, score 89; nothing sent)",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "personId": "krishna-depura",
+    "status": "catch-all",
+    "method": "Hunter verifier: domain accepts any address",
+    "pattern": "first@",
+    "mxProvider": "google-workspace",
+    "checkedAt": "2026-12-07"
   }
 ]
