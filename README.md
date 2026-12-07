@@ -23,7 +23,7 @@ Details, sources and limits are in the [methodology Doc](https://docs.google.com
 ## Five-minute review
 
 1. `pnpm install && pnpm dev`, then open http://localhost:3000 and create an account. No keys or database are needed.
-2. On **Background**, type a college such as IIT Madras and a skill such as Python, then press **Confirm and rank**.
+2. On **Background**, check your name, add a college or past employer, and select at least one area you want to work on. Then press **Confirm and rank**.
 3. On **Founders**, open any founder. The card shows why they rank where they do, each fact with its source and copied excerpt, and the email status. Catch-all founders get a next step.
 4. Open **Draft email**. Each claim in the letter is numbered and linked to its source. Without Ollama, the draft comes from a template that uses the same facts and passes the same checks.
 5. **Data** shows the email measurements and every fact in the pool.

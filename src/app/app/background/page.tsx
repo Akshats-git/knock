@@ -8,11 +8,11 @@ import { ConfirmBar } from "@/components/background/confirm-bar";
 import { CvUpload } from "@/components/background/cv-drop";
 import { Details } from "@/components/background/details";
 import { companies, contacts, facts, people } from "@/lib/data";
-import { rankFounders } from "@/lib/score";
-import { storeCv, useStore, type KnockState } from "@/lib/store";
+import { missingBackground } from "@/lib/background";
+import { hasSharedGround, rankFounders } from "@/lib/score";
+import { storeCv, useStore } from "@/lib/store";
 import type { UserProfile } from "@/lib/types";
 
-const hasDrafts = (s: KnockState) => Object.values(s.drafts).some((d) => d.profileRevision === s.profileRevision);
 const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 export default function BackgroundPage() {
@@ -28,14 +28,22 @@ export default function BackgroundPage() {
   // Edits apply in place and keep your drafts. Only a different sender name starts a new background,
   // because drafts already written are signed with the old one.
   const set = useCallback((patch: Partial<UserProfile>) => {
+    if (upload.current) {
+      upload.current.abort();
+      upload.current = null;
+      setParsingRevision(null);
+      toast.info("CV import cancelled. Your edits are kept.");
+    }
     update((s) => {
+      const profile = { ...s.profile, ...patch };
       const renamed = patch.name !== undefined && !sameName(patch.name, s.profile.name);
       const leftCvOwner = renamed && s.cvOwner && !sameName(patch.name!, s.cvOwner);
       return {
         ...s,
-        profile: { ...s.profile, ...patch },
+        profile,
+        confirmed: s.confirmed && !renamed && !missingBackground(profile),
         profileSource: s.profileSource === "none" ? "manual" : s.profileSource,
-        ...(renamed && hasDrafts(s) && { confirmed: false, profileRevision: crypto.randomUUID() }),
+        ...(renamed && { profileRevision: crypto.randomUUID() }),
         ...(leftCvOwner && { cvId: null, cvName: null, cvOwner: undefined }),
       };
     });
@@ -80,13 +88,16 @@ export default function BackgroundPage() {
     } catch (e) {
       if (!attempt.signal.aborted) toast.error((e as Error).message || "Could not read that CV.");
     } finally {
-      if (!attempt.signal.aborted) setParsingRevision(null);
+      if (upload.current === attempt) {
+        upload.current = null;
+        setParsingRevision(null);
+      }
     }
   }
 
-  const missing = !p.name.trim() ? "Add your name" : !(p.colleges.length || p.pastCompanies.length) ? "Add a college or a company" : !p.interests.length ? "Pick what you want to work on" : "";
+  const missing = parsing ? "Reading your CV…" : missingBackground(p);
   const canConfirm = !missing && !parsing && ready;
-  const shared = useMemo(() => (canConfirm ? rankFounders(p, people, companies, facts, contacts).filter((r) => r.common.signals.length > 0).length : 0), [p, canConfirm]);
+  const shared = useMemo(() => (canConfirm ? rankFounders(p, people, companies, facts, contacts, new Set(state.dismissed)).filter(hasSharedGround).length : 0), [p, canConfirm, state.dismissed]);
 
   if (!ready) return null;
   return (
@@ -103,11 +114,12 @@ export default function BackgroundPage() {
       <Details p={p} set={set} />
       <ConfirmBar
         shared={shared}
-        confirmed={state.confirmed}
+        confirmed={state.confirmed && canConfirm}
         canConfirm={canConfirm}
         missing={missing}
         onConfirm={() => {
-          update((s) => ({ ...s, confirmed: true, cvOwner: s.cvId ? s.profile.name.trim() : undefined }));
+          if (!canConfirm) return;
+          update((s) => missingBackground(s.profile) ? s : ({ ...s, confirmed: true, cvOwner: s.cvId ? s.profile.name.trim() : undefined }));
           router.push("/app/founders");
         }}
       />

@@ -12,7 +12,7 @@ import { FounderDrawer } from "@/components/founders/founder-drawer";
 import { FilterBar, NO_FILTERS, activeCount, filtersFromQuery, type Filters } from "@/components/founders/filters";
 import { BestMatches, FounderList, TableSkeleton } from "@/components/founders/founder-table";
 import { companies, contacts, facts, people } from "@/lib/data";
-import { rankFounders, type Ranked } from "@/lib/score";
+import { hasSharedGround, rankFounders, type Ranked } from "@/lib/score";
 import { useStore } from "@/lib/store";
 import { useQueue } from "@/lib/queue";
 
@@ -45,7 +45,7 @@ export default function FoundersPage() {
     if (filters.stage && r.company.stage !== filters.stage) return false;
     if (filters.city && !r.company.city.split(" / ").includes(filters.city)) return false;
     if (filters.hiring && !r.company.hiring) return false;
-    if (filters.connectedOnly && !r.common.signals.some((s) => s.kind !== "city")) return false;
+    if (filters.connectedOnly && !hasSharedGround(r)) return false;
     if (filters.email && r.contact?.status !== filters.email) return false;
     return true;
   });
@@ -61,12 +61,12 @@ export default function FoundersPage() {
       </div>
     );
 
-  const connected = ranked.filter((r) => r.common.signals.some((s) => s.kind !== "city")).length;
+  const connected = ranked.filter(hasSharedGround).length;
   const next = rows.filter((r) => !state.drafts[r.person.id]).slice(0, 10).map((r) => r.person.id);
   const rankOf = (r: Ranked) => rankIndex.get(r.person.id) ?? 0;
   const stageOf = (id: string) => state.pipeline[id]?.stage;
   // Best matches lead only the unfiltered list, and only founders you actually share something with.
-  const best = active || filters.q ? [] : rows.filter((r) => r.common.signals.some((s) => s.kind !== "city")).slice(0, 3);
+  const best = active || filters.q ? [] : rows.filter(hasSharedGround).slice(0, 3);
   const rest = rows.filter((r) => !best.includes(r));
 
   return (

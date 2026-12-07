@@ -118,6 +118,10 @@ export interface Ranked {
   total: number;
 }
 
+export function hasSharedGround(row: Ranked) {
+  return row.common.signals.some(signal => signal.kind !== "city");
+}
+
 /** Final rank = 0.5 x common ground + 0.4 x fit + 0.1 x reachability. */
 export function rankFounders(user: UserProfile, people: Person[], companies: Company[], facts: Fact[], contacts: ContactStatus[], dismissed: Set<string> = new Set(), now = new Date()): Ranked[] {
   const byId = new Map(companies.map((c) => [c.id, c]));

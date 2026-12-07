@@ -27,3 +27,39 @@ test("background and drafts survive a new browser and edits to the background", 
   await expect(fresh.getByText("A saved draft.")).toBeVisible();
   await other.close();
 });
+
+test("removing a required background detail pauses ranking until it is confirmed again", async ({ page }) => {
+  await startConfirmed(page);
+  await page.goto("/app/background");
+  await page.getByRole("button", { name: "Remove IIT Madras" }).click();
+  await page.getByRole("button", { name: "Remove BrowserStack" }).click();
+  await expect(page.getByRole("button", { name: "Confirm and rank" })).toBeDisabled();
+  await page.goto("/app/founders");
+  await page.getByRole("link", { name: "Add your background" }).click();
+  await page.getByRole("textbox", { name: "Add IIT Madras" }).fill("New college");
+  await page.getByRole("textbox", { name: "Add IIT Madras" }).press("Enter");
+  await page.getByRole("button", { name: "Confirm and rank" }).click();
+  await expect(page.getByText(/ranked for you/)).toBeVisible();
+});
+
+test("changing the sender while the first batch draft is pending discards that batch", async ({ page }) => {
+  await startConfirmed(page);
+  let finish!: () => void;
+  const waiting = new Promise<void>(resolve => { finish = resolve; });
+  await page.route("**/api/draft", async route => {
+    await waiting;
+    await route.fulfill({ json: { subject: "Old sender", body: "Old sender's draft.", claims: [], factIds: [], source: "template" } }).catch(() => {});
+  });
+  const requested = page.waitForRequest(r => r.url().endsWith("/api/draft"));
+  await page.getByRole("button", { name: /Draft the top/ }).click();
+  await requested;
+  await page.getByRole("link", { name: "Background", exact: true }).first().click();
+  await page.getByRole("textbox", { name: "Your name" }).fill("Another Student");
+  finish();
+  await page.getByRole("button", { name: "Confirm and rank" }).click();
+  await expect(page.getByRole("button", { name: /Draft the top/ })).toBeEnabled();
+  await expect.poll(async () => {
+    const { state } = await (await page.request.get("/api/state")).json();
+    return [state.profile.name, Object.keys(state.drafts).length];
+  }).toEqual(["Another Student", 0]);
+});
