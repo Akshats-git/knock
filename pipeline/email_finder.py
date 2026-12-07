@@ -151,6 +151,9 @@ def candidates(name: str, domain: str, learned: str | None) -> list[tuple[str, s
         if not l and pat != "first@":
             continue
         out.append((pat, f"{PATTERNS[pat](f, l)}@{domain}"))
+    parts = [norm(p) for p in name.split() if norm(p)]
+    if len(parts) > 2:  # many founders go by a middle name, e.g. Naga Bharath Daka -> bharath@
+        out.insert(2, ("middle@", f"{parts[1]}@{domain}"))
     return out
 
 
@@ -306,7 +309,7 @@ def main() -> None:
             elif hunter_on and credits["verifications"] < args.max_verifications:
                 status, method, pattern, chosen = "pattern-guess", "Hunter verifier could not tell; unverified", cands[0][0], cands[0][1]
                 # Learned format first; without one, try the two most common founder formats.
-                for pat, c in cands[: 1 if learned else 2]:
+                for pat, c in cands[: 1 if learned else 3]:
                     if credits["verifications"] >= args.max_verifications:
                         break
                     try:
